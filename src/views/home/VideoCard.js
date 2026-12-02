@@ -1,3 +1,4 @@
+import I18N from 'components/I18N'
 import React from 'react'
 import AutoSwitchLink from 'components/AutoSwitchLink'
 import ThumbFrame from 'components/ThumbFrame'
@@ -34,9 +35,9 @@ const VideoCard = ({
             {showDetails && (
                 <div className="mt-2 space-y-1 text-[12px] leading-5 text-secondary transition-colors group-hover:text-main md:text-[14px]">
                     <p data-single-line title={`日期：${date || ''}`}>
-                        日期：<time dateTime={date}>{date}</time>
+                        <I18N>日期：</I18N><time dateTime={date}>{date}</time>
                     </p>
-                    <p data-single-line title={`講師：${lecturer || ''}`}>講師：{lecturer}</p>
+                    <p data-single-line title={`講師：${lecturer || ''}`}><I18N>講師：</I18N>{lecturer}</p>
                 </div>
             )}
         </AutoSwitchLink>

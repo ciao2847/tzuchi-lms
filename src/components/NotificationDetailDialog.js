@@ -1,9 +1,11 @@
-import React, { useId, useRef } from 'react'
-import { createPortal } from 'react-dom'
-import I18N from 'components/I18N'
+import AnnouncementContent from 'components/AnnouncementContent'
 import AutoSwitchLink from 'components/AutoSwitchLink'
-import useDialogInteraction from 'hooks/useDialogInteraction'
 import EmptyState from 'components/EmptyState'
+import I18N, { useTranslate } from 'components/I18N'
+import NoticeImagePreview, { MailImagePreviews, NoticeImage, NoticeImagePreviewContext } from 'components/NoticeImagePreview'
+import useDialogInteraction from 'hooks/useDialogInteraction'
+import React, { useCallback, useId, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 
 const COURSE_STATUS = {
     complete: { className: 'bg-[#2f9b4b]', label: '已完成' },
@@ -154,11 +156,14 @@ const NotificationDetail = ({ detail }) => {
 }
 
 const NotificationDetailDialog = ({ notice, onClose }) => {
+    const translateText = useTranslate()
     const textSize = document.documentElement.dataset.textSize
     const emailScale = textSize === '150' ? 1.5 : textSize === '125' ? 1.25 : 1
     const dialogId = useId()
     const dialogRef = useRef(null)
     const closeButtonRef = useRef(null)
+    const [preview, setPreview] = useState(null)
+    const closePreview = useCallback(() => setPreview(null), [])
     const isAnnouncement = notice.type === 'announcement'
     const paragraphs = Array.isArray(notice.content)
         ? notice.content
@@ -168,7 +173,8 @@ const NotificationDetailDialog = ({ notice, onClose }) => {
         dialogId,
         dialogRef,
         initialFocusRef: closeButtonRef,
-        onClose
+        onClose,
+        suspended: Boolean(preview)
     })
 
     return createPortal(
@@ -176,7 +182,7 @@ const NotificationDetailDialog = ({ notice, onClose }) => {
             <button
                 type="button"
                 className="absolute inset-0 hidden cursor-default md:block"
-                aria-label="關閉通知內容"
+                aria-label={translateText("關閉通知內容")}
                 tabIndex={-1}
                 onClick={onClose}
             />
@@ -219,7 +225,7 @@ const NotificationDetailDialog = ({ notice, onClose }) => {
                     <button
                         ref={closeButtonRef}
                         type="button"
-                        aria-label="關閉通知內容"
+                        aria-label={translateText("關閉通知內容")}
                         className="flex size-9 shrink-0 items-center justify-center rounded-full text-[16px] text-primary transition-colors hover:bg-[#e5edf8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue"
                         onClick={onClose}
                     >
@@ -247,22 +253,6 @@ const NotificationDetailDialog = ({ notice, onClose }) => {
                                         </dd>
                                     </div>
                                 )}
-                                {notice.publishedAt && (
-                                    <div className="flex items-start gap-2">
-                                        <i
-                                            className="icon icon-clock mt-1 shrink-0 text-[13px] text-[#7890ab]"
-                                            aria-hidden="true"
-                                        />
-                                        <dt className="shrink-0 font-bold">
-                                            <I18N>日期</I18N>：
-                                        </dt>
-                                        <dd>
-                                            <time dateTime={notice.publishedAt}>
-                                                {notice.publishedAt}
-                                            </time>
-                                        </dd>
-                                    </div>
-                                )}
                             </dl>
                         )}
 
@@ -278,14 +268,24 @@ const NotificationDetailDialog = ({ notice, onClose }) => {
                         ))}
                     </div>
 
+                    {isAnnouncement && (
+                        <NoticeImagePreviewContext.Provider value={setPreview}>
+                            <AnnouncementContent html={notice.announcementHtml} files={notice.files} Image={NoticeImage} />
+                        </NoticeImagePreviewContext.Provider>
+                    )}
                     <NotificationDetail detail={notice.detail} />
                     {notice.htmlBody && <iframe
-                        title="通知信內容"
+                        title={translateText("通知信內容")}
                         sandbox="allow-popups allow-popups-to-escape-sandbox"
                         referrerPolicy="no-referrer"
                         className="mt-3 min-h-[400px] w-full border-0 bg-white"
                         srcDoc={`<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"><base target="_blank"><style>html{zoom:${emailScale}}body{font:14px/1.7 sans-serif;color:#405a78;overflow-wrap:anywhere}table{max-width:100%;border-collapse:collapse}a{color:#1769d2}a:hover,a:focus-visible{color:#b45309;text-decoration:underline}a:focus-visible{outline:2px solid #1769d2;outline-offset:3px}a::after{content:" (\u53e6\u958b\u8996\u7a97)";font-size:12px}</style></head><body>${notice.htmlBody}</body></html>`}
                     />}
+                    {notice.htmlBody && (
+                        <NoticeImagePreviewContext.Provider value={setPreview}>
+                            <MailImagePreviews html={notice.htmlBody} />
+                        </NoticeImagePreviewContext.Provider>
+                    )}
 
                     {notice.sections?.length > 0 && (
                         <div className="mt-5 space-y-4">
@@ -325,6 +325,7 @@ const NotificationDetailDialog = ({ notice, onClose }) => {
                     </footer>
                 )}
             </section>
+            {preview && <NoticeImagePreview image={preview} onClose={closePreview} />}
         </div>,
         document.body
     )

@@ -1,3 +1,4 @@
+import { useTranslate } from 'components/I18N'
 import React, { useId, useState } from 'react'
 
 const PHONE_PATTERN = '09[0-9]{2}-[0-9]{6}'
@@ -11,6 +12,7 @@ const validationMessage = ({ validity }) => {
 }
 
 const MobilePhoneField = ({ name = 'phone', label = '我的手機', inputClassName = '', labelClassName = '' }) => {
+    const translateText = useTranslate()
     const id = useId()
     const [value, setValue] = useState('')
     const [error, setError] = useState('')
@@ -31,7 +33,7 @@ const MobilePhoneField = ({ name = 'phone', label = '我的手機', inputClassNa
             <label className={labelClassName} htmlFor={id}>{label}</label>
             <input id={id} name={name} type="tel" inputMode="numeric" autoComplete="tel-national" value={value}
                 className={`${inputClassName} aria-[invalid=true]:border-danger`}
-                placeholder="例如 0911-123456" pattern={PHONE_PATTERN} required
+                placeholder={translateText("例如 0911-123456")} pattern={PHONE_PATTERN} required
                 aria-invalid={Boolean(error)} aria-describedby={`${id}-message`}
                 onChange={handleChange}
                 onBlur={event => setError(validationMessage(event.currentTarget))}

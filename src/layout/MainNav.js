@@ -1,18 +1,28 @@
-import React, { useContext, useEffect, useState } from 'react'
+import React, { useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Spinner from 'components/Spinner'
 import { useLocation } from 'react-router-dom'
-import I18N from 'components/I18N'
+import I18N, { useTranslate } from 'components/I18N'
 import AutoSwitchLink from 'components/AutoSwitchLink'
 import BtnMenu from 'components/BtnMenu'
 import { LoginContext } from 'contexts/LoginProvider'
 import useMedia from 'hooks/useMedia'
+import useLocale, { stripLocalePrefix } from 'hooks/useLocale'
 import useBodyScrollLock from 'hooks/useBodyScrollLock'
 import { MENU_CONFIG } from 'constants'
 import swal from 'sweetalert'
 import SiteLogo from './SiteLogo'
+import LanguageSelector from './LanguageSelector'
 import { readTextSize, TEXT_SIZE_KEY } from 'lib/textSize'
 
 const IS_STAGING = process.env.IS_STAGING === 'true'
+const SHORT_ENGLISH_MENU_LABELS = {
+    'quick-course': 'Courses',
+    'learning-service': 'Learn',
+    'teaching-service': 'Teach',
+    'management-service': 'Admin',
+    'other-platforms': 'Links'
+}
+
 const TEXT_SIZES = [
     { percent: 100, label: '標準' },
     { percent: 125, label: '大' },
@@ -27,14 +37,22 @@ const isMenuVisible = ({ stagOnly, start }) => {
 }
 
 const NavIndicator = ({ direction = 'right', isOpen = false }) => (
-    <i
-        className={`icon icon-arrow-right size-4 shrink-0 text-[14px] transition-transform xl:size-5 xl:text-[20px] ${
+    <svg
+        className={`size-4 shrink-0 transition-transform xl:size-5 ${
             direction === 'up' && !isOpen || direction === 'down' && isOpen
                 ? '-rotate-90'
                 : direction === 'right' ? '' : 'rotate-90'
         }`}
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
         aria-hidden="true"
-    />
+    >
+        <path d="m9 6 6 6-6 6" />
+    </svg>
 )
 
 const MobileMenuIcon = ({ name }) => (
@@ -50,7 +68,7 @@ const LogoutIcon = () => (
     </svg>
 )
 
-const DesktopMenuItem = ({ item, pathname, openMenuId, setOpenMenuId }) => {
+const DesktopMenuItem = ({ item, shortLabel, pathname, openMenuId, setOpenMenuId }) => {
     const {
         id,
         title,
@@ -62,16 +80,31 @@ const DesktopMenuItem = ({ item, pathname, openMenuId, setOpenMenuId }) => {
     } = item
     const { length: childCount } = children
     const isOpen = childCount > 0 && openMenuId === id
+    const submenuRef = useRef(null)
+    useLayoutEffect(() => {
+        if (!isOpen) return
+        const submenu = submenuRef.current
+        const fitSubmenu = () => {
+            submenu.style.translate = ''
+            const { left, right } = submenu.getBoundingClientRect()
+            const viewportWidth = document.documentElement.clientWidth
+            const offset = Math.max(12 - left, 0) - Math.max(right - viewportWidth + 12, 0)
+            submenu.style.translate = offset ? `${offset}px` : ''
+        }
+        fitSubmenu()
+        window.addEventListener('resize', fitSubmenu)
+        return () => window.removeEventListener('resize', fitSubmenu)
+    }, [isOpen])
     const closeMenu = () => setOpenMenuId(current => current === id ? null : current)
-    const isCurrent = url !== '/edu-service-country' && pathname === url
+    const isCurrent = url !== '/edu-service-country' && stripLocalePrefix(pathname) === url
     const indicatorDirection =
         desktopIndicator || (indicator === 'down' ? indicator : null)
-    const triggerClassName = `flex h-full items-center gap-1 whitespace-nowrap border-b-2 border-transparent text-[16px] font-medium transition-colors hover:border-main hover:text-main focus-visible:border-main focus-visible:text-main focus-visible:outline-none ${
+    const triggerClassName = `desktop-nav-trigger flex h-full items-center gap-1 whitespace-nowrap border-b-2 border-transparent text-[16px] font-medium transition-colors hover:border-main hover:text-main focus-visible:border-main focus-visible:text-main focus-visible:outline-none ${
         isCurrent ? 'text-main' : 'text-primary'
     }`
     const triggerContent = (
         <>
-            <I18N>{title}</I18N>
+            <span className="desktop-nav-label">{shortLabel || <I18N>{title}</I18N>}</span>
             {indicatorDirection && (
                 <NavIndicator direction={childCount ? 'up' : indicatorDirection} isOpen={isOpen} />
             )}
@@ -81,7 +114,7 @@ const DesktopMenuItem = ({ item, pathname, openMenuId, setOpenMenuId }) => {
     return (
         <li
             key={id}
-            className="relative flex h-full min-w-0 items-center"
+            className="desktop-primary-nav-item relative flex h-full shrink-0 items-center"
             onMouseEnter={() => setOpenMenuId(childCount > 0 ? id : null)}
             onMouseLeave={closeMenu}
             onFocus={() => setOpenMenuId(childCount > 0 ? id : null)}
@@ -115,8 +148,9 @@ const DesktopMenuItem = ({ item, pathname, openMenuId, setOpenMenuId }) => {
 
             {childCount > 0 && (
                 <ul
+                    ref={submenuRef}
                     id={`desktop-menu-${id}`}
-                    className={`absolute left-1/2 top-full z-20 -translate-x-1/2 overflow-hidden rounded-[8px] bg-white drop-shadow ${isOpen ? 'visible translate-y-0 opacity-100' : 'invisible translate-y-1 opacity-0'}`}
+                    className={`desktop-nav-submenu absolute left-1/2 top-full z-20 -translate-x-1/2 overflow-hidden rounded-[8px] bg-white drop-shadow ${isOpen ? 'visible translate-y-0 opacity-100' : 'invisible translate-y-1 opacity-0'}`}
                     style={{ width: submenuWidth || 220 }}
                     role="menu"
                 >
@@ -165,7 +199,7 @@ export const ChangePasswordItem = ({ mobile = false, onNavigate }) => (
         href="/change-password"
         onClick={onNavigate}
         role={mobile ? undefined : 'menuitem'}
-        className={`flex min-h-10 w-full items-center bg-white py-2 pr-4 text-left text-[13px] font-medium text-primary hover:bg-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary ${mobile ? 'border-b border-solid border-gray-200 pl-8' : 'pl-4'}`}
+        className={`flex min-h-10 w-full items-center py-2 pr-4 text-left text-[13px] font-medium text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary ${mobile ? 'border-b border-solid border-gray-200 pl-8 hover:bg-[#e8f1fa]' : 'bg-white pl-4 hover:bg-light'}`}
     >
         <I18N>修改密碼</I18N>
     </AutoSwitchLink>
@@ -175,7 +209,7 @@ const TextSizeItem = ({ textSize, onCycle, mobile = false }) => (
     <button
         type="button"
         role={mobile ? undefined : 'menuitem'}
-        className={`flex min-h-[44px] w-full flex-wrap items-center justify-between gap-x-3 gap-y-1 border-x-0 border-solid bg-white py-2 pr-4 text-left text-[13px] font-medium text-primary hover:bg-light focus-visible:bg-[#f8fafc] focus-visible:text-secondary focus-visible:outline-none ${mobile ? 'border-b border-t-0 border-gray-200 pl-8' : 'border-b-0 border-t border-[#e6ecf4] pl-4'}`}
+        className={`flex min-h-[44px] w-full flex-wrap items-center justify-between gap-x-3 gap-y-1 border-x-0 border-solid py-2 pr-4 text-left text-[13px] font-medium text-primary focus-visible:text-secondary focus-visible:outline-none ${mobile ? 'border-b border-t-0 border-gray-200 pl-8 hover:bg-[#e8f1fa] focus-visible:bg-[#e8f1fa]' : 'border-b-0 border-t border-[#e6ecf4] bg-white pl-4 hover:bg-light focus-visible:bg-[#f8fafc]'}`}
         onClick={onCycle}
     >
         <I18N>文字大小</I18N>
@@ -187,6 +221,7 @@ const TextSizeItem = ({ textSize, onCycle, mobile = false }) => (
 )
 
 const DesktopMemberMenu = ({ onLogout, isLoggingOut, user = {}, textSize, onCycleTextSize }) => {
+    const translateText = useTranslate()
     const [isOpen, setIsOpen] = useState(false)
     const { name = '' } = user
 
@@ -212,13 +247,13 @@ const DesktopMemberMenu = ({ onLogout, isLoggingOut, user = {}, textSize, onCycl
                 aria-controls="desktop-member-menu"
                 onClick={() => setIsOpen((currentValue) => !currentValue)}
             >
-                {name}
+                <span className="desktop-member-name">{name}</span>
             </button>
 
             {isOpen && (
                 <div
                     id="desktop-member-menu"
-                    className="absolute right-0 top-full z-30 mt-2 w-[320px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-[8px] border border-solid border-[#dfe7f1] bg-white drop-shadow"
+                    className="desktop-header-dropdown w-[320px]"
                     role="menu"
                 >
                     <div
@@ -235,7 +270,7 @@ const DesktopMemberMenu = ({ onLogout, isLoggingOut, user = {}, textSize, onCycl
                         role="menuitem"
                         onClick={handleLogout}
                         disabled={isLoggingOut}
-                        aria-busy={isLoggingOut} aria-label={isLoggingOut ? '登出中' : undefined}
+                        aria-busy={isLoggingOut} aria-label={isLoggingOut ? translateText("登出中") : undefined}
                     >
                         <LogoutIcon />
                         {isLoggingOut ? <Spinner /> : <I18N>登出</I18N>}
@@ -247,17 +282,18 @@ const DesktopMemberMenu = ({ onLogout, isLoggingOut, user = {}, textSize, onCycl
 }
 
 const MobileMenuItem = ({ item, isActive, onClose, onToggle }) => {
+    const translateText = useTranslate()
     const { id, title, url, mobileIcon, indicator, children = [] } = item
     const hasChildren = children.length > 0
     const hasSectionTitles = children.some(
         ({ isSectionTitle }) => isSectionTitle
     )
     const className =
-        'flex min-h-[48px] w-full items-center gap-3 border-x-0 border-t-0 border-b border-solid border-gray-200 bg-white px-4 py-2 text-left text-[14px] leading-5 text-primary transition-colors active:bg-[#f8fafc] focus-visible:bg-[#f8fafc] focus-visible:text-primary focus-visible:outline-none'
+        'mobile-nav-row flex min-h-[48px] w-full items-center gap-3 border-x-0 border-t-0 border-b border-solid border-gray-200 bg-white px-4 py-2 text-left text-[14px] leading-5 text-primary transition-colors active:bg-[#f8fafc] focus-visible:bg-[#f8fafc] focus-visible:text-primary focus-visible:outline-none max-md:px-[var(--header-inline-padding)]'
     const content = (
         <>
             {mobileIcon && <MobileMenuIcon name={mobileIcon} />}
-            <span className="min-w-0 flex-1 truncate">
+            <span className="mobile-nav-label min-w-0 flex-1 truncate">
                 <I18N>{title}</I18N>
             </span>
             {(hasChildren || indicator) && (
@@ -290,7 +326,7 @@ const MobileMenuItem = ({ item, isActive, onClose, onToggle }) => {
                 <ul
                     id={`mobile-submenu-${id}`}
                     className="bg-[#f8fafc]"
-                    aria-label={`${title}子選單`}
+                    aria-label={translateText('{0}子選單', [title])}
                 >
                     {children.map(
                         ({
@@ -303,16 +339,16 @@ const MobileMenuItem = ({ item, isActive, onClose, onToggle }) => {
                         }) => (
                             <li key={id}>
                                 {isSectionTitle ? (
-                                    <div className="flex min-h-[44px] items-center justify-start gap-3 border-b border-solid border-gray-200 bg-[#eef4ff] py-2 pl-8 pr-4 text-left text-[14px] font-bold leading-5 text-primary">
+                                    <div className="mobile-nav-row flex min-h-[44px] items-center justify-start gap-3 border-b border-solid border-gray-200 bg-[#eef4ff] py-2 pl-8 pr-4 text-left text-[14px] font-bold leading-5 text-primary">
                                         {mobileIcon && (
                                             <MobileMenuIcon name={mobileIcon} />
                                         )}
-                                        <I18N>{title}</I18N>
+                                        <span className="mobile-nav-label min-w-0"><I18N>{title}</I18N></span>
                                     </div>
                                 ) : (
                                     <AutoSwitchLink
                                         href={url}
-                                        className={`flex min-h-[44px] items-center gap-3 border-b border-solid border-gray-200 bg-white py-2 text-[13px] leading-5 text-primary transition-colors active:bg-[#f8fafc] focus-visible:bg-[#f8fafc] focus-visible:text-primary focus-visible:outline-none ${
+                                        className={`mobile-nav-row flex min-h-[44px] items-center gap-3 border-b border-solid border-gray-200 bg-white py-2 text-[13px] leading-5 text-primary transition-colors active:bg-[#f8fafc] focus-visible:bg-[#f8fafc] focus-visible:text-primary focus-visible:outline-none ${
                                             hasSectionTitles
                                                 ? 'pl-12 pr-4'
                                                 : 'pl-8 pr-4'
@@ -323,7 +359,7 @@ const MobileMenuItem = ({ item, isActive, onClose, onToggle }) => {
                                         {mobileIcon && (
                                             <MobileMenuIcon name={mobileIcon} />
                                         )}
-                                        <span className="min-w-0 flex-1">
+                                        <span className="mobile-nav-label min-w-0 flex-1">
                                             <I18N>{title}</I18N>
                                         </span>
                                         <NavIndicator />
@@ -339,13 +375,21 @@ const MobileMenuItem = ({ item, isActive, onClose, onToggle }) => {
 }
 
 const MainNav = () => {
+    const translateText = useTranslate()
+    const isEnglish = useLocale() === 'en'
     const { pathname, search } = useLocation()
     const { isLogin, logout, user, isLoggingOut } = useContext(LoginContext)
     const [textSize, setTextSize] = useState(readTextSize)
-    const isLayoutXL = useMedia(textSize === 150 ? '(min-width: 1360px)' : '(min-width: 1200px)')
+    const isWideViewport = useMedia('(min-width: 1200px)')
+    const desktopNavRef = useRef(null)
+    const [isCompact, setIsCompact] = useState(false)
+    const isLayoutXL = isWideViewport && !isCompact
+
+    useLayoutEffect(() => {
+        document.documentElement.dataset.textSize = textSize
+    }, [textSize])
 
     useEffect(() => {
-        document.documentElement.dataset.textSize = textSize
         try {
             window.localStorage.setItem(TEXT_SIZE_KEY, String(textSize))
         } catch {
@@ -365,6 +409,41 @@ const MainNav = () => {
     const [isMobileMemberOpen, setIsMobileMemberOpen] = useState(false)
     const [activeMenuId, setActiveMenuId] = useState(null)
     const [desktopMenuId, setDesktopMenuId] = useState(null)
+
+    useLayoutEffect(() => {
+        const nav = desktopNavRef.current
+        const row = nav.parentElement.parentElement
+        const logo = row.firstElementChild
+        const header = row.parentElement
+        const fitNavigation = () => {
+            const { paddingLeft, paddingRight } = getComputedStyle(row)
+            const availableWidth = row.clientWidth - parseFloat(paddingLeft) -
+                parseFloat(paddingRight) - logo.offsetWidth
+            const needsCompact = !isEnglish && isWideViewport && nav.offsetWidth + 16 > availableWidth
+            const hadNavFocus = nav.contains(document.activeElement)
+            header.toggleAttribute('data-compact-nav', needsCompact)
+            setIsCompact(needsCompact)
+            if (needsCompact && hadNavFocus) {
+                header.querySelector('[aria-controls="mobile-main-navigation"]')?.focus()
+            }
+        }
+        fitNavigation()
+        const observer = new ResizeObserver(fitNavigation)
+        observer.observe(row)
+        observer.observe(logo)
+        observer.observe(nav)
+        return () => observer.disconnect()
+    }, [isEnglish, isWideViewport, textSize])
+
+    useEffect(() => {
+        if (isLayoutXL) {
+            setIsMenuOpen(false)
+            setIsMobileMemberOpen(false)
+        } else {
+            setDesktopMenuId(null)
+        }
+    }, [isLayoutXL])
+
     useBodyScrollLock(
         isMenuOpen && !isLayoutXL,
         `${pathname}${search}:${isLayoutXL}`
@@ -381,10 +460,10 @@ const MainNav = () => {
             closeMenu()
             return true
         } catch (error) {
-            await swal('登出失敗',
+            await swal(translateText('登出失敗'), translateText(
                 error?.data?.error?.message || error?.data?.errorMessage ||
                 (error instanceof TypeError ? '無法連線至登出服務，請稍後再試。' : error?.message) ||
-                '請稍後再試。', 'error')
+                '請稍後再試。'), 'error')
             return false
         }
     }
@@ -436,29 +515,32 @@ const MainNav = () => {
     return (
         <>
             <BtnMenu
-                className="compact-header-control absolute right-5 top-[14px] z-[2000] md:right-10 md:top-[33px] xl:hidden"
+                className="compact-header-control absolute right-[var(--header-inline-padding)] top-[14px] z-[2000] md:top-[33px] xl:hidden"
                 controlsId="mobile-main-navigation"
                 isOpen={isMenuOpen}
                 toggle={setIsMenuOpen}
             />
 
             <nav
-                className="desktop-primary-nav hidden h-full items-center xl:flex"
-                aria-label="主選單"
+                ref={desktopNavRef}
+                className="desktop-primary-nav hidden h-full w-max items-center xl:flex"
+                data-english-nav={isEnglish ? '' : undefined}
+                aria-label={translateText("主選單")}
                 data-scalable-menu
             >
-                <ul className="desktop-primary-nav-items flex h-full w-[800px] min-w-0 items-center justify-between gap-x-2">
+                <ul className="desktop-primary-nav-items flex h-full min-w-[800px] shrink-0 items-center justify-between gap-x-2">
                     {visibleMenus.map((item) => (
                         <DesktopMenuItem
                             key={item.id}
                             item={item}
+                            shortLabel={isEnglish && textSize === 150 ? SHORT_ENGLISH_MENU_LABELS[item.id] : undefined}
                             pathname={pathname}
                             openMenuId={desktopMenuId}
                             setOpenMenuId={setDesktopMenuId}
                         />
                     ))}
                 </ul>
-                <div className="ml-5 shrink-0">
+                <div className="desktop-member-control ml-5 shrink-0">
                     {isLogin ? (
                         <DesktopMemberMenu
                             textSize={textSize}
@@ -469,13 +551,14 @@ const MainNav = () => {
                         />
                     ) : (
                         <AutoSwitchLink
-                            href="/#login"
+                            href="/login"
                             className="inline-flex h-8 items-center justify-center rounded-full bg-secondary px-4 text-[13px] font-bold text-white transition-colors hover:bg-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                         >
                             <I18N>登入</I18N>
                         </AutoSwitchLink>
                     )}
                 </div>
+                <LanguageSelector className="ml-1" />
             </nav>
 
             <div
@@ -487,7 +570,7 @@ const MainNav = () => {
                 <button
                     type="button"
                     className="absolute inset-0 cursor-default"
-                    aria-label="關閉選單"
+                    aria-label={translateText("關閉選單")}
                     tabIndex={-1}
                     onClick={closeMenu}
                 />
@@ -499,33 +582,32 @@ const MainNav = () => {
                         isMenuOpen ? 'translate-x-0' : 'translate-x-full'
                     } mobile-scroll-wrapper absolute inset-0 z-10 flex h-full w-full flex-col bg-white transition-transform duration-300`}
                 >
-                    <div className="flex h-[var(--header-height)] shrink-0 items-center border-b border-solid border-gray-200 px-5 pr-16 md:px-10 md:pr-20">
+                    <div className="flex h-[var(--header-height)] shrink-0 items-center border-b border-solid border-gray-200 pl-[var(--header-inline-padding)] pr-16 md:pr-20">
                         <SiteLogo onClick={closeMenu} />
                     </div>
 
                     {isLogin ? (
                         <div className="shrink-0 border-b border-solid border-gray-200">
-                            <button
-                                type="button"
-                                className="flex min-h-[48px] w-full items-center gap-3 px-3 py-2 text-left focus-visible:bg-[#f8fafc] focus-visible:outline-none"
-                                aria-expanded={isMobileMemberOpen}
-                                aria-controls="mobile-member-menu"
-                                aria-label={`${name}，會員選單`}
-                                onClick={() =>
-                                    setIsMobileMemberOpen(
-                                        (currentValue) => !currentValue
-                                    )
-                                }
-                            >
-                                <span className="inline-flex min-h-7 min-w-0 items-center justify-center rounded-full bg-secondary px-4 text-[11px] font-bold text-white">
-                                    {name}
-                                </span>
-                            </button>
+                            <div className="px-[var(--header-inline-padding)] py-2">
+                                <button
+                                    type="button"
+                                    className={`inline-flex max-w-full items-center gap-1.5 rounded-full bg-secondary px-4 py-1 text-left text-[11px] font-bold text-white hover:bg-primary ${
+                                        textSize === 150 ? 'min-h-11' : textSize === 125 ? 'min-h-9' : 'min-h-7'
+                                    }`}
+                                    aria-expanded={isMobileMemberOpen}
+                                    aria-controls="mobile-member-menu"
+                                    aria-label={translateText('{0}，會員選單', [name])}
+                                    onClick={() => setIsMobileMemberOpen(current => !current)}
+                                >
+                                    <span className="min-w-0 break-words">{name}</span>
+                                    <NavIndicator direction="down" isOpen={isMobileMemberOpen} />
+                                </button>
+                            </div>
 
                             {isMobileMemberOpen && (
                                 <div
                                     id="mobile-member-menu"
-                                    className="border-t border-solid border-gray-200 bg-[#f8fbff]"
+                                    className="border-t border-solid border-gray-200 bg-[#f1f7fc]"
                                 >
                                     <div className="border-b border-solid border-gray-200 px-8 py-3">
                                         <MemberIdentity user={user} />
@@ -534,10 +616,10 @@ const MainNav = () => {
                                     <TextSizeItem mobile textSize={textSize} onCycle={cycleTextSize} />
                                     <button
                                         type="button"
-                                        className="flex min-h-[44px] w-full items-center gap-3 bg-white py-2 pl-8 pr-4 text-left text-[13px] font-medium text-primary transition-colors active:bg-[#fff5f5] focus-visible:bg-[#fff5f5] focus-visible:text-danger focus-visible:outline-none"
+                                        className="flex min-h-[44px] w-full items-center gap-3 py-2 pl-8 pr-4 text-left text-[13px] font-medium text-primary transition-colors hover:bg-[#e8f1fa] focus-visible:bg-[#e8f1fa] focus-visible:text-danger focus-visible:outline-none"
                                         onClick={handleLogout}
                                         disabled={isLoggingOut}
-                                        aria-busy={isLoggingOut} aria-label={isLoggingOut ? '登出中' : undefined}
+                                        aria-busy={isLoggingOut} aria-label={isLoggingOut ? translateText("登出中") : undefined}
                                     >
                                         <LogoutIcon />
                                         <span className="min-w-0 flex-1">
@@ -548,9 +630,9 @@ const MainNav = () => {
                             )}
                         </div>
                     ) : (
-                        <div className="shrink-0 border-b border-solid border-gray-200 px-3 py-2">
+                        <div className="shrink-0 border-b border-solid border-gray-200 px-3 py-2 max-md:px-[var(--header-inline-padding)]">
                             <AutoSwitchLink
-                                href="/#login"
+                                href="/login"
                                 className="inline-flex h-7 items-center justify-center rounded-full bg-main px-4 text-[11px] font-bold text-white transition-colors hover:bg-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
                                 onClick={closeMenu}
                             >
@@ -560,10 +642,11 @@ const MainNav = () => {
                     )}
 
                     <nav
-                        className="main-nav min-h-0 flex-1 overflow-y-auto overscroll-contain pb-6"
-                        aria-label="行動版主選單"
+                        className="main-nav flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain pb-6"
+                        data-english-nav={isEnglish ? '' : undefined}
+                        aria-label={translateText("行動版主選單")}
                     >
-                        <ul>
+                        <ul className="shrink-0">
                             {visibleMenus.map((item) => (
                                 <MobileMenuItem
                                     key={item.id}
@@ -574,6 +657,9 @@ const MainNav = () => {
                                 />
                             ))}
                         </ul>
+                        <div className="mt-auto flex shrink-0 justify-center pt-4">
+                            <LanguageSelector showOptions />
+                        </div>
                     </nav>
                 </div>
             </div>

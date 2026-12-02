@@ -1,9 +1,10 @@
 import AutoSwitchLink from 'components/AutoSwitchLink'
 import EmptyState from 'components/EmptyState'
 import React from 'react'
-import { translate } from 'components/I18N'
+import { translate, useTranslate } from 'components/I18N'
 import { useLocale } from 'hooks'
 const RelatedFiles = ({ data = [], className }) => {
+    const translateText = useTranslate()
     const lang = useLocale()
     if (!data.length) return <EmptyState />
     return (
@@ -13,7 +14,7 @@ const RelatedFiles = ({ data = [], className }) => {
                     <AutoSwitchLink
                         className="btn btn-white rounded hover:!text-main focus-visible:!text-main"
                         href={file.url}
-                        title={file.title || file.subject || '下載附件'}
+                        title={file.title || file.subject || translateText("下載附件")}
                         isLinkOut
                         rel="noopener noreferrer"
                     >

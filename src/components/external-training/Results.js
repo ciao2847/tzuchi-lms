@@ -1,5 +1,5 @@
 import React from 'react'
-import I18N from 'components/I18N'
+import I18N, { useTranslate } from 'components/I18N'
 
 const ViewCount = ({ views }) => (
     <span
@@ -67,15 +67,17 @@ const CellText = ({ children }) => (
     </span>
 )
 
-const Table = ({ data, onOpen }) => (
-    <div
+const Table = ({ data, onOpen }) => {
+    const translateText = useTranslate()
+    return (
+        <div
         role="region"
-        aria-label="外訓資料列表，可左右捲動查看完整欄位"
+        aria-label={translateText("外訓資料列表，可左右捲動查看完整欄位")}
         tabIndex={0}
         className="overflow-x-auto rounded-[10px] border border-solid border-[#dce5f0] bg-white text-primary [box-shadow:0_2px_10px_rgba(9,58,123,0.05)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
     >
         <table className="w-full min-w-[960px] table-fixed border-collapse text-left text-[12px] leading-[18px] xl:text-[14px] xl:leading-5">
-            <caption className="sr-only">外訓資料列表</caption>
+            <caption className="sr-only"><I18N>外訓資料列表</I18N></caption>
             <colgroup>
                 <col className="w-[6%]" />
                 <col className="w-[8%]" />
@@ -151,7 +153,8 @@ const Table = ({ data, onOpen }) => (
             </tbody>
         </table>
     </div>
-)
+    )
+}
 
 const Results = ({ data, viewMode, onOpen }) =>
     viewMode === 'list' ? (

@@ -1,16 +1,19 @@
 import React from 'react'
-import { useSearchParams } from 'react-router-dom'
-import { Link } from 'react-router-dom'
+import { Link, useHref, useSearchParams } from 'react-router-dom'
+import useLocale, { localizedHref } from 'hooks/useLocale'
 const LinkComp = ({ children, href, ...props }) => {
 	const [search] = useSearchParams()
 	const isEmbed = search.get('embed') === '1'
+	const destination = localizedHref(href, useLocale())
+	const isInternal = typeof destination === 'string' && destination.startsWith('/') && !destination.startsWith('//')
+	const internalHref = useHref(isInternal ? destination : '/')
 
 	return isEmbed ? (
-		<a href={href} {...props}>
+		<a href={isInternal ? internalHref : destination} {...props}>
 			{children}
 		</a>
 	) : (
-		<Link to={href} {...props}>
+		<Link to={destination} {...props}>
 			{children}
 		</Link>
 	)

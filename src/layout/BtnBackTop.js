@@ -1,11 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
+import { stripLocalePrefix } from 'hooks/useLocale'
 
 const BtnBackTop = () => {
     const [isBtnTopShow, toggleBtnTop] = useState(false)
     const seonsorRef = useRef(null)
     const { pathname } = useLocation()
-    const isPickDetailPage = /^\/(?:course|pick)\/[^/]+$/.test(pathname)
+    const isPickDetailPage = /^\/(?:course|pick)\/[^/]+$/.test(stripLocalePrefix(pathname))
     useEffect(() => {
         const sensor = seonsorRef.current
         const observer = new IntersectionObserver((entries, observer) => {

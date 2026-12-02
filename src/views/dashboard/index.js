@@ -1,15 +1,17 @@
 import React, { useContext, useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import useLocale, { localizedHref, useLocalizedNavigate } from 'hooks/useLocale'
+import { useHref } from 'react-router-dom'
 import { DashboardContext } from 'contexts/DashboardProvider'
 import DashboardStatus from 'components/DashboardStatus'
 import { getCalendarEvents } from 'adapters/dashboardAdapter'
 import LearningHistory from './AnnualLearningHistory'
 import ExternalHistory from './ExternalHistory'
 import SearchableProgramSelector from './SearchableProgramSelector'
+import useDashboardPreference from './useDashboardPreference'
 import FullCalendar from '@fullcalendar/react'
 import dayGridPlugin from '@fullcalendar/react/daygrid'
 import classicThemePlugin from '@fullcalendar/react/themes/classic'
-import I18N from 'components/I18N'
+import I18N, { useTranslate } from 'components/I18N'
 import AutoSwitchLink from 'components/AutoSwitchLink'
 import NotificationDetailDialog from 'components/NotificationDetailDialog'
 import Select from 'components/Select'
@@ -27,6 +29,8 @@ const HISTORY_TABS = [
     { id: 'external', title: '外訓歷程' },
     { id: 'finished', title: '已結束的學程' }
 ]
+
+const isHistoryTab = value => HISTORY_TABS.some(tab => tab.id === value)
 
 const COURSE_STATUS_CONFIG = {
     notStarted: {
@@ -111,8 +115,10 @@ const CalendarLegend = () => {
     )
 }
 
-const CalendarControls = ({ calendarTitle, onMove }) => (
-    <div className="flex min-w-0 flex-1 flex-col items-center gap-1.5 md:flex-[1_1_auto] md:flex-row md:flex-wrap md:justify-end md:gap-3">
+const CalendarControls = ({ calendarTitle, onMove }) => {
+    const translateText = useTranslate()
+    return (
+        <div className="flex min-w-0 flex-1 flex-col items-center gap-1.5 md:flex-[1_1_auto] md:flex-row md:flex-wrap md:justify-end md:gap-3">
         <h2 className="whitespace-nowrap text-[20px] font-bold leading-6 text-blue md:text-[23px] xl:text-[27px] xl:leading-8">
             {calendarTitle}
         </h2>
@@ -120,7 +126,7 @@ const CalendarControls = ({ calendarTitle, onMove }) => (
             <button
                 type="button"
                 className="inline-flex h-7 w-11 items-center justify-center rounded-[4px] bg-primary text-white transition-colors hover:bg-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary md:h-9 md:w-14"
-                aria-label="上一個月"
+                aria-label={translateText("上一個月")}
                 onClick={() => onMove('prev')}
             >
                 <LineIcon name="chevron" className="h-3 w-3 rotate-180" />
@@ -128,7 +134,7 @@ const CalendarControls = ({ calendarTitle, onMove }) => (
             <button
                 type="button"
                 className="inline-flex h-7 w-11 items-center justify-center rounded-[4px] bg-primary text-white transition-colors hover:bg-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary md:h-9 md:w-14"
-                aria-label="下一個月"
+                aria-label={translateText("下一個月")}
                 onClick={() => onMove('next')}
             >
                 <LineIcon name="chevron" className="h-3 w-3" />
@@ -139,11 +145,12 @@ const CalendarControls = ({ calendarTitle, onMove }) => (
                 className="inline-flex min-h-7 items-center justify-center rounded-[4px] bg-[#8995aa] px-3 py-1 text-[12px] font-bold text-white transition-colors hover:bg-[#6e7d95] focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary md:min-h-9 md:px-4 md:text-[12px] xl:text-[14px]"
                 onClick={() => onMove('today')}
             >
-                回到今天
+                <I18N>回到今天</I18N>
             </button>
         </div>
     </div>
-)
+    )
+}
 
 const HistoryTabs = ({ activeTab, onChange }) => (
     <ul className="grid grid-cols-4 border-b border-solid border-[#dce5f0]">
@@ -179,14 +186,15 @@ const HistoryTabs = ({ activeTab, onChange }) => (
 )
 
 const ProgramSelector = ({ programs, selectedProgram, onChange, status }) => {
+    const translateText = useTranslate()
     if (status === 'loading') return <Spinner block />
     if (!programs.length) return <p className="py-3 text-[14px] text-[#8292a7]">
-        {status === 'idle' ? '請先登入以查看學程' : '暫無資料'}
+        {status === 'idle' ? translateText("請先登入以查看學程") : translateText("暫無資料")}
     </p>
     return (
         <div className="py-2 md:px-1 md:py-3">
             <label className="sr-only" htmlFor="program-select">
-                選擇學程
+                <I18N>選擇學程</I18N>
             </label>
             <Select
                 id="program-select"
@@ -241,8 +249,9 @@ const ProgramInfoRow = ({ children, icon, iconColor = 'text-secondary' }) => (
 )
 
 const CourseStatusIcon = ({ status, decorative = false, large = false }) => {
+    const translateText = useTranslate()
     const { image, label } = COURSE_STATUS_CONFIG[status] || {}
-    if (!image) return <span aria-label="未知燈號">？</span>
+    if (!image) return <span aria-label={translateText("未知燈號")}>？</span>
 
     return (
         <img
@@ -283,35 +292,42 @@ const CourseProgressDetails = ({
     availableCourses,
     completedCourses,
     title
-}) => (
-    <div
+}) => {
+    const translateText = useTranslate()
+    return (
+        <div
         className="space-y-2 break-words md:space-y-4"
         aria-live="polite"
         aria-atomic="true"
     >
         <p className="font-bold text-primary">{title}</p>
         <section>
-            <h3 className="mb-1 font-bold text-primary">◎已上課程資訊</h3>
+            <h3 className="mb-1 font-bold text-primary"><I18N>◎已上課程資訊</I18N></h3>
             <ProgressCourseList
                 courses={completedCourses}
-                emptyText="暫無資料"
+                emptyText={translateText("暫無資料")}
                 showStatus={true}
             />
         </section>
         <section>
-            <h3 className="mb-1 font-bold text-primary">◎其他可選之課程</h3>
+            <h3 className="mb-1 font-bold text-primary"><I18N>◎其他可選之課程</I18N></h3>
             <ProgressCourseList
                 courses={availableCourses}
-                emptyText="暫無資料"
+                emptyText={translateText("暫無資料")}
             />
         </section>
     </div>
-)
+    )
+}
 
-export const CourseProgressTable = ({ categories }) => {
-    const [selectedCategoryId, setSelectedCategoryId] = useState(categories[0]?.id)
+export const CourseProgressTable = ({ categories, preferenceOwner, programId }) => {
+    const translateText = useTranslate()
+    const detailsRef = useRef(null)
+    const [selectedCategoryId, setSelectedCategoryId] = useDashboardPreference(
+        preferenceOwner, `program-category:${encodeURIComponent(programId || '')}`, ''
+    )
     const selectedCategory = categories.find(({ id }) => id === selectedCategoryId) || categories[0]
-    if (!selectedCategory) return <p role="status" className="min-h-[340px] p-4 md:min-h-[480px]">暫無資料</p>
+    if (!selectedCategory) return <p role="status" className="min-h-[340px] p-4 md:min-h-[480px]"><I18N>暫無資料</I18N></p>
     const rowCount = Math.max(categories.length, 11)
     const emptyRowCount = rowCount - categories.length
     const { title, courses } = selectedCategory
@@ -319,6 +335,9 @@ export const CourseProgressTable = ({ categories }) => {
     const availableCourses = courses.filter(course => course.status === '')
 
     const selectCategory = (categoryId) => {
+        if (categoryId !== selectedCategory.id && detailsRef.current) {
+            detailsRef.current.scrollTop = 0
+        }
         setSelectedCategoryId(categoryId)
     }
 
@@ -349,7 +368,7 @@ export const CourseProgressTable = ({ categories }) => {
                 </thead>
                 <tbody>
                     {categories.map((category, index) => {
-                        const isSelected = category.id === selectedCategoryId
+                        const isSelected = category.id === selectedCategory.id
                         const isLastRow = index === rowCount - 1
                         const cellClass = `${
                             isLastRow ? '' : 'border-b'
@@ -378,10 +397,10 @@ export const CourseProgressTable = ({ categories }) => {
                                         }
                                     >
                                         <span className="flex items-center border-r border-solid border-[#dfe7f1] px-2 py-1 md:px-4 md:py-2">
-                                            {category.title}（{category.credit} 學分）
+                                            <I18N params={[category.title, category.credit]}>{'{0}（{1} 學分）'}</I18N>
                                         </span>
                                         <span className="flex flex-wrap content-center items-center gap-1 px-1 py-1 md:gap-2 md:px-4 md:py-2">
-                                        <span className="sr-only">修課情況：</span>
+                                        <span className="sr-only"><I18N>修課情況：</I18N></span>
                                         {category.states.map(
                                             (status, stateIndex) => (
                                                 <CourseStatusIcon
@@ -399,8 +418,11 @@ export const CourseProgressTable = ({ categories }) => {
                                         className="bg-white px-2 py-2 align-top md:px-4 md:py-3"
                                     >
                                         <div
-                                            key={selectedCategoryId}
-                                            className="break-words"
+                                            ref={detailsRef}
+                                            role="region"
+                                            aria-label={translateText("詳細說明")}
+                                            tabIndex={0}
+                                            className="h-[300px] overflow-y-auto break-words pr-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-secondary md:h-[430px]"
                                         >
                                             <CourseProgressDetails
                                                 title={title}
@@ -458,44 +480,48 @@ const CollapsiblePanel = ({ children, icon, isDefaultOpen = false, title }) => {
     )
 }
 
-export const NoticeCard = ({ items, onSelect, title, tone, emptyText, status }) => (
-    <section className="overflow-hidden rounded-[9px] border border-solid border-[#dce5f0] bg-white [box-shadow:0_2px_12px_rgba(9,58,123,0.04)]">
-        <header className="flex h-[58px] items-center justify-between border-b border-solid border-[#e6ecf4] px-5">
-            <h2 className="text-[17px] font-bold text-primary xl:text-[19px]">
-                <I18N>{title}</I18N>
-            </h2>
-        </header>
-        {status === 'loading' || status === 'idle' ? <Spinner block className="h-[256px]" /> : <ul className="max-h-[256px] overflow-y-auto overscroll-contain px-5 py-2">
-            {!items.length && <li role="status" className="py-3 text-[13px] text-[#8292a7]">暫無資料</li>}
-            {items.map((item) => (
-                <li key={item.id}>
-                    <button
-                        type="button"
-                        className="flex h-12 w-full items-center gap-3 rounded-[4px] py-3 text-left transition-colors hover:bg-[#f7f9fd] focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary"
-                        aria-haspopup="dialog"
-                        aria-label={`查看${item.title}`}
-                        onClick={() => onSelect(item)}
-                    >
-                        <span
-                            className={`h-2 w-2 shrink-0 rounded-full ${
-                                tone === 'red' ? 'bg-danger' : 'bg-blue'
-                            } ${item.isUnread ? '' : 'opacity-45'}`}
-                            aria-hidden="true"
-                        />
-                        <span title={item.title} className="min-w-0 flex-1 truncate text-[11px] font-semibold text-[#405a78] xl:text-[13px]">
-                            {item.title}
-                        </span>
-                        <time className="shrink-0 text-[10px] text-[#8292a7] xl:text-[12px]">
-                            {item.date}
-                        </time>
-                    </button>
-                </li>
-            ))}
-        </ul>}
-    </section>
-)
+export const NoticeCard = ({ items, onSelect, title, tone, emptyText, status }) => {
+    const translateText = useTranslate()
+    return (
+        <section className="overflow-hidden rounded-[9px] border border-solid border-[#dce5f0] bg-white [box-shadow:0_2px_12px_rgba(9,58,123,0.04)]">
+            <header className="flex h-[58px] items-center justify-between border-b border-solid border-[#e6ecf4] px-5">
+                <h2 className="text-[17px] font-bold text-primary xl:text-[19px]">
+                    <I18N>{title}</I18N>
+                </h2>
+            </header>
+            {status === 'loading' || status === 'idle' ? <Spinner block className="h-[256px]" /> : <ul className="max-h-[256px] overflow-y-auto overscroll-contain px-5 py-2">
+                {!items.length && <li role="status" className="py-3 text-[13px] text-[#8292a7]"><I18N>暫無資料</I18N></li>}
+                {items.map((item) => (
+                    <li key={item.id}>
+                        <button
+                            type="button"
+                            className="flex h-12 w-full items-center gap-3 rounded-[4px] py-3 text-left transition-colors hover:bg-[#f7f9fd] focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary"
+                            aria-haspopup="dialog"
+                            aria-label={translateText('查看{0}', [item.title])}
+                            onClick={() => onSelect(item)}
+                        >
+                            <span
+                                className={`h-2 w-2 shrink-0 rounded-full ${
+                                    tone === 'red' ? 'bg-danger' : 'bg-blue'
+                                } ${item.isUnread ? '' : 'opacity-45'}`}
+                                aria-hidden="true"
+                            />
+                            <span title={item.title} className="min-w-0 flex-1 truncate text-[11px] font-semibold text-[#405a78] xl:text-[13px]">
+                                {item.title}
+                            </span>
+                            <time className="shrink-0 text-[10px] text-[#8292a7] xl:text-[12px]">
+                                {item.date}
+                            </time>
+                        </button>
+                    </li>
+                ))}
+            </ul>}
+        </section>
+    )
+}
 
 export const ProgramDetails = ({ programId }) => {
+    const translateText = useTranslate()
     const { expireSession, user } = useContext(LoginContext)
     const [result, setResult] = useState({ status: 'loading' })
     useEffect(() => {
@@ -517,21 +543,16 @@ export const ProgramDetails = ({ programId }) => {
     if (result.programId !== programId || result.owner !== user.id || result.status === 'loading') return (
         <Spinner block className="h-[480px] p-4 md:h-[640px]" />
     )
-    if (result.status === 'expired') return <p role="alert" className="min-h-[480px] p-4 md:min-h-[640px]"><AutoSwitchLink href="/#login">登入時效已過期或尚未登入，請重新登入。</AutoSwitchLink></p>
+    if (result.status === 'expired') return <p role="alert" className="min-h-[480px] p-4 md:min-h-[640px]"><AutoSwitchLink href="/login"><I18N>登入時效已過期或尚未登入，請重新登入。</I18N></AutoSwitchLink></p>
     if (result.status === 'error') return <div role="status" className="min-h-[480px] p-4 md:min-h-[640px]">
-        <p>暫無資料</p>
+        <p><I18N>暫無資料</I18N></p>
     </div>
     return <>
-        <div className="flex flex-wrap gap-4 rounded border border-solid border-[#e0e8f2] bg-white p-4 text-[14px]">
-            <span>應完成總學分：{result.data.totalCredit}</span>
-            <span>已取得通過學分：{result.data.passCredit}</span>
-            <span>綠色 OK 學分：{result.data.passRealCredit}</span>
-        </div>
         <div className="mt-3 space-y-2">
-            <CollapsiblePanel title="修課列表" isDefaultOpen={true}>
-                <CourseProgressTable categories={result.data.categories} />
+            <CollapsiblePanel title={translateText("修課列表")} isDefaultOpen={true}>
+                <CourseProgressTable categories={result.data.categories} preferenceOwner={user.id} programId={programId} />
             </CollapsiblePanel>
-            <CollapsiblePanel title="修課說明" icon="help">
+            <CollapsiblePanel title={translateText("修課說明")} icon="help">
                 <ul className="grid xl:gap-3 border-t border-solid border-[#e1e8f1] p-2 xl:p-4 text-[13px] leading-5 text-[#49617e] md:grid-cols-2 md:px-5 xl:grid-cols-3 xl:text-[15px] xl:leading-6">
                     {COURSE_STATUS_LEGEND.map((status) => (
                         <li key={status} className="flex items-center gap-2">
@@ -553,19 +574,28 @@ export const ProgramDetails = ({ programId }) => {
     </>
 }
 
-const formatMonthTitle = (date) =>
-    `${date.getFullYear()}年${date.getMonth() + 1}月`
-
 const Page = () => {
-    const navigate = useNavigate()
+    const translateText = useTranslate()
+    const navigate = useLocalizedNavigate()
     const isMobile = useMedia('(max-width: 767px)')
     const { data, status, markRead } = useContext(DashboardContext)
-    const calendarEvents = getCalendarEvents(data)
+    const { isLogin, user } = useContext(LoginContext)
+    const preferenceOwner = isLogin ? user.id : null
+    const locale = useLocale()
+    const courseBasePath = useHref(localizedHref('/course', locale))
+    const calendarEvents = getCalendarEvents(data, courseBasePath)
     const calendarRef = useRef(null)
-    const [calendarTitle, setCalendarTitle] = useState(() => formatMonthTitle(new Date()))
-    const [activeTab, setActiveTab] = useState('program')
-    const [selectedProgram, setSelectedProgram] = useState('')
-    const programs = activeTab === 'finished' ? data.programs.past : data.programs.inProgress
+    const [calendarMonthTime, setCalendarMonthTime] = useState(Date.now)
+    const calendarMonth = new Date(calendarMonthTime)
+    const calendarTitle = locale !== 'zh-tw'
+        ? new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(calendarMonth)
+        : `${calendarMonth.getFullYear()}年${calendarMonth.getMonth() + 1}月`
+    const [activeTab, setActiveTab] = useDashboardPreference(preferenceOwner, 'tab', 'program', isHistoryTab)
+    const [inProgressProgram, setInProgressProgram] = useDashboardPreference(preferenceOwner, 'in-progress-program', '')
+    const [finishedProgram, setFinishedProgram] = useDashboardPreference(preferenceOwner, 'finished-program', '')
+    const isFinishedTab = activeTab === 'finished'
+    const programs = isFinishedTab ? data.programs.past : data.programs.inProgress
+    const selectedProgram = isFinishedTab ? finishedProgram : inProgressProgram
     const selectedProgramId = programs.some(program => program.id === selectedProgram)
         ? selectedProgram : programs[0]?.id || ''
     const [selectedNotice, setSelectedNotice] = useState(null)
@@ -580,7 +610,7 @@ const Page = () => {
     }
 
     const handleDatesSet = ({ view: { currentStart } }) => {
-        setCalendarTitle(formatMonthTitle(currentStart))
+        setCalendarMonthTime(currentStart.getTime())
     }
 
     const getDayCellClass = ({ date, isOther, isToday }) => {
@@ -602,12 +632,12 @@ const Page = () => {
     return (
         <div className="min-h-screen bg-[#f4f7fd] pt-[var(--header-height)] text-primary">
             <TitleBlk
-                title="我的學習行事曆"
+                title={translateText("我的學習行事曆")}
                 icon="calendar"
                 breadcrumbs={[{ title: '我的學習歷程' }]}
             />
-            <div className="px-4 pb-10 pt-4 md:px-6 md:pt-6 xl:px-10 xl:py-10">
-                <div className="mx-auto w-full xl:max-w-[1200px] 2xl:max-w-[1400px]">
+            <div className="pb-10 pt-4 md:pt-6 xl:py-10">
+                <div className="page-content-width">
                     <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_330px] xl:items-start xl:gap-3">
                         <div className="min-w-0">
                             <section className="overflow-visible rounded-[8px] border border-solid border-[#dce5f0] bg-white px-2 pb-3 pt-2 [box-shadow:0_2px_14px_rgba(9,58,123,0.035)] md:px-4 md:pb-5 md:pt-4">
@@ -635,11 +665,15 @@ const Page = () => {
                                         expandRows={true}
                                         showNonCurrentDates={true}
                                         dayHeaders={true}
-                                        dayHeaderContent={({ date }) =>
-                                            WEEKDAY_LABELS[date.getDay()]
+                                        dayHeaderContent={({ date, inPopover }) =>
+                                            inPopover
+                                                ? date.toLocaleDateString(locale, { dateStyle: 'long' })
+                                                : translateText(WEEKDAY_LABELS[date.getDay()])
                                         }
                                         dayHeaderClass="learning-fc-header-cell"
-                                        dayHeaderInnerClass="learning-fc-header-inner"
+                                        dayHeaderInnerClass={({ inPopover }) =>
+                                            inPopover ? 'sr-only' : 'learning-fc-header-inner'
+                                        }
                                         dayCellClass={getDayCellClass}
                                         dayCellInnerClass="learning-fc-cell-inner"
                                         dayCellTopClass="learning-fc-cell-top"
@@ -683,18 +717,18 @@ const Page = () => {
                                         onChange={setActiveTab}
                                     />
                                     {activeTab === 'learning' ? <LearningHistory /> : activeTab === 'external' ? <ExternalHistory /> : <>
-                                    {activeTab === 'external' || activeTab === 'finished' ? <SearchableProgramSelector
-                                        key={activeTab}
+                                    {isFinishedTab ? <SearchableProgramSelector
                                         searchWithButtons
+                                        preferenceOwner={preferenceOwner}
                                         programs={programs}
                                         status={status}
                                         selectedProgram={selectedProgramId}
-                                        onChange={setSelectedProgram}
+                                        onChange={setFinishedProgram}
                                     /> : <ProgramSelector
                                         programs={programs}
                                         status={status}
                                         selectedProgram={selectedProgramId}
-                                        onChange={setSelectedProgram}
+                                        onChange={setInProgressProgram}
                                     />}
                                     {selectedProgramId && <ProgramDetails key={selectedProgramId} programId={selectedProgramId} />}
                                     </>}
@@ -706,17 +740,17 @@ const Page = () => {
                             {status !== 'loading' && status !== 'idle' && <DashboardStatus />}
                             <NoticeCard
                                 status={status}
-                                title="通知信"
+                                title={translateText("通知信")}
                                 items={data.messages}
-                                emptyText={status === 'success' ? '目前沒有通知信' : ''}
+                                emptyText={status === 'success' ? translateText("目前沒有通知信") : ''}
                                 tone="blue"
                                 onSelect={selectNotice}
                             />
                             <NoticeCard
                                 status={status}
-                                title="系統公告"
+                                title={translateText("系統公告")}
                                 items={data.announcements}
-                                emptyText={status === 'success' ? '目前沒有系統公告' : ''}
+                                emptyText={status === 'success' ? translateText("目前沒有系統公告") : ''}
                                 tone="red"
                                 onSelect={selectNotice}
                             />

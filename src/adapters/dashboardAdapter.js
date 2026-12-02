@@ -16,12 +16,12 @@ const adaptCourse = (course, fallbackStatus) => {
     }
 }
 
-export const getCalendarEvents = ({ coming, history }) => [...coming, ...history]
+export const getCalendarEvents = ({ coming, history }, courseBasePath = `${process.env.BASE_PATH || ''}/course`) => [...coming, ...history]
     .filter(course => /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(course.start))
     .map(course => ({
         id: `${course.status}-${course.id}`,
         title: course.title,
-        url: `${process.env.BASE_PATH || ''}/course/${encodeURIComponent(course.id)}`,
+        url: `${courseBasePath}/${encodeURIComponent(course.id)}`,
         start: course.start.slice(0, 10),
         allDay: true,
         extendedProps: { tone: course.tone, sortTime: course.start, course }
@@ -39,10 +39,11 @@ export const adaptDashboard = (data) => {
     const historyCourses = Array.isArray(history) ? history.map(course => adaptCourse(course, 'yet')) :
         Object.entries(history).flatMap(([status, courses]) => list(courses).map(course => adaptCourse(course, status)))
     const program = ({ id, title, name }) => ({ id: String(id), title: title || name || '' })
-    const announcements = data.announcement.map(({ id, title, date, read, branch }) => ({
+    const announcements = data.announcement.map(({ id, title, date, read, branch, content, file }) => ({
         id: String(id), type: 'announcement', title: title || '',
         date: date || '', publishedAt: date || '', isUnread: String(read ?? '0') === '0',
-        content: [], branch
+        announcementHtml: typeof content === 'string' ? content : '',
+        files: list(file), branch
     }))
     const messages = data.mail.map(({ id, subject, created, read, body }) => ({
         id: String(id), type: 'message', title: subject || '',

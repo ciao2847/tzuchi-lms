@@ -1,11 +1,12 @@
 import React, { useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import I18N from 'components/I18N'
+import I18N, { useTranslate } from 'components/I18N'
 import useDialogInteraction from 'hooks/useDialogInteraction'
 
 const recommendationKey = (id) => `tzuchi-external-training-recommended:${id}`
 
 const ReflectionDialog = ({ record, onClose }) => {
+    const translateText = useTranslate()
     const dialogId = useId()
     const dialogRef = useRef(null)
     const closeButtonRef = useRef(null)
@@ -66,7 +67,7 @@ const ReflectionDialog = ({ record, onClose }) => {
                     <button
                         ref={closeButtonRef}
                         type="button"
-                        aria-label="關閉學習心得視窗"
+                        aria-label={translateText("關閉學習心得視窗")}
                         className="flex size-9 shrink-0 items-center justify-center rounded-full text-[17px] text-primary transition-colors hover:bg-white/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
                         onClick={onClose}
                     >

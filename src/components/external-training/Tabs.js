@@ -1,7 +1,8 @@
 import React, { useRef } from 'react'
-import I18N from 'components/I18N'
+import I18N, { useTranslate } from 'components/I18N'
 
 const Tabs = ({ options, activeId, onChange }) => {
+    const translateText = useTranslate()
     const tabRefs = useRef([])
     const { length: tabCount } = options
 
@@ -32,7 +33,7 @@ const Tabs = ({ options, activeId, onChange }) => {
         <ul
             className="grid w-full min-w-0 flex-1 grid-cols-4 border-b border-solid border-[#dce5f0] xl:border-o"
             role="tablist"
-            aria-label="外訓資料分類"
+            aria-label={translateText("外訓資料分類")}
         >
             {options.map(({ id, title, mobileTitle }, index) => {
                 const isActive = activeId === id

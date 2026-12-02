@@ -1,8 +1,10 @@
+import useLocale, { localizedHref, SUPPORTED_LOCALES } from 'hooks/useLocale'
 import Layout from 'layout/'
 import RequireLogin from 'components/RequireLogin'
+import Seo from 'components/Seo'
 import Course from 'views/pick'
 import React, { lazy } from 'react'
-import { Navigate, Outlet, useRoutes, useLocation, useParams } from 'react-router-dom'
+import { createPath, Navigate, Outlet, useRoutes, useLocation, useParams } from 'react-router-dom'
 
 const Home = lazy(() => import('views/home'))
 const ForgotPassword = lazy(() => import('views/forgot-password'))
@@ -10,17 +12,44 @@ const ChangePassword = lazy(() => import('views/change-password'))
 const NotFound = lazy(() => import('views/not-found'))
 const PickDetail = lazy(() => import('views/pick-detail'))
 const CourseRegistration = lazy(() => import('views/course-registration'))
-const Calendar = lazy(() => import('views/calendar'))
+const Dashboard = lazy(() => import('views/dashboard'))
 const ExternalTraining = lazy(() => import('views/external-training'))
 const MenuPage = lazy(() => import('views/menu-page'))
 
+const pageWithTitle = (title, page) => <><Seo title={title} gaNope />{page}</>
+
 const LegacyCourseRedirect = () => {
     const { id } = useParams()
-    const { search, hash } = useLocation()
-    return <Navigate to={`/course${id ? `/${encodeURIComponent(id)}` : ''}${search}${hash}`} replace />
+    const { search, hash, state } = useLocation()
+    const locale = useLocale()
+    return <Navigate to={localizedHref(`/course${id ? `/${encodeURIComponent(id)}` : ''}${search}${hash}`, locale)} replace state={state} />
 }
 
-const routes = [
+const NotFoundRedirect = () => <Navigate to={localizedHref('/404', useLocale())} replace />
+
+const LegacyCalendarRedirect = () => {
+    const { search, hash, state } = useLocation()
+    const locale = useLocale()
+    return <Navigate to={localizedHref(`/dashboard${search}${hash}`, locale)} replace state={state} />
+}
+
+const LegacyLocaleRedirect = () => {
+    const location = useLocation()
+    const locale = useLocale()
+    const destination = location.pathname === '/' && location.hash === '#login'
+        ? `/login${location.search}` : createPath(location)
+    return <Navigate to={localizedHref(destination, locale)} replace state={location.state} />
+}
+
+const HomeEntry = () => {
+    const { hash, search, state } = useLocation()
+    const locale = useLocale()
+    return hash === '#login'
+        ? <Navigate to={localizedHref(`/login${search}`, locale)} replace state={state} />
+        : pageWithTitle('首頁', <Home />)
+}
+
+const localizedRoutes = [
     {
         element: (
             <Layout>
@@ -29,76 +58,89 @@ const routes = [
         ),
         children: [
             {
-                path: '',
-                element: <Home />
+                index: true,
+                element: <HomeEntry />
             },
             {
-                path: '/forgot-password',
-                element: <ForgotPassword />
+                path: 'login',
+                element: pageWithTitle('登入', <Home />)
+            },
+            {
+                path: 'forgot-password',
+                element: pageWithTitle('忘記密碼', <ForgotPassword />)
             },
             {
                 element: <RequireLogin allowChecking />,
-                children: [{ path: '/course', element: <Course /> }]
+                children: [{ path: 'course', element: pageWithTitle('快速選課', <Course />) }]
             },
             {
                 element: <RequireLogin />,
                 children: [
                     {
-                        path: '/change-password',
-                        element: <ChangePassword />
+                        path: 'change-password',
+                        element: pageWithTitle('修改密碼', <ChangePassword />)
                     },
                     {
-                        path: '/404',
-                        element: <NotFound />
+                        path: '404',
+                        element: pageWithTitle('本頁面網址不存在喔！', <NotFound />)
                     },
                     {
                         path: '*',
-                        element: <Navigate to="/404" replace={true} />
+                        element: <NotFoundRedirect />
                     },
                     {
-                        path: '/course/:id',
+                        path: 'course/:id',
                         element: <PickDetail />
                     },
                     {
-                        path: '/course/registration/dependents',
-                        element: <CourseRegistration kind="dependents" />
+                        path: 'course/registration/dependents',
+                        element: pageWithTitle('眷屬報名', <CourseRegistration kind="dependents" />)
                     },
                     {
-                        path: '/course/registration/uniform',
-                        element: <CourseRegistration kind="uniform" />
+                        path: 'course/registration/uniform',
+                        element: pageWithTitle('制服申請', <CourseRegistration kind="uniform" />)
                     },
                     {
-                        path: '/pick',
+                        path: 'pick',
                         element: <LegacyCourseRedirect />
                     },
                     {
-                        path: '/pick/:id',
+                        path: 'pick/:id',
                         element: <LegacyCourseRedirect />
                     },
                     {
-                        path: '/calendar',
-                        element: <Calendar />
+                        path: 'dashboard',
+                        element: pageWithTitle('我的學習行事曆', <Dashboard />)
                     },
                     {
-                        path: '/external-training-data',
-                        element: <ExternalTraining />
+                        path: 'calendar',
+                        element: <LegacyCalendarRedirect />
                     },
                     {
-                        path: '/tree',
+                        path: 'external-training-data',
+                        element: pageWithTitle('外訓資料', <ExternalTraining />)
+                    },
+                    {
+                        path: 'tree',
                         element: <MenuPage />
                     },
                     {
-                        path: '/edu-service',
+                        path: 'edu-service',
                         element: <MenuPage />
                     },
                     {
-                        path: '/edu-service-country',
+                        path: 'edu-service-country',
                         element: <MenuPage />
                     }
                 ]
             }
         ]
     }
+]
+
+const routes = [
+    ...SUPPORTED_LOCALES.map(locale => ({ path: locale, children: localizedRoutes })),
+    { path: '*', element: <LegacyLocaleRedirect /> }
 ]
 
 const Routes = () => {

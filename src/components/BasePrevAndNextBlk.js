@@ -1,10 +1,11 @@
 import React from 'react'
 import { useLocale } from 'hooks'
-import I18N, { translate } from 'components/I18N'
+import I18N, { translate, useTranslate } from 'components/I18N'
 import PrevNextLink from 'components/PrevNextLink'
 import AutoSwitchLink from 'components/AutoSwitchLink'
 
 const BasePrevAndNextBlk = ({ prevURL, nextURL, listURL, className }) => {
+    const translateText = useTranslate()
     const lang = useLocale()
 
     return (
@@ -15,7 +16,7 @@ const BasePrevAndNextBlk = ({ prevURL, nextURL, listURL, className }) => {
                         className="flex-1"
                         url={prevURL}
                         title={`${translate(`上一則`, lang)}`}
-                        label="上一則"
+                        label={translateText("上一則")}
                         isPrev={true}
                     />
                 ) : (
@@ -34,7 +35,7 @@ const BasePrevAndNextBlk = ({ prevURL, nextURL, listURL, className }) => {
                     <PrevNextLink
                         url={nextURL}
                         title={`${translate(`下一則`, lang)}`}
-                        label="下一則"
+                        label={translateText("下一則")}
                         isNext={true}
                     />
                 ) : (

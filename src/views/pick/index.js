@@ -2,7 +2,7 @@ import React, { useContext, useEffect, useRef, useState } from 'react'
 import { getQuickCourses, getCourseCategories } from 'api/quickCourses'
 import { LoginContext } from 'contexts/LoginProvider'
 import DashboardStatus from 'components/DashboardStatus'
-import I18N from 'components/I18N'
+import I18N, { useTranslate } from 'components/I18N'
 import PaginatedList from 'components/PaginatedList'
 import Select from 'components/Select'
 import Spinner from 'components/Spinner'
@@ -63,6 +63,7 @@ const readSearchState = () => {
 }
 
 const Page = () => {
+    const translateText = useTranslate()
     const { isLogin, user, expireSession, sessionStatus } = useContext(LoginContext)
     const isVerified = isLogin && sessionStatus === 'success'
     const loginCampus = normalizeCampus(user.branch)
@@ -86,6 +87,11 @@ const Page = () => {
     const [filters, setFilters] = useState({ branch: savedSearch.branch || defaultCampus, type: savedSearch.type, program: savedSearch.program, oldcourse: savedSearch.oldcourse, category: savedSearch.category, keyword: savedSearch.keyword })
     const [result, setResult] = useState({ status: 'loading', courses: [], total: 0 })
     const [categories, setCategories] = useState({ status: 'idle', items: [], owner: null })
+    const categoryStatus = categories.owner === user.id ? categories.status : 'idle'
+    const isLoadingCategories = sessionStatus === 'checking' ||
+        (isVerified && (categoryStatus === 'idle' || categoryStatus === 'loading'))
+    const categoryPlaceholder = isLoadingCategories ? translateText("讀取資料") :
+        categoryStatus === 'error' ? translateText("暫無資料") : translateText("全部")
     const visibleCategories = categories.owner === user.id
         ? categories.items.filter(item => campus === 'all' || item.branch === campus) : []
     useEffect(() => {
@@ -184,12 +190,11 @@ const Page = () => {
     return (
         <div className="min-h-[calc(100dvh-48px)] bg-[#f7f9fd] pt-[var(--header-height)]">
             <TitleBlk
-                title="快速選課"
+                title={translateText("快速選課")}
                 icon="pencil"
                 breadcrumbs={[{ title: '快速選課' }]}
             />
-            <div className="px-4 md:px-6 xl:px-10">
-            <section className="mx-auto w-full py-4 md:py-5 xl:max-w-[1200px] xl:py-10 2xl:max-w-[1400px]">
+            <section className="page-content-width py-4 md:py-5 xl:py-10">
                 <div className="overflow-hidden rounded-[8px] border border-solid border-[#dce5f0] bg-white xl:rounded-[12px]">
                     <form
                         className="p-3 md:p-6"
@@ -198,8 +203,7 @@ const Page = () => {
                     >
                         <fieldset disabled={!isVerified} aria-busy={!isVerified} className={`min-w-0 border-0 p-0 ${!isVerified ? 'animate-pulse motion-reduce:animate-none' : ''}`}>
                         <p id="course-filter-keyboard-help" className="sr-only">
-                            使用 Tab
-                            鍵在篩選欄位間移動，在選項群組內使用方向鍵切換選項。
+                            <I18N>使用 Tab 鍵在篩選欄位間移動，在選項群組內使用方向鍵切換選項。</I18N>
                         </p>
                         <label className="mb-5 flex cursor-pointer items-center justify-end gap-2 text-[13px] text-primary">
                             <input
@@ -210,7 +214,7 @@ const Page = () => {
                                 className="peer sr-only"
                             />
                             <span aria-hidden="true" className="relative h-5 w-[34px] shrink-0 rounded-full bg-[#8190a2] transition-colors after:absolute after:left-[2px] after:top-[2px] after:size-4 after:rounded-full after:bg-white after:transition-transform peer-checked:bg-primary peer-checked:after:translate-x-[14px] peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary" />
-                            <span>查詢包含舊課程（{oldcourse ? '開啟' : '關閉'}）</span>
+                            <span><I18N>查詢包含舊課程（</I18N>{oldcourse ? translateText("開啟") : translateText("關閉")}）</span>
                         </label>
                         <div className="grid gap-3 md:grid-cols-2 md:gap-4 xl:grid-cols-[minmax(0,200fr)_minmax(0,206fr)_minmax(0,292fr)_280px] xl:gap-6 xl:[&_label]:text-[13px] xl:[&_label]:font-normal">
                             <div className="min-w-0">
@@ -234,10 +238,10 @@ const Page = () => {
                                         }
                                     }
                                 >
-                                    <option value="" disabled>請選擇院區</option>
+                                    <option value="" disabled>{translateText("請選擇院區")}</option>
                                     {CAMPUS_OPTIONS.map(({ id, title }) => (
                                         <option key={id} value={id}>
-                                            {title}
+                                            <I18N>{title}</I18N>
                                         </option>
                                     ))}
                                 </Select>
@@ -253,23 +257,23 @@ const Page = () => {
                                 <Select
                                     id="attribute-filter"
                                     value={attribute}
-                                    disabled={!isLogin || categories.owner !== user.id || categories.status !== 'success'}
+                                    disabled={!isVerified || categoryStatus !== 'success'}
+                                    aria-busy={isLoadingCategories}
                                     onChange={({ target: { value } }) =>
                                         changeFilter('category', value, setAttribute)
                                     }
                                 >
-                                    <option value="">全部</option>
+                                    <option value="">{categoryPlaceholder}</option>
                                     {visibleCategories.map(item => <option key={`${item.branch}-${item.id}`} value={item.id}>{item.name}</option>)}
                                 </Select>
-                                {isVerified && (categories.owner !== user.id || categories.status === 'loading') && <Spinner block className="py-2" />}
-                                {isVerified && categories.owner === user.id && categories.status === 'error' && <div role="status" className="mt-2 text-[13px] text-primary">
-                                    暫無資料
+                                {isVerified && categoryStatus === 'error' && <div role="status" className="sr-only">
+                                    <I18N>暫無資料</I18N>
                                 </div>}
                             </div>
 
                             <FilterButtons
                                 desktopSearch
-                                label="類型"
+                                label={translateText("類型")}
                                 name="course-type"
                                 options={TYPE_OPTIONS}
                                 value={type}
@@ -278,7 +282,7 @@ const Page = () => {
 
                             <FilterButtons
                                 desktopSearch
-                                label="認列學程"
+                                label={translateText("認列學程")}
                                 name="recognized-program"
                                 options={PROGRAM_OPTIONS}
                                 value={program}
@@ -291,8 +295,8 @@ const Page = () => {
                             desktopSearch
                             className="mt-3 md:mt-4 xl:mt-6"
                             id="course-keyword"
-                            label="課程名稱"
-                            placeholder={isDesktopLayout ? '想找什麼課程呢？可用空格分隔多個關鍵字' : '想找什麼課程呢？'}
+                            label={translateText("課程名稱")}
+                            placeholder={isDesktopLayout ? translateText("想找什麼課程呢？可用空格分隔多個關鍵字") : translateText("想找什麼課程呢？")}
                             value={keyword}
                             onChange={setKeyword}
                             onClear={clearFilters}
@@ -323,7 +327,6 @@ const Page = () => {
                     pagination={{ page, pageSize, total: result.total, onPageChange: setPage, onPageSizeChange: size => { setPageSize(size); setPage(1) } }}
                 />}
             </section>
-            </div>
         </div>
     )
 }

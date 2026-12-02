@@ -44,7 +44,7 @@ const fakeReact = {
     }
 }
 const MoreOptionsSelector = load('src/components/MoreOptionsSelector.js').default
-const { default: LearningHistory, LearningHistoryResults } = load('src/views/calendar/LearningHistory.js', {
+const { default: LearningHistory, LearningHistoryResults } = load('src/views/dashboard/LearningHistory.js', {
     react: fakeReact,
     'components/I18N': I18N,
     'components/AutoSwitchLink': ({ href, children, ...props }) => React.createElement('a', { href, ...props }, children),

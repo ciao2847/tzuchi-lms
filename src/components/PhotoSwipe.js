@@ -1,3 +1,4 @@
+import I18N from 'components/I18N'
 import React, { useState, useEffect, useRef, useContext } from 'react'
 import PhotoSwipe from 'photoswipe'
 import { PhotoSwipeContext } from 'contexts/PhotoSwipeProvider'
@@ -5,7 +6,7 @@ import PhotoSwipeUI_Default from 'photoswipe/dist/photoswipe-ui-default'
 import '../../styles/photoswipe.css'
 import '../../styles/default-skin/default-skin.css'
 
-const PhotoSwipeReact = ({ data, index }) => {
+const PhotoSwipeReact = ({ data, index, onClose }) => {
     const { setPhotoSwipeData } = useContext(PhotoSwipeContext)
     const elPswpRef = useRef(null)
     const pswpRef = useRef(null)
@@ -23,7 +24,8 @@ const PhotoSwipeReact = ({ data, index }) => {
             shareEl: false,
             history: false,
             index: index || 0,
-            closeOnScroll: false
+            closeOnScroll: false,
+            ...(onClose && { showAnimationDuration: 0, hideAnimationDuration: 0 })
         }
         pswpRef.current = new PhotoSwipe(
             elPswp,
@@ -31,6 +33,19 @@ const PhotoSwipeReact = ({ data, index }) => {
             localData,
             options
         )
+        if (onClose) {
+            const gallery = pswpRef.current
+            let mounted = true
+            gallery.listen('destroy', () => {
+                if (mounted) onClose()
+            })
+            gallery.init()
+            return () => {
+                mounted = false
+                gallery.close()
+            }
+        }
+
         pswpRef.current.listen('close', () => {
             pswpRef.current.close()
             setPhotoSwipeData({
@@ -67,32 +82,32 @@ const PhotoSwipeReact = ({ data, index }) => {
                             className="pswp__button pswp__button--close"
                             title="Close (Esc)"
                         >
-                            <span className="sr-only">關閉</span>
+                            <span className="sr-only"><I18N>關閉</I18N></span>
                         </button>
                         <button
                             className="pswp__button pswp__button--share"
                             title="Share"
                         >
-                            <span className="sr-only">分享</span>
+                            <span className="sr-only"><I18N>分享</I18N></span>
                         </button>
                         <button
                             className="hidden pswp__button pswp__button--fs"
                             title="Toggle fullscreen"
                         >
-                            <span className="sr-only">切換全螢幕</span>
+                            <span className="sr-only"><I18N>切換全螢幕</I18N></span>
                         </button>
                         <button
                             className="pswp__button pswp__button--zoom"
                             title="Zoom in/out"
                         >
-                            <span className="sr-only">放大/縮小</span>
+                            <span className="sr-only"><I18N>放大/縮小</I18N></span>
                         </button>
                         <button
                             className="hidden pswp__button btn-slideshow pswp__button--slideshow"
                             title="slideshow"
                             id="pswp-btn-slideshow"
                         >
-                            <span className="sr-only">幻燈片</span>
+                            <span className="sr-only"><I18N>幻燈片</I18N></span>
                         </button>
                         <div className="pswp__preloader">
                             <div className="pswp__preloader__icn">
@@ -109,13 +124,13 @@ const PhotoSwipeReact = ({ data, index }) => {
                         className="pswp__button pswp__button--arrow--left"
                         title="Previous (arrow left)"
                     >
-                        <span className="sr-only">上一張</span>
+                        <span className="sr-only"><I18N>上一張</I18N></span>
                     </button>
                     <button
                         className="pswp__button pswp__button--arrow--right"
                         title="Next (arrow right)"
                     >
-                        <span className="sr-only">下一張</span>
+                        <span className="sr-only"><I18N>下一張</I18N></span>
                     </button>
                     <div className="pswp__caption">
                         <div className="pswp__caption__center"></div>

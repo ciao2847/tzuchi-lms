@@ -2,13 +2,14 @@ import React, { useContext } from 'react'
 import Spinner from 'components/Spinner'
 import { DashboardContext } from 'contexts/DashboardProvider'
 import DashboardStatus from 'components/DashboardStatus'
-import I18N from 'components/I18N'
+import I18N, { useTranslate } from 'components/I18N'
 import AutoSwitchLink from 'components/AutoSwitchLink'
 
 const LearningSummarySection = ({
     user = {},
     className = ''
 }) => {
+    const translateText = useTranslate()
     const { name = '' } = user
     const { data, status } = useContext(DashboardContext)
     const stats = [
@@ -20,11 +21,11 @@ const LearningSummarySection = ({
     const title = recent?.title || '暫無資料'
     const dateTime = recent?.start || ''
     const displayTime = dateTime.replace('T', ' ') + (recent?.end ? ` ～ ${recent.end.replace('T', ' ')}` : '')
-    const sectionClass = `flex min-w-0 flex-col justify-center rounded-[20px] border border-solid border-gray-200 bg-white/95 p-5 shadow-sm sm:p-6 lg:min-h-[404px] ${className}`
+    const sectionClass = `flex min-h-[480px] min-w-0 flex-col justify-center rounded-[20px] border border-solid border-gray-200 bg-white/95 p-5 shadow-sm sm:min-h-[440px] sm:p-6 lg:min-h-[480px] xl:min-h-[440px] ${className}`
     const actionsClass = 'grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2'
 
     if (status === 'loading' || status === 'idle') return <section
-        className={sectionClass} aria-label="我的學習摘要" aria-busy="true"
+        className={sectionClass} aria-label={translateText("我的學習摘要")} aria-busy="true"
     >
         <Spinner block />
     </section>
@@ -55,7 +56,7 @@ const LearningSummarySection = ({
             </header>
 
             {status !== 'loading' && status !== 'success' && <DashboardStatus />}
-            <ul className="mb-4 grid grid-cols-3 gap-2" aria-label="學習狀態">
+            <ul className="mb-4 grid grid-cols-3 gap-2" aria-label={translateText("學習狀態")}>
                 {stats.map(({ className: statClassName, id, label, value }) => (
                     <li
                         key={id}
@@ -89,7 +90,7 @@ const LearningSummarySection = ({
 
             <div className={actionsClass}>
                 <AutoSwitchLink
-                    href="/calendar"
+                    href="/dashboard"
                     className="inline-flex min-h-10 items-center justify-center gap-2 rounded-[6px] bg-main px-3 py-2 text-center text-[13px] font-bold leading-5 text-white transition-colors hover:bg-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 >
                     <i

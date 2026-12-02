@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
-import I18N from 'components/I18N'
+import I18N, { useTranslate } from 'components/I18N'
 import NotificationDetailDialog from 'components/NotificationDetailDialog'
 import useBodyScrollLock from 'hooks/useBodyScrollLock'
 import { DashboardContext } from 'contexts/DashboardProvider'
@@ -27,7 +27,7 @@ export const NoticeSection = ({ items, onSelect, title, tone, status }) => (
         </header>
 
         {status === 'loading' || status === 'idle' ? <Spinner block /> : <ul className="divide-y divide-[#edf1f6] px-4 md:max-h-[380px] md:overflow-y-auto md:overscroll-contain">
-            {status === 'success' && !items.length && <li role="status" className="py-4 text-[13px] text-gray-500">暫無資料</li>}
+            {status === 'success' && !items.length && <li role="status" className="py-4 text-[13px] text-gray-500"><I18N>暫無資料</I18N></li>}
             {items.map((item, index) => (
                 <li key={item.id} className={`${index >= 3 ? 'hidden md:block' : ''}`}>
                     <button
@@ -59,6 +59,7 @@ export const NoticeSection = ({ items, onSelect, title, tone, status }) => (
 )
 
 const MobileNotifications = () => {
+    const translateText = useTranslate()
     const { pathname, search } = useLocation()
     const { isLogin } = useContext(LoginContext)
     const { data, status, markRead } = useContext(DashboardContext)
@@ -125,12 +126,12 @@ const MobileNotifications = () => {
             <div className="compact-header-control xl:hidden">
                 <button
                     type="button"
-                    className={`absolute right-[60px] top-[14px] z-[2000] inline-flex size-8 items-center justify-center border-0 bg-transparent p-0 text-primary transition-opacity focus-visible:ring-2 focus-visible:ring-primary md:right-20 md:top-[33px] ${
+                    className={`absolute right-[calc(var(--header-inline-padding)+2.5rem)] top-[14px] z-[2000] inline-flex size-8 items-center justify-center border-0 bg-transparent p-0 text-primary transition-opacity focus-visible:ring-2 focus-visible:ring-primary md:top-[33px] ${
                         isNavigationOpen
                             ? 'pointer-events-none opacity-0'
                             : 'opacity-100'
                     }`}
-                    aria-label="查看通知信與系統公告"
+                    aria-label={translateText("查看通知信與系統公告")}
                     aria-controls="mobile-notifications-panel"
                     aria-expanded={isOpen}
                     onClick={toggleNotifications}
@@ -142,7 +143,7 @@ const MobileNotifications = () => {
                     {hasUnread && (
                         <span
                             className="absolute right-[2px] top-[1px] h-[7px] w-[7px] rounded-full bg-[#ef3131] ring-2 ring-white"
-                            aria-label="有未讀訊息"
+                            aria-label={translateText("有未讀訊息")}
                         />
                     )}
                 </button>
@@ -165,7 +166,7 @@ const MobileNotifications = () => {
                             <button
                                 type="button"
                                 className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-primary focus-visible:ring-2 focus-visible:ring-primary"
-                                aria-label="關閉通知信與系統公告"
+                                aria-label={translateText("關閉通知信與系統公告")}
                                 onClick={closeNotifications}
                             >
                                 <i
@@ -179,14 +180,14 @@ const MobileNotifications = () => {
                             <DashboardStatus />
                             <NoticeSection
                                 status={status}
-                                title="通知信"
+                                title={translateText("通知信")}
                                 items={data.messages}
                                 tone="blue"
                                 onSelect={selectNotice}
                             />
                             <NoticeSection
                                 status={status}
-                                title="系統公告"
+                                title={translateText("系統公告")}
                                 items={data.announcements}
                                 tone="red"
                                 onSelect={selectNotice}

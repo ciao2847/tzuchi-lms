@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from 'react'
-import I18N from 'components/I18N'
+import I18N, { useTranslate } from 'components/I18N'
 import Select from 'components/Select'
 
 const EMPTY_DATA = []
@@ -42,6 +42,7 @@ const PaginatedList = ({
     pageSizeOptions = PAGE_SIZE_OPTIONS,
     pagination
 }) => {
+    const translateText = useTranslate()
     const pageSizeId = useId()
     const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE)
     const normalizedData = Array.isArray(data) ? data : EMPTY_DATA
@@ -87,12 +88,12 @@ const PaginatedList = ({
             {normalizedData.length > 0 && <div className="mt-6 grid grid-cols-1 items-center gap-3 md:mt-8 md:grid-cols-[1fr_auto_1fr]">
                 {normalizedData.length > 0 && (
                     <nav
-                        aria-label="資料頁碼"
+                        aria-label={translateText("資料頁碼")}
                         className="flex flex-wrap items-center justify-center gap-2 md:col-start-2"
                     >
                         <button
                             type="button"
-                            aria-label="上一頁"
+                            aria-label={translateText("上一頁")}
                             disabled={currentPage === 1}
                             onClick={() => changePage(currentPage - 1)}
                             className="inline-flex size-9 items-center justify-center rounded-[6px] border border-solid border-[#d8e1ee] bg-white text-primary transition-colors hover:border-secondary hover:text-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary disabled:cursor-not-allowed disabled:opacity-40 md:size-10"
@@ -135,7 +136,7 @@ const PaginatedList = ({
                         )}
                         <button
                             type="button"
-                            aria-label="下一頁"
+                            aria-label={translateText("下一頁")}
                             disabled={currentPage === pageCount}
                             onClick={() => changePage(currentPage + 1)}
                             className="inline-flex size-9 items-center justify-center rounded-[6px] border border-solid border-[#d8e1ee] bg-white text-primary transition-colors hover:border-secondary hover:text-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary disabled:cursor-not-allowed disabled:opacity-40 md:size-10"
@@ -164,7 +165,7 @@ const PaginatedList = ({
                     >
                         {pageSizeOptions.map((size) => (
                             <option key={size} value={size}>
-                                {size}筆
+                                {size}{translateText("筆")}
                             </option>
                         ))}
                     </Select>

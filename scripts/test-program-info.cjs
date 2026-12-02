@@ -64,7 +64,8 @@ const fakeReact = {
         }
     }
 }
-const { ProgramDetails, CourseProgressTable, ProgressCourseList } = load('src/views/calendar/index.js', {
+const i18n = Object.assign(({ children }) => children, { useTranslate: () => value => value })
+const { ProgramDetails, CourseProgressTable, ProgressCourseList } = load('src/views/dashboard/index.js', {
     react: fakeReact,
     'hooks/useMedia': () => false,
     'contexts/LoginProvider': { LoginContext: React.createContext(login) },
@@ -79,12 +80,12 @@ const { ProgramDetails, CourseProgressTable, ProgressCourseList } = load('src/vi
     '@fullcalendar/react': () => null,
     '@fullcalendar/react/daygrid': {},
     '@fullcalendar/react/themes/classic': {},
-    'components/I18N': ({ children }) => children,
+    'components/I18N': i18n,
     'components/AutoSwitchLink': ({ href, children, ...props }) => React.createElement('a', { href, ...props }, children),
     'components/NotificationDetailDialog': () => null,
     'components/Select': () => null,
     'components/TitleBlk': () => null,
-    'components/Spinner': load('src/components/Spinner.js').default
+    'components/Spinner': load('src/components/Spinner.js', { 'components/I18N': i18n }).default
 })
 
 const markup = component => renderToStaticMarkup(component)
@@ -116,15 +117,19 @@ function render(id = '3324', runEffect = true) {
     assert(markup(render()).includes('aria-busy="true"'))
     requests[0].resolve(adapted)
     await flush()
-    assert(markup(render()).includes('應完成總學分：19'))
+    const loadedMarkup = markup(render())
+    assert(loadedMarkup.includes('修課列表'))
+    for (const label of ['應完成總學分', '已取得通過學分', '綠色 OK 學分']) {
+        assert(!loadedMarkup.includes(label))
+    }
     // Old data must disappear immediately, even before the new effect starts.
-    assert(!markup(render('3325', false)).includes('應完成總學分：19'))
+    assert(markup(render('3325', false)).includes('aria-busy="true"'))
     render('3325')
     assert(requests[0].signal.aborted)
     render('3326')
     requests[1].resolve({ ...adapted, totalCredit: 99 })
     await flush()
-    assert(!markup(render('3326')).includes('應完成總學分：99'))
+    assert(markup(render('3326')).includes('aria-busy="true"'))
     requests[2].reject(Object.assign(new Error('expired'), { status: 401 }))
     await flush()
     const expiredMarkup = markup(render('3326'))
@@ -133,16 +138,14 @@ function render(id = '3324', runEffect = true) {
     render('3327')
     requests[3].reject(new Error('學程不存在'))
     await flush()
-    assert(markup(render('3327')).includes('學程不存在'))
-    const retryTree = render('3327')
-    React.Children.toArray(retryTree.props.children).find(child => child.type === 'button').props.onClick()
-    render('3327')
+    assert(markup(render('3327')).includes('暫無資料'))
+    render('3328')
     assert(requests.length === 5)
     requests[4].resolve({ ...adapted, categories: [] })
     await flush()
-    assert(markup(render('3327')).includes('暫無資料'))
+    assert(markup(render('3328')).includes('暫無資料'))
     login = { ...login, user: { id: 'u2' } }
-    assert(markup(render('3327')).includes('aria-busy="true"'))
+    assert(markup(render('3328')).includes('aria-busy="true"'))
     effectSlot?.cleanup?.()
-    console.log('PASS: program lights/counts, credits, malformed data, course groups/links, loading, expiry, retry, cancellation and stale data')
+    console.log('PASS: program lights/counts, credits, course groups/links, loading, expiry, empty/error states and stale data')
 })().catch(error => { console.error(error); process.exitCode = 1 })

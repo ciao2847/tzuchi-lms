@@ -2,13 +2,15 @@ import AutoSwitchLink from 'components/AutoSwitchLink'
 import I18N, { translate } from 'components/I18N'
 import { OTHER_CONFIG } from 'constants'
 import { useLocale } from 'hooks'
+import { stripLocalePrefix } from 'hooks/useLocale'
 import React from 'react'
 import { useLocation } from 'react-router-dom'
 
 const Footer = () => {
     const lang = useLocale()
+    const isEnglish = lang === 'en'
     const { pathname } = useLocation()
-    const isHomePage = pathname === '/' || pathname === '/zh-tw'
+    const isHomePage = /^\/(?:login\/?)?$/.test(stripLocalePrefix(pathname))
 
     return (
         <footer className="relative z-[1] bg-white w-full">
@@ -29,32 +31,33 @@ const Footer = () => {
                             />
                         </h2>
                         <ul className="mx-auto flex flex-wrap justify-center w-full gap-y-6 md:grid md:grid-flow-col md:auto-cols-fr">
-                            {OTHER_CONFIG.map(({ title, links }) => (
+                            {OTHER_CONFIG.map(({ title, shortEnglishTitle, links }) => (
                                 <li
                                     className="flex flex-col items-center gap-2 w-1/3 min-w-0 md:px-2 md:w-auto max-md:[&:nth-child(n+4)]:w-1/2 border-r border-solid border-gray-200 last:border-r-0 max-md:[&:nth-child(3n)]:border-r-0"
                                     key={title}
                                 >
                                     <h3 className="text-primary text-[16px] md:text-[18px] font-bold">
-                                        <I18N>{title}</I18N>
+                                        {isEnglish && shortEnglishTitle ? shortEnglishTitle : <I18N>{title}</I18N>}
                                     </h3>
                                     <ul className="flex flex-col flex-wrap justify-center gap-2">
-                                        {links?.map(
-                                            ({ id, url, isLinkOut, title }) => (
+                                        {links?.map(({ id, url, isLinkOut, title, shortEnglishTitle }) => {
+                                            const fullTitle = translate(title, lang)
+                                            const label = isEnglish && shortEnglishTitle ? shortEnglishTitle : fullTitle
+                                            const accessibleLabel = fullTitle.includes(label) ? fullTitle : `${label} — ${fullTitle}`
+                                            return (
                                                 <li key={id}>
                                                     <AutoSwitchLink
                                                         className="block text-primary hover:text-main text-[12px] md:text-[16px] transition-colors duration-300"
                                                         href={url}
-                                                        title={translate(
-                                                            title,
-                                                            lang
-                                                        )}
+                                                        title={fullTitle}
+                                                        aria-label={label !== fullTitle ? accessibleLabel : undefined}
                                                         isLinkOut={isLinkOut}
                                                     >
-                                                        <I18N>{title}</I18N>
+                                                        {label}
                                                     </AutoSwitchLink>
                                                 </li>
                                             )
-                                        )}
+                                        })}
                                     </ul>
                                 </li>
                             ))}
@@ -62,9 +65,8 @@ const Footer = () => {
                     </div>
                 </div>
             )}
-            <div className="bg-primary text-white text-center text-[12px] md:text-[14px] py-3 px-3 md:px-0">
-                <I18N>大林慈濟</I18N> © {new Date().getFullYear()} All rights
-                reserved.
+            <div className="flex flex-wrap items-center justify-center gap-3 bg-primary px-3 py-3 text-center text-[12px] text-white md:text-[14px]">
+                <span><I18N>大林慈濟</I18N> © {new Date().getFullYear()} All rights reserved.</span>
             </div>
         </footer>
     )

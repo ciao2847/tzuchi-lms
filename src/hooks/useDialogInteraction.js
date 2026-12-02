@@ -8,10 +8,13 @@ const useDialogInteraction = ({
     dialogId,
     dialogRef,
     initialFocusRef,
-    onClose
+    onClose,
+    suspended = false
 }) => {
     const onCloseRef = useRef(onClose)
+    const suspendedRef = useRef(suspended)
     onCloseRef.current = onClose
+    suspendedRef.current = suspended
 
     useBodyScrollLock(true, dialogId)
 
@@ -23,6 +26,7 @@ const useDialogInteraction = ({
         initialFocusRef.current?.focus()
 
         const handleKeyDown = (event) => {
+            if (suspendedRef.current) return
             if (event.key === 'Escape') {
                 event.preventDefault()
                 onCloseRef.current()

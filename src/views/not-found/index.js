@@ -1,5 +1,5 @@
-import I18N, { translate } from 'components/I18N'
 import AutoSwitchLink from 'components/AutoSwitchLink'
+import I18N, { translate } from 'components/I18N'
 import { useLocale } from 'hooks'
 import React from 'react'
 
@@ -8,12 +8,11 @@ const NotFound = () => {
     return (
         <div className="mx-auto mt-6 flex min-h-[calc(100dvh-48px)] w-full items-center justify-center px-4 pt-[var(--header-height)] xl:max-w-[1200px] 2xl:max-w-[1400px]">
             <div className="mx-auto flex flex-col items-center justify-center">
-                {/* <ThumbFrame
-                    src={`${process.env.BASE_PATH}/images/not-found/404.png`}
-                    ratio="1by1"
-                    className="max-w-[343px] mb-3"
+                <img
+                    src={`${process.env.BASE_PATH}/images/index/404.png`}
+                    className="max-w-[343px] md:max-w-[600px]  mb-3"
                     alt=""
-                /> */}
+                />
                 <div className="mx-auto mb-5 w-full max-w-[300px] text-center xl:mx-0">
                     <div className="text-[36px] font-bold text-secondary">
                         404 Not Found

@@ -1,5 +1,7 @@
+import I18N from 'components/I18N'
 import React from 'react'
 import AutoSwitchLink from 'components/AutoSwitchLink'
+import useLocale from 'hooks/useLocale'
 
 const CONFIG = [
     {
@@ -45,10 +47,11 @@ const CONFIG = [
 ]
 
 const EntranceSection = () => {
+    const isChinese = useLocale() === 'zh-tw'
     return (
         <section className="bg-primary-light py-10 md:py-20 xl:py-32 px-4 md:px-6 xl:px-10">
             <h2 className="mb-6 xl:mb-8 text-primary text-center text-[24px] md:text-[28px] xl:text-[36px] font-bold">
-                學習服務入口
+                <I18N>學習服務入口</I18N>
             </h2>
             <ul className="mx-auto grid w-full grid-cols-3 gap-2 md:gap-4 xl:max-w-[1200px] xl:grid-cols-6 2xl:max-w-[1400px]">
                 {CONFIG.map(({ icon, title, largeTitle, size, link, isLinkOut }) => (
@@ -69,12 +72,13 @@ const EntranceSection = () => {
                             <p className="grid min-h-10 w-full place-items-center text-center text-[12px] font-bold leading-5 text-secondary transition-colors duration-300 group-hover:text-main md:text-[18px]">
                                 {largeTitle ? (
                                     <span>
-                                        <span className="entrance-title-default">{title}</span>
+                                        <span className="entrance-title-default"><I18N>{title}</I18N></span>
                                         <span className="entrance-title-large hidden">
-                                            {largeTitle[0]}<br />{largeTitle[1]}
+                                            <I18N>{largeTitle[0]}</I18N>
+                                            {isChinese && <><br /><I18N>{largeTitle[1]}</I18N></>}
                                         </span>
                                     </span>
-                                ) : title}
+                                ) : <I18N>{title}</I18N>}
                             </p>
                         </AutoSwitchLink>
                     </li>

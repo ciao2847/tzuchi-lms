@@ -1,8 +1,25 @@
 // FullCalendar renders overflow lists through a portal outside the calendar.
+html:has(.learning-calendar-popover) {
+    overflow: hidden;
+
+    body::after {
+        position: fixed;
+        z-index: 2999;
+        inset: 0;
+        background: rgba(6, 31, 66, 0.6);
+        content: '';
+    }
+}
+
 .learning-calendar-popover {
+    position: fixed !important;
+    z-index: 3000 !important;
+    top: 50% !important;
+    left: 50% !important;
     width: min(360px, calc(100vw - 24px));
     max-width: calc(100vw - 24px);
-    max-height: min(520px, 70dvh);
+    max-height: min(520px, calc(100dvh - 24px));
+    transform: translate(-50%, -50%);
     overflow: hidden;
     border: 1px solid #dfe7f1;
     border-radius: 8px;
@@ -20,19 +37,6 @@
         min-height: 44px;
         padding: 0 52px 0 12px;
         background: #f3f7fd;
-
-        > div {
-            display: flex;
-            min-height: 44px;
-            align-items: center;
-        }
-
-        .learning-fc-header-inner {
-            display: flex;
-            align-items: center;
-            margin: 0;
-            line-height: 1;
-        }
     }
 
     .learning-calendar-popover__close {
@@ -96,24 +100,6 @@
             white-space: normal;
             overflow-wrap: anywhere;
             text-overflow: clip;
-        }
-    }
-
-    @media (max-width: 767px) {
-        // Override the library's inline positioning so the full frame stays
-        // inside the viewport even when opened from a day near its edge.
-        position: fixed !important;
-        top: calc(var(--header-height, 64px) + 12px) !important;
-        left: 12px !important;
-        right: 12px !important;
-        width: auto;
-        max-width: none;
-        max-height: calc(100dvh - var(--header-height, 64px) - 24px);
-
-        .learning-fc-event span {
-            overflow: hidden;
-            white-space: nowrap;
-            text-overflow: ellipsis;
         }
     }
 }

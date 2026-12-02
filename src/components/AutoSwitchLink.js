@@ -25,7 +25,7 @@ const AutoSwitchLink = forwardRef(
                       }
                     : null)}
                 {...props}
-                {...(isLinkOut && props['aria-label'] ? { 'aria-label': `${props['aria-label']}（${translate('另開視窗', lang)}）` } : {})}
+                {...(isLinkOut && props['aria-label'] ? { 'aria-label': translate('{0}（另開視窗）', lang, [props['aria-label']]) } : {})}
                 ref={ref}
             >
                 {children}

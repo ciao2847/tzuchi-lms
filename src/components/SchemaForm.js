@@ -7,7 +7,7 @@ import NumericStepper from 'components/NumericStepper'
 import TimeRangePicker from 'components/TimeRangePicker'
 import FileSelector from 'components/FileSelector'
 import AddressInputBlk from 'components/AddressInputBlk'
-import I18N from 'components/I18N'
+import I18N, { useTranslate } from 'components/I18N'
 import { FORM_COLUMN_TYPE_MAP } from 'constants/'
 import { getUserGeolocation, uuidv4 } from 'constants/utils'
 import DatePicker, { registerLocale } from 'react-datepicker'
@@ -66,6 +66,7 @@ const OptionItem = ({
     </div>
 )
 const SchemaForm = ({ data, children, onSubmit, className }) => {
+    const translateText = useTranslate()
     const captchaRef = useRef()
     const [token] = useState(uuidv4())
     const {
@@ -141,18 +142,18 @@ const SchemaForm = ({ data, children, onSubmit, className }) => {
                                     htmlFor={name}
                                 >
                                     <div>
-                                        我已詳閱「
+                                        <I18N>我已詳閱「</I18N>
                                         <AutoSwitchLink
                                             className="inline-block text-primary underline underline-offset-2 transition-colors hover:text-main focus-visible:text-main"
                                             href="/zh-tw/privacy"
                                             isLinkOut
                                             rel="noopener noreferrer"
-                                            title="隱私權政策及個人資料使用宣告(另開視窗)"
+                                            title="隱私權政策及個人資料使用宣告"
                                         >
-                                            隱私權政策及個人資料使用宣告
-                                            <span className="sr-only">（另開視窗）</span>
+                                            <I18N>隱私權政策及個人資料使用宣告</I18N>
+                                            <span className="sr-only">（<I18N>另開視窗</I18N>）</span>
                                         </AutoSwitchLink>
-                                        」文件內容，並完全同意其中各項規定
+                                        <I18N>」文件內容，並完全同意其中各項規定</I18N>
                                     </div>
                                 </label>
                                 {errors[name] && (
@@ -205,7 +206,7 @@ const SchemaForm = ({ data, children, onSubmit, className }) => {
                                                     }
                                                     accept={accept}
                                                     multiple={multiple}
-                                                    label={label || '選取檔案'}
+                                                    label={label || translateText("選取檔案")}
                                                     ref={ref}
                                                     maxFileNums={maxFileNums}
                                                     maxFileSize={maxFileSize}
@@ -259,7 +260,7 @@ const SchemaForm = ({ data, children, onSubmit, className }) => {
                                                 className="icon icon-location mr-[4px]"
                                                 aria-hidden="true"
                                             ></i>
-                                            取得當前座標
+                                            <I18N>取得當前座標</I18N>
                                         </button>
                                     </div>
                                 )}
@@ -580,7 +581,7 @@ const SchemaForm = ({ data, children, onSubmit, className }) => {
                         }}
                     >
                         <i className="icon icon-reload" aria-hidden="true"></i>
-                        <div className="sr-only">更新驗證碼圖片</div>
+                        <div className="sr-only"><I18N>更新驗證碼圖片</I18N></div>
                     </button>
                 </div>
                 {errors.captcha && (

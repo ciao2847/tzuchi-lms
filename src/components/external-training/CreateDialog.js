@@ -1,6 +1,6 @@
 import React, { useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import I18N from 'components/I18N'
+import I18N, { useTranslate } from 'components/I18N'
 import Select from 'components/Select'
 import useDialogInteraction from 'hooks/useDialogInteraction'
 import Details from './Details'
@@ -14,6 +14,7 @@ import {
 } from './draft'
 
 const CreateDialog = ({ onClose, onCreate }) => {
+    const translateText = useTranslate()
     const formId = useId()
     const dialogRef = useRef(null)
     const closeButtonRef = useRef(null)
@@ -140,7 +141,7 @@ const CreateDialog = ({ onClose, onCreate }) => {
                     <button
                         ref={closeButtonRef}
                         type="button"
-                        aria-label="關閉建立外訓資料視窗"
+                        aria-label={translateText("關閉建立外訓資料視窗")}
                         className="flex size-9 shrink-0 items-center justify-center rounded-full text-[17px] text-primary transition-colors hover:bg-white/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
                         onClick={onClose}
                     >

@@ -45,6 +45,7 @@ export default merge(common, {
         new webpack.HotModuleReplacementPlugin()
     ],
     devServer: {
+        static: false,
         hot: true,
         port: 3000,
         host: '0.0.0.0',
@@ -67,7 +68,11 @@ export default merge(common, {
 
         proxy: [
             {
-                context: ['/tzuchi/sdm.json'],
+                context: [
+                    '/tzuchi/sdm.json',
+                    '/tzuchi/edurd/announcement/files/',
+                    '/tzuchi/edurd/program_manage/fileuploads/image/'
+                ],
                 target: 'http://10.2.10.236:8064',
                 changeOrigin: true
             },

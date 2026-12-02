@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import I18N from 'components/I18N'
+import I18N, { useTranslate } from 'components/I18N'
 import {
     ATTRIBUTE_OPTIONS,
     MORE_ATTRIBUTE_GROUPS,
@@ -31,6 +31,7 @@ const Feedback = ({
     onUpdateField,
     onUpdateSatisfaction
 }) => {
+    const translateText = useTranslate()
     const [isMoreOpen, setIsMoreOpen] = useState(false)
     const [openAttributeGroup, setOpenAttributeGroup] = useState(null)
 
@@ -197,7 +198,7 @@ const Feedback = ({
                     id={formId + '-reflection'}
                     className={INPUT_CLASS + ' min-h-[110px] resize-y py-3'}
                     value={form.reflection}
-                    placeholder="請分享你的學習心得…"
+                    placeholder={translateText("請分享你的學習心得…")}
                     onChange={({ target: { value } }) =>
                         onUpdateField('reflection', value)
                     }

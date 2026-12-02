@@ -1,4 +1,5 @@
 import React, { useState, useEffect, forwardRef } from 'react'
+import { useTranslate } from 'components/I18N'
 import Select from 'components/Select'
 // eslint-disable-next-line react/display-name
 const TimeRangePicker = forwardRef(
@@ -13,6 +14,7 @@ const TimeRangePicker = forwardRef(
         },
         ref
     ) => {
+        const translateText = useTranslate()
         const [startTime, setStartTime] = useState('')
         const [endTime, setEndTime] = useState('')
         const makeRangeArr = (minTime, maxTime, step) => {
@@ -63,12 +65,12 @@ const TimeRangePicker = forwardRef(
                 <Select
                     wrapperClassName="min-w-0 flex-1"
                     value={startTime}
-                    aria-label="開始時間"
+                    aria-label={translateText('開始時間')}
                     onChange={(e) => {
                         setStartTime(e.target.value)
                     }}
                 >
-                    <option value="">開始時間</option>
+                    <option value="">{translateText('開始時間')}</option>
                     {timesArr.slice(0, timesArr.length - 1).map((time, i) => (
                         <option value={time.value} key={i}>
                             {time.label}
@@ -79,12 +81,12 @@ const TimeRangePicker = forwardRef(
                 <Select
                     wrapperClassName="min-w-0 flex-1"
                     value={endTime}
-                    aria-label="結束時間"
+                    aria-label={translateText('結束時間')}
                     onChange={(e) => {
                         setEndTime(e.target.value)
                     }}
                 >
-                    <option value="">結束時間</option>
+                    <option value="">{translateText('結束時間')}</option>
                     {timesArr.slice(1).map((time, i) => (
                         <option value={time.value} key={i}>
                             {time.label}

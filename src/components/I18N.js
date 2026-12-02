@@ -1,20 +1,17 @@
-import { useLocale } from 'hooks'
+import useLocale from 'hooks/useLocale'
 import React from 'react'
+import TRANSLATE_MAP from 'locales/translate.json'
 
 const ZH_CN_STR = ''
 const ZH_TW_STR = ''
-const TRANSLATE_MAP = {
-	'快速選單': {
-		en: 'Menu',
-		ja: 'メニュー',
-		ko: '메뉴'
-	}
-}
-
 let data = { ...TRANSLATE_MAP }
 
 export const extend = (map) => {
-	data = { ...data, ...map }
+	const entries = Object.entries(map).map(([key, entry]) => [
+		key,
+		{ ...data[key], ...entry }
+	])
+	data = { ...data, ...Object.fromEntries(entries) }
 }
 export const simplized = (cc) => {
 	if (!cc || typeof cc !== 'string') {
@@ -38,15 +35,17 @@ export const translate = (str, lang, params, id) => {
 			: data[id || str]?.[lang] || str
 	if (params) {
 		params.forEach((p, i) => {
-			let translateP =
-				lang === 'zh-tw' || lang === 'zh-cn' ? p : data[p]?.[lang] || p
-			result = result.replace(`{${i}}`, translateP)
+			result = result.replace(`{${i}}`, () => translate(p, lang))
 		})
 	}
 	if (lang === 'zh-cn') {
 		result = simplized(result)
 	}
 	return result
+}
+export const useTranslate = () => {
+	const lang = useLocale()
+	return (str, params, id) => translate(str, lang, params, id)
 }
 const I18N = ({ id, children, params }) => {
 	const lang = useLocale()

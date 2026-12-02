@@ -76,7 +76,7 @@ function render(location, login, basename = '/') {
 const protectedLocations = [
     ['/change-password', 'change-password'],
     ['/change-password?embed=1', 'change-password'],
-    ['/course', 'pick'], ['/course/85453', 'pick-detail'], ['/calendar', 'calendar'],
+    ['/course', 'pick'], ['/course/85453', 'pick-detail'], ['/dashboard', 'dashboard'],
     ['/course/registration/dependents', 'course-registration'],
     ['/course/registration/uniform', 'course-registration'],
     ['/external-training-data', 'external-training'], ['/tree', 'menu-page'],
@@ -84,21 +84,38 @@ const protectedLocations = [
     ['/course?embed=1&keyword=test#courses', 'pick'], ['/tree?embed=1#external-training-form', 'menu-page']
 ]
 for (const [oldPath, newPath] of [
-    ['/pick', '/course'],
-    ['/pick/85308?embed=1#info', '/course/85308?embed=1#info']
+    ['/zh-tw/calendar?embed=1#history', '/zh-tw/dashboard?embed=1#history'],
+    ['/zh-tw/pick', '/zh-tw/course'],
+    ['/en/pick/85308?embed=1#info', '/en/course/85308?embed=1#info']
 ]) {
     assert.deepEqual(render(oldPath, verified).redirects,
         [{ to: newPath, replace: true, href: newPath }])
+    const loginPath = `${oldPath.startsWith('/en/') ? '/en' : '/zh-tw'}/login`
     assert.deepEqual(render(oldPath, guest).redirects,
-        [{ to: '/#login', replace: true, href: '/#login' }])
+        [{ to: loginPath, replace: true, href: loginPath }])
     assert.deepEqual(render(`/tzuchi/elearning${oldPath}`, verified, '/tzuchi/elearning').redirects,
         [{ to: newPath, replace: true, href: `/tzuchi/elearning${newPath}` }])
 }
-for (const [location, page] of protectedLocations) {
+for (const [oldPath, newPath] of [
+    ['/', '/zh-tw'],
+    ['/#login', '/zh-tw/login'],
+    ['/en#login', '/en/login'],
+    ['/en?embed=1#login', '/en/login?embed=1'],
+    ['/course/85453', '/zh-tw/course/85453'],
+    ['/course/85453?embed=1&lang=en#info', '/en/course/85453?embed=1#info'],
+    ['/calendar?lang=en#history', '/en/calendar#history'],
+    ['/en/calendar#history', '/en/dashboard#history']
+]) {
+    assert.deepEqual(render(oldPath, verified).redirects, [{ to: newPath, replace: true, href: newPath }])
+}
+for (const [locale, relativeLocation, page] of ['zh-tw', 'en'].flatMap(locale =>
+    protectedLocations.map(([location, page]) => [locale, location, page]))) {
+    const location = `/${locale}${relativeLocation}`
+    const loginPath = `/${locale}/login`
     for (const login of [guest, unavailable, expired, { isLogin: true, sessionStatus: 'idle' }]) {
         const result = render(location, login)
         assert.deepEqual(result.pages, [], `No protected page may mount for ${location}`)
-        assert.deepEqual(result.redirects, [{ to: '/#login', replace: true, href: '/#login' }])
+        assert.deepEqual(result.redirects, [{ to: loginPath, replace: true, href: loginPath }])
         assert(!result.html.includes(`Page: ${page}`))
     }
     const pending = render(location, checking)
@@ -111,24 +128,24 @@ for (const [location, page] of protectedLocations) {
     assert.deepEqual(success.redirects, [])
 }
 for (const login of [guest, checking, unavailable, verified, expired]) {
-    const home = render('/#login', login)
+    const home = render('/zh-tw/login', login)
     assert.deepEqual(home.pages, ['home'], 'The homepage and login must remain public')
     assert.deepEqual(home.redirects, [])
 }
-assert.deepEqual(render('/missing-page?embed=1#anything', guest).redirects,
-    [{ to: '/#login', replace: true, href: '/#login' }])
-assert.deepEqual(render('/missing-page', verified).redirects,
-    [{ to: '/404', replace: true, href: '/404' }])
-const based = render('/tzuchi/elearning/calendar?embed=1', guest, '/tzuchi/elearning')
+assert.deepEqual(render('/en/missing-page?embed=1#anything', guest).redirects,
+    [{ to: '/en/login', replace: true, href: '/en/login' }])
+assert.deepEqual(render('/en/missing-page', verified).redirects,
+    [{ to: '/en/404', replace: true, href: '/en/404' }])
+const based = render('/tzuchi/elearning/en/dashboard?embed=1', guest, '/tzuchi/elearning')
 assert.deepEqual(based.pages, [])
 assert.deepEqual(based.redirects,
-    [{ to: '/#login', replace: true, href: '/tzuchi/elearning#login' }])
-assert.deepEqual(render('/tzuchi/elearning/calendar', verified, '/tzuchi/elearning').pages, ['calendar'])
-assert.deepEqual(render('/tzuchi/elearning/change-password', verified, '/tzuchi/elearning').pages, ['change-password'])
+    [{ to: '/en/login', replace: true, href: '/tzuchi/elearning/en/login' }])
+assert.deepEqual(render('/tzuchi/elearning/en/dashboard', verified, '/tzuchi/elearning').pages, ['dashboard'])
+assert.deepEqual(render('/tzuchi/elearning/zh-tw/change-password', verified, '/tzuchi/elearning').pages, ['change-password'])
 // Simulate session loss on the currently open page, not only direct entry.
-assert.deepEqual(render('/calendar', verified).pages, ['calendar'])
-assert.deepEqual(render('/calendar', expired).pages, [])
-assert.equal(render('/calendar', expired).redirects[0].replace, true)
+assert.deepEqual(render('/zh-tw/dashboard', verified).pages, ['dashboard'])
+assert.deepEqual(render('/zh-tw/dashboard', expired).pages, [])
+assert.equal(render('/zh-tw/dashboard', expired).redirects[0].replace, true)
 assert(routeConfig, 'The real route definitions must have been rendered')
 
 // Outbound links remain real external hrefs for guests; no auth guard is
@@ -156,9 +173,19 @@ for (const mobile of [false, true]) {
     const item = ChangePasswordItem({ mobile, onNavigate: () => { closed = true } })
     item.props.onClick()
     assert.equal(closed, true)
-    const html = renderToStaticMarkup(React.createElement(StaticRouter, { location: '/tzuchi/elearning/calendar', basename: '/tzuchi/elearning' }, item))
-    assert(html.includes('href="/tzuchi/elearning/change-password"'))
+    const html = renderToStaticMarkup(React.createElement(StaticRouter, { location: '/tzuchi/elearning/en/dashboard', basename: '/tzuchi/elearning' }, item))
+    assert(html.includes('href="/tzuchi/elearning/en/change-password"'))
     assert(!html.includes('disabled'))
+}
+
+for (const locale of ['zh-tw', 'en']) {
+    for (const search of ['', '?embed=1']) {
+        const basename = '/tzuchi/elearning'
+        const html = renderToStaticMarkup(React.createElement(StaticRouter, {
+            location: `${basename}/${locale}/course${search}`, basename
+        }, React.createElement(Link, { href: '/course/85453#info' }, 'Course')))
+        assert(html.includes(`href="${basename}/${locale}/course/85453#info"`))
+    }
 }
 
 for (const [Component, props] of [
@@ -168,6 +195,6 @@ for (const [Component, props] of [
     const html = renderToStaticMarkup(React.createElement(StaticRouter, { location: '/', basename: '/' },
         React.createElement(LoginContext.Provider, { value: guest }, React.createElement(Component, props, 'External'))))
     assert(html.includes(`href="${props.href}"`))
-    assert(!html.includes('href="/#login"'))
+    assert(!html.includes('href="/zh-tw/login"'))
 }
 console.log('PASS: public homepage, protected page mounts, session checking/expiry/errors, query/hash bypass attempts, basename redirects and external links')

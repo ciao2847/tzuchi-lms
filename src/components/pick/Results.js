@@ -1,6 +1,6 @@
 import React from 'react'
-import { useNavigate } from 'react-router-dom'
-import I18N from 'components/I18N'
+import { useLocalizedNavigate } from 'hooks/useLocale'
+import I18N, { useTranslate } from 'components/I18N'
 import AutoSwitchLink from 'components/AutoSwitchLink'
 
 const Tag = ({ children, tone = 'blue' }) => {
@@ -23,7 +23,7 @@ const Tag = ({ children, tone = 'blue' }) => {
 const Meta = ({ icon, children }) => (
     <div className="flex min-w-0 items-start gap-2 text-[11px] leading-[17px] text-[#486785] md:text-[12px] xl:text-[14px] xl:leading-5">
         <span className="flex h-[1lh] w-3 shrink-0 items-center justify-center" aria-hidden="true">
-            <i className={`icon icon-${icon} text-[11px] text-secondary`} />
+            <i className={`icon icon-${icon} text-[11px] text-[#168742]`} />
         </span>
         <span className="min-w-0 break-words">{children}</span>
     </div>
@@ -64,7 +64,7 @@ const Programs = ({ programs, showLabel = true, largeText = false }) => {
                                     +{hiddenCount}筆…
                                 </span> */}
                                 <i
-                                    className="icon icon-info shrink-0 text-[15px] text-success"
+                                    className={`icon icon-info shrink-0 text-[15px] ${showLabel ? 'text-[#168742]' : 'text-success'}`}
                                     aria-hidden="true"
                                 />
                             </>
@@ -93,7 +93,7 @@ const Card = ({ course }) => {
             <ul className="mb-1.5 flex flex-wrap items-center gap-2">
                 <Tag>{campus}</Tag>
                 <Tag tone="gray">{type}</Tag>
-                {isToday && <Tag tone="red">今天</Tag>}
+                {isToday && <Tag tone="red"><I18N>今天</I18N></Tag>}
             </ul>
             <h3 className="mb-1.5 overflow-hidden break-words text-[12px] font-bold leading-[17px] text-primary [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:2] md:text-[13px] md:leading-[19px] xl:text-[16px] xl:leading-[22px]">
                 {title}
@@ -128,17 +128,18 @@ const CellText = ({ children }) => (
 )
 
 const Table = ({ data }) => {
-    const navigate = useNavigate()
+    const translateText = useTranslate()
+    const navigate = useLocalizedNavigate()
 
     return (
         <div
             role="region"
-            aria-label="課程列表，可左右捲動查看完整欄位"
+            aria-label={translateText("課程列表，可左右捲動查看完整欄位")}
             tabIndex={0}
             className="overflow-x-auto rounded-[10px] border border-solid border-[#dce5f0] bg-white text-primary [box-shadow:0_2px_10px_rgba(9,58,123,0.05)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
         >
             <table className="w-full min-w-[1080px] table-fixed border-collapse text-left text-[12px] leading-[18px] xl:text-[14px] xl:leading-5">
-                <caption className="sr-only">快速選課課程列表</caption>
+                <caption className="sr-only"><I18N>快速選課課程列表</I18N></caption>
                 <colgroup>
                     <col className="w-[14%]" />
                     <col className="w-[25%]" />
@@ -207,7 +208,7 @@ const Table = ({ data }) => {
                                 onKeyDown={(event) => {
                                     if (event.key === 'Enter' && event.target === event.currentTarget) {
                                         event.preventDefault()
-                                        navigate(`/course/${id}`)
+                                        navigate(`/course/${encodeURIComponent(id)}`)
                                     }
                                 }}
                                 onClick={(event) => {
@@ -217,7 +218,7 @@ const Table = ({ data }) => {
                                     ) {
                                         return
                                     }
-                                    navigate(`/course/${id}`)
+                                    navigate(`/course/${encodeURIComponent(id)}`)
                                 }}
                                 className="cursor-pointer border-b border-solid border-[#e5ebf3] transition-colors hover:bg-[#eaf3ff] focus-within:bg-[#eaf3ff] focus-visible:bg-[#eaf3ff] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary last:border-b-0"
                             >
@@ -225,12 +226,12 @@ const Table = ({ data }) => {
                                     <ul className="flex flex-wrap items-center gap-1">
                                         <Tag>{campus}</Tag>
                                         <Tag tone="gray">{type}</Tag>
-                                        {isToday && <Tag tone="red">今天</Tag>}
+                                        {isToday && <Tag tone="red"><I18N>今天</I18N></Tag>}
                                     </ul>
                                 </td>
                                 <td className="px-3 py-3 font-semibold">
                                     <AutoSwitchLink
-                                        href={`/course/${id}`}
+                                        href={`/course/${encodeURIComponent(id)}`}
                                         tabIndex={-1}
                                         className="block rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                                         aria-label={`查看課程：${title}`}
@@ -271,7 +272,7 @@ const Results = ({ data, viewMode }) =>
             {data.map(({ id, ...course }) => (
                 <li key={id}>
                     <AutoSwitchLink
-                        href={`/course/${id}`}
+                        href={`/course/${encodeURIComponent(id)}`}
                         className="group block h-full rounded-[7px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                         aria-label={`查看課程：${course.title}`}
                     >

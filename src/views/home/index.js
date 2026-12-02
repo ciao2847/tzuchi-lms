@@ -1,5 +1,6 @@
 import React, { useContext } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Navigate, useLocation } from 'react-router-dom'
+import useLocale, { localizedHref, stripLocalePrefix, useLocalizedNavigate } from 'hooks/useLocale'
 import { LoginContext } from 'contexts/LoginProvider'
 import EntranceSection from './EntranceSection'
 import LoginSection from './LoginSection'
@@ -10,9 +11,14 @@ import CategoryVideoSection from './CategoryVideoSection'
 import useSdmVideos from 'api/useSdmVideos'
 
 const Page = () => {
-    const navigate = useNavigate()
+    const navigate = useLocalizedNavigate()
+    const locale = useLocale()
+    const { pathname, search } = useLocation()
+    const isLoginPage = stripLocalePrefix(pathname).replace(/\/$/, '') === '/login'
     const { isLogin, login, user } = useContext(LoginContext)
     const { videos, status: sdmStatus } = useSdmVideos()
+
+    if (isLoginPage && isLogin) return <Navigate replace to={localizedHref(`/${search}`, locale)} />
 
     return (
         <div className="bg-light pt-[var(--header-height)]">
@@ -30,7 +36,7 @@ const Page = () => {
                             className="lg:order-2"
                         />
                     ) : (
-                        <LoginSection className="lg:order-2" onLogin={login} onForgotPassword={() => navigate('/forgot-password')} />
+                        <LoginSection className="lg:order-2" onLogin={login} onForgotPassword={() => navigate('/forgot-password')} autoFocusAccount={isLoginPage} />
                     )}
                     <AnnouncementSection
                         className="h-full lg:order-1"

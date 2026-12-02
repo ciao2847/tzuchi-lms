@@ -1,11 +1,12 @@
-import React, { useEffect, useRef } from 'react'
-import { useLocation, useParams } from 'react-router-dom'
+import React, { useEffect } from 'react'
+import { useHref, useLocation } from 'react-router-dom'
+import useLocale from 'hooks/useLocale'
 import { translate } from 'components/I18N'
-import { removeAllTags } from 'constants/utils'
+import { removeAllTags, sendGA } from 'constants/utils'
 import { Helmet } from 'react-helmet'
-import { sendGA } from 'constants/utils'
 
 const isProd = process.env.NODE_ENV === 'production' && !process.env.IS_STAGING
+const SITE_NAME = process.env.WEB_TITLE || '慈濟醫療志業學習網'
 
 const Seo = ({
     title = '',
@@ -15,24 +16,26 @@ const Seo = ({
     isListPage = false
 }) => {
     const location = useLocation()
-    const { lang = 'zh-tw' } = useParams()
+    const lang = useLocale()
     const isTW = lang === 'zh-tw'
-    const basePath = new URL(process.env.BASE_PATH, window.location.origin).pathname
-    path = path || basePath + location.pathname + location.search
+    const basePath = useHref('/').replace(/\/$/, '')
+    const analyticsPath = path || basePath + location.pathname + location.search
+    const siteName = translate(SITE_NAME, lang)
+    const pageTitle = title ? `${translate(title, lang)} - ${siteName}` : siteName
 
     useEffect(() => {
         if (gaNope || isListPage || !isProd) return
-        sendGA({ title, path })
-    }, [gaNope, title])
+        sendGA({ title, path: analyticsPath })
+    }, [gaNope, isListPage, title])
     useEffect(() => {
         if (gaNope || !isListPage || !isProd) return
-        sendGA({ title, path })
+        sendGA({ title, path: analyticsPath })
     }, [gaNope, isListPage, location])
 
     return (
         <Helmet>
             <meta name="language" content={lang} />
-            <title>{title || translate(process.env.WEB_TITLE, lang)}</title>
+            <title>{pageTitle}</title>
             {isTW && (
                 <meta
                     name="description"
@@ -45,7 +48,7 @@ const Seo = ({
                                   .replace(/&nbsp;/g, '')
                                   .trim()
                                   .substring(0, 150)
-                            : process.env.WEB_TITLE
+                            : siteName
                     }
                 />
             )}

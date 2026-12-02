@@ -30,10 +30,10 @@ export default {
                     to: '.htaccess',
                     toType: 'file'
                 },
-                {
+                ...(!isDev ? [{
                     from: paths.public + '/api',
                     to: 'api'
-                },
+                }] : []),
                 {
                     from: paths.public + '/images',
                     to: 'images',

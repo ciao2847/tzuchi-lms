@@ -1,0 +1,1544 @@
+{
+    "播放影片需登入演講網。": {
+        "en": "Sign in to the lecture site to watch."
+    },
+    "快速選單": {
+        "en": "Menu"
+    },
+    "暫無資料": {
+        "en": "No data"
+    },
+    "讀取資料": {
+        "en": "Loading data"
+    },
+    "首頁": {
+        "en": "Home"
+    },
+    "回首頁": {
+        "en": "Back to Home"
+    },
+    "回上一頁": {
+        "en": "Go back"
+    },
+    "本頁面網址不存在喔！": {
+        "en": "This page could not be found."
+    },
+    "我的學習歷程": {
+        "en": "Dashboard"
+    },
+    "學習歷程": {
+        "en": "History"
+    },
+    "我的學習行事曆": {
+        "en": "Dashboard"
+    },
+    "我的學程": {
+        "en": "My Programs"
+    },
+    "學習服務": {
+        "en": "Learn"
+    },
+    "教學服務": {
+        "en": "Teach"
+    },
+    "管理服務": {
+        "en": "Admin"
+    },
+    "知識管理": {
+        "en": "KM"
+    },
+    "其他平台": {
+        "en": "Links"
+    },
+    "文字大小": {
+        "en": "Text Size"
+    },
+    "標準": {
+        "en": "Standard"
+    },
+    "大": {
+        "en": "Large"
+    },
+    "特大": {
+        "en": "Extra Large"
+    },
+    "快速選課": {
+        "en": "Course"
+    },
+    "課程報名": {
+        "en": "Course Registration"
+    },
+    "報名選課": {
+        "en": "Course Registration"
+    },
+    "課程管理": {
+        "en": "Course Management"
+    },
+    "學程規劃": {
+        "en": "Program Planning"
+    },
+    "開課": {
+        "en": "Create a Course"
+    },
+    "申請服務": {
+        "en": "Application Services"
+    },
+    "數位課程申請": {
+        "en": "Online Course Application"
+    },
+    "設備預借 - 大林": {
+        "en": "Equipment Reservation – Dalin"
+    },
+    "教學資源申請 - 大林": {
+        "en": "Teaching Resource Request – Dalin"
+    },
+    "同仁教學獎勵審核 - 大林": {
+        "en": "Staff Teaching Award Review – Dalin"
+    },
+    "教師聘任申請": {
+        "en": "Instructor Appointment Application"
+    },
+    "主管報表": {
+        "en": "Supervisor Reports"
+    },
+    "新增管理報表(部分報表)": {
+        "en": "New Management Reports (Selected Reports)"
+    },
+    "新總管理報表": {
+        "en": "New General Management Reports"
+    },
+    "簽到退查詢": {
+        "en": "Attendance Lookup"
+    },
+    "管理功能": {
+        "en": "Administrative Tools"
+    },
+    "權限設定": {
+        "en": "Permissions"
+    },
+    "其他報表": {
+        "en": "Other Reports"
+    },
+    "公告管理": {
+        "en": "Announcement Management"
+    },
+    "教學獎勵管理": {
+        "en": "Teaching Award Management"
+    },
+    "最新活動心得": {
+        "en": "Recent Learning Reflections"
+    },
+    "推薦排行榜": {
+        "en": "Top Recommendations"
+    },
+    "學程學分認證審核": {
+        "en": "Program Credit Review"
+    },
+    "學程認證": {
+        "en": "Program Certification"
+    },
+    "此分類資料尚未開放。": {
+        "en": "This category is currently unavailable."
+    },
+    "外訓資料": {
+        "en": "External Training Records"
+    },
+    "外訓計畫": {
+        "en": "External Training Plans"
+    },
+    "個人外訓紀錄": {
+        "en": "My External Training Records"
+    },
+    "外訓歷程": {
+        "en": "External Training History"
+    },
+    "外訓紀錄": {
+        "en": "External Training Records"
+    },
+    "外訓": {
+        "en": "External Training"
+    },
+    "建立外訓資料": {
+        "en": "Add External Training Record"
+    },
+    "建立並申請學程學分": {
+        "en": "Save and Apply for Program Credit"
+    },
+    "建立": {
+        "en": "Save"
+    },
+    "適用": {
+        "en": "Applicable"
+    },
+    "年度": {
+        "en": "Year"
+    },
+    "年度－外訓課程": {
+        "en": "Year – External Training Courses"
+    },
+    "關閉建立外訓資料視窗": {
+        "en": "Close the external training form"
+    },
+    "請注意！你所建立的外訓資料將會帶入你的學習歷程中": {
+        "en": "External training records you create will appear in your learning history."
+    },
+    "名稱": {
+        "en": "Name"
+    },
+    "請寫參與課程之「主題」…": {
+        "en": "Enter the course topic…"
+    },
+    "訓練機構": {
+        "en": "Training Organization"
+    },
+    "請輸入訓練機構名稱": {
+        "en": "Enter the training organization’s name"
+    },
+    "時刻": {
+        "en": "Time"
+    },
+    "共計時數": {
+        "en": "Total Duration"
+    },
+    "小時": {
+        "en": "Hours"
+    },
+    "分鐘": {
+        "en": "Minutes"
+    },
+    "課程屬性": {
+        "en": "Course Attributes"
+    },
+    "收合更多屬性選項": {
+        "en": "Hide additional attributes"
+    },
+    "展開更多屬性選項": {
+        "en": "Show additional attributes"
+    },
+    "收合": {
+        "en": "Collapse"
+    },
+    "展開": {
+        "en": "Expand"
+    },
+    "選項": {
+        "en": "Options"
+    },
+    "請分享你的學習心得…": {
+        "en": "Share your learning reflection…"
+    },
+    "學習心得": {
+        "en": "Learning Reflection"
+    },
+    "關閉學習心得視窗": {
+        "en": "Close the learning reflection dialog"
+    },
+    "感謝你的推薦": {
+        "en": "Thank you for recommending this reflection"
+    },
+    "推薦這篇文章": {
+        "en": "Recommend this reflection"
+    },
+    "序號": {
+        "en": "No."
+    },
+    "外訓資料列表，可左右捲動查看完整欄位": {
+        "en": "External training records. Scroll horizontally to view all columns."
+    },
+    "外訓紀錄列表，可左右捲動查看完整欄位": {
+        "en": "External training records. Scroll horizontally to view all columns."
+    },
+    "外訓資料列表": {
+        "en": "External Training List"
+    },
+    "觀看": {
+        "en": "View"
+    },
+    "活動名稱": {
+        "en": "Activity Name"
+    },
+    "單位": {
+        "en": "Department"
+    },
+    "外訓資料分類": {
+        "en": "External Training Category"
+    },
+    "檔案上傳": {
+        "en": "Upload Files"
+    },
+    "點擊或拖曳選擇檔案": {
+        "en": "Click or drag to select files"
+    },
+    "選擇檔案": {
+        "en": "Choose Files"
+    },
+    "移除檔案": {
+        "en": "Remove File"
+    },
+    "今天": {
+        "en": "Today"
+    },
+    "課程列表，可左右捲動查看完整欄位": {
+        "en": "Course list. Scroll horizontally to view all columns."
+    },
+    "快速選課課程列表": {
+        "en": "Course Finder Results"
+    },
+    "院區／類型": {
+        "en": "Campus / Type"
+    },
+    "上課時間": {
+        "en": "Class Time"
+    },
+    "無": {
+        "en": "None"
+    },
+    "通過": {
+        "en": "Passed"
+    },
+    "完成": {
+        "en": "Done"
+    },
+    "檢視": {
+        "en": "View"
+    },
+    "滿意度檢視": {
+        "en": "View Satisfaction Survey"
+    },
+    "題目": {
+        "en": "Question"
+    },
+    "滿意度": {
+        "en": "Satisfaction"
+    },
+    "關閉": {
+        "en": "Close"
+    },
+    "心得": {
+        "en": "Reflection"
+    },
+    "測驗": {
+        "en": "Quiz"
+    },
+    "分": {
+        "en": "points"
+    },
+    "課程名稱": {
+        "en": "Course Name"
+    },
+    "假別": {
+        "en": "Leave Type"
+    },
+    "開始時間": {
+        "en": "Start Time"
+    },
+    "結束時間": {
+        "en": "End Time"
+    },
+    "時數": {
+        "en": "Duration"
+    },
+    "狀態": {
+        "en": "Status"
+    },
+    "上課": {
+        "en": "Attend Class"
+    },
+    "工作計畫": {
+        "en": "Work Plan"
+    },
+    "轉訓": {
+        "en": "Knowledge Transfer"
+    },
+    "附件": {
+        "en": "Attachments"
+    },
+    "已結束的學程": {
+        "en": "Past Programs"
+    },
+    "尚未選課之學分數": {
+        "en": "Credits Not Yet Registered"
+    },
+    "已選課，但尚未完成之學分數": {
+        "en": "Registered Credits In Progress"
+    },
+    "已完成之學分數": {
+        "en": "Completed Credits"
+    },
+    "超過修課期限完成之學分數": {
+        "en": "Credits Completed After Deadline"
+    },
+    "未通過之學分數": {
+        "en": "Credits Not Passed"
+    },
+    "未完成": {
+        "en": "Incomplete"
+    },
+    "已報名": {
+        "en": "Registered"
+    },
+    "已完成": {
+        "en": "Completed"
+    },
+    "上一個月": {
+        "en": "Previous Month"
+    },
+    "下一個月": {
+        "en": "Next Month"
+    },
+    "回到今天": {
+        "en": "Today"
+    },
+    "請先登入以查看學程": {
+        "en": "Sign in to view your programs"
+    },
+    "選擇學程": {
+        "en": "Select a Program"
+    },
+    "未知燈號": {
+        "en": "Unknown Status"
+    },
+    "◎已上課程資訊": {
+        "en": "Courses Taken"
+    },
+    "◎其他可選之課程": {
+        "en": "Other Available Courses"
+    },
+    "類別": {
+        "en": "Category"
+    },
+    "修課情況": {
+        "en": "Course Progress"
+    },
+    "詳細說明": {
+        "en": "Details"
+    },
+    "修課情況：": {
+        "en": "Course Progress:"
+    },
+    "登入時效已過期或尚未登入，請重新登入。": {
+        "en": "Your session has expired or you are signed out. Please sign in."
+    },
+    "應完成總學分：": {
+        "en": "Total Required Credits:"
+    },
+    "已取得通過學分：": {
+        "en": "Credits Earned:"
+    },
+    "綠色 OK 學分：": {
+        "en": "Credits Marked OK:"
+    },
+    "修課列表": {
+        "en": "Course List"
+    },
+    "修課說明": {
+        "en": "Course Instructions"
+    },
+    "通知信": {
+        "en": "Messages"
+    },
+    "目前沒有通知信": {
+        "en": "No messages"
+    },
+    "系統公告": {
+        "en": "Announcements"
+    },
+    "目前沒有系統公告": {
+        "en": "No announcements"
+    },
+    "類型": {
+        "en": "Type"
+    },
+    "上課日期": {
+        "en": "Date"
+    },
+    "簽到時間": {
+        "en": "Check-in Time"
+    },
+    "通過時間": {
+        "en": "Date Passed"
+    },
+    "學習歷程列表，可左右捲動查看完整欄位": {
+        "en": "Learning history. Scroll horizontally to view all columns."
+    },
+    "個人學習歷程課程列表": {
+        "en": "My Learning History Courses"
+    },
+    "年": {
+        "en": "Year"
+    },
+    "更多年份": {
+        "en": "More Years"
+    },
+    "目前沒有更多年份": {
+        "en": "No more years"
+    },
+    "課程數": {
+        "en": "Total"
+    },
+    "筆": {
+        "en": "records"
+    },
+    "請選擇學程": {
+        "en": "Select a program"
+    },
+    "更多學程": {
+        "en": "More Programs"
+    },
+    "目前沒有更多學程": {
+        "en": "No more programs"
+    },
+    "搜尋課程名稱": {
+        "en": "Search by course name"
+    },
+    "想找什麼課程呢？": {
+        "en": "What course are you looking for?"
+    },
+    "開始查詢": {
+        "en": "Search"
+    },
+    "清除條件": {
+        "en": "Clear Filters"
+    },
+    "輸入舊密碼": {
+        "en": "Current Password"
+    },
+    "輸入新密碼": {
+        "en": "New Password"
+    },
+    "確認新密碼": {
+        "en": "Confirm New Password"
+    },
+    "請完整輸入舊密碼、新密碼及確認新密碼。": {
+        "en": "Enter your current password and confirm your new password."
+    },
+    "新密碼不可全部為空白。": {
+        "en": "The new password cannot be blank."
+    },
+    "新密碼須包含英文及數字。": {
+        "en": "The new password must contain letters and numbers."
+    },
+    "新密碼不可與舊密碼相同。": {
+        "en": "The new password must differ from the current password."
+    },
+    "兩次輸入的新密碼不一致，請重新確認。": {
+        "en": "The new passwords do not match."
+    },
+    "請確認密碼": {
+        "en": "Check Your Password"
+    },
+    "返回修改": {
+        "en": "Back to Edit"
+    },
+    "確認修改密碼？": {
+        "en": "Change your password?"
+    },
+    "請確認您已記住新密碼，修改後請使用新密碼登入。": {
+        "en": "Use your new password the next time you sign in."
+    },
+    "返回檢查": {
+        "en": "Go Back"
+    },
+    "確認修改": {
+        "en": "Update"
+    },
+    "缺少登入身分資料，請重新登入。": {
+        "en": "Your sign-in information is unavailable. Please sign in again."
+    },
+    "密碼已修改，下次登入請使用新密碼。": {
+        "en": "Password changed. Use your new password the next time you sign in."
+    },
+    "密碼已修改": {
+        "en": "Password Changed"
+    },
+    "下次登入請使用新密碼。": {
+        "en": "Use your new password the next time you sign in."
+    },
+    "我知道了": {
+        "en": "OK"
+    },
+    "無法連線，請稍後再試。": {
+        "en": "Unable to connect. Please try again later."
+    },
+    "密碼修改失敗。": {
+        "en": "Unable to change your password."
+    },
+    "修改密碼": {
+        "en": "Change Password"
+    },
+    "慈濟醫療學習平台": {
+        "en": "Tzu Chi LMS"
+    },
+    "慈濟醫療志業學習網": {
+        "en": "Tzu Chi Medical Learning Portal"
+    },
+    "系統通知信箱": {
+        "en": "Email"
+    },
+    "尚未設定通知信箱": {
+        "en": "No notification email configured"
+    },
+    "眷屬資料": {
+        "en": "Dependent Information"
+    },
+    "眷屬": {
+        "en": "Dependent"
+    },
+    "姓名": {
+        "en": "Name"
+    },
+    "請輸入姓名": {
+        "en": "Enter a name"
+    },
+    "關係": {
+        "en": "Relationship"
+    },
+    "例如配偶、子女": {
+        "en": "For example, spouse or child"
+    },
+    "身分證號": {
+        "en": "National ID Number"
+    },
+    "請輸入身分證號": {
+        "en": "Enter a national ID number"
+    },
+    "西元生日": {
+        "en": "Date of Birth"
+    },
+    "協請代購": {
+        "en": "Request Purchase"
+    },
+    "制服處理方式": {
+        "en": "Uniform Arrangement"
+    },
+    "自行處理": {
+        "en": "Arrange My Own"
+    },
+    "代購品項": {
+        "en": "Items to Purchase"
+    },
+    "元／件": {
+        "en": "NTD / item"
+    },
+    "不購買": {
+        "en": "Do Not Purchase"
+    },
+    "女": {
+        "en": "Female"
+    },
+    "男": {
+        "en": "Male"
+    },
+    "皮帶（含皮帶、皮帶頭）": {
+        "en": "Belt (including buckle)"
+    },
+    "150 元／條": {
+        "en": "NT$150 per belt"
+    },
+    "皮帶數量": {
+        "en": "Belt Quantity"
+    },
+    "身分": {
+        "en": "Role"
+    },
+    "委員": {
+        "en": "Commissioner"
+    },
+    "慈誠": {
+        "en": "Faith Corps Member"
+    },
+    "培訓": {
+        "en": "Trainee"
+    },
+    "見習": {
+        "en": "Observer"
+    },
+    "一般同仁": {
+        "en": "Staff"
+    },
+    "眷屬報名與制服申請": {
+        "en": "Dependent Registration and Uniform Request"
+    },
+    "制服申請": {
+        "en": "Uniform Request"
+    },
+    "眷屬報名": {
+        "en": "Dependent Registration"
+    },
+    "表單資料格式已確認。": {
+        "en": "The form data is valid."
+    },
+    "無法連線至報名服務，請確認課程報名狀態後再試。": {
+        "en": "Unable to connect to the registration service. Check your registration status before trying again."
+    },
+    "表單預覽。請使用測試資料，送出預覽不會建立報名或申請。": {
+        "en": "Form preview. Use test data. Submitting this preview creates no registration or request."
+    },
+    "意見填寫": {
+        "en": "Comments"
+    },
+    "若有簡碼、分機或其他補充資訊，請填在這裡": {
+        "en": "Enter any short code, Ext., or additional information here"
+    },
+    "取消": {
+        "en": "Cancel"
+    },
+    "報名處理中": {
+        "en": "Registering"
+    },
+    "送出預覽": {
+        "en": "Submit Preview"
+    },
+    "確認報名": {
+        "en": "Confirm Registration"
+    },
+    "花蓮": {
+        "en": "Hualien"
+    },
+    "台北": {
+        "en": "Taipei"
+    },
+    "台中": {
+        "en": "Taichung"
+    },
+    "大林": {
+        "en": "Dalin"
+    },
+    "三義": {
+        "en": "Sanyi"
+    },
+    "院區": {
+        "en": "Campus"
+    },
+    "院區篩選": {
+        "en": "Campus Filter"
+    },
+    "分機": {
+        "en": "Ext."
+    },
+    "請輸入身分證字號。": {
+        "en": "Enter your national ID number."
+    },
+    "寄信失敗，請稍後再試。": {
+        "en": "Unable to send the email. Please try again later."
+    },
+    "忘記密碼": {
+        "en": "Forgot Password"
+    },
+    "請輸入您的身分證字號，系統將寄發通知信至您登錄的信箱。": {
+        "en": "Enter your national ID number to receive an email at your registered address."
+    },
+    "提醒": {
+        "en": "Reminder"
+    },
+    "各院區教學部聯絡分機": {
+        "en": "Teaching Department Ext. by Campus"
+    },
+    "身分證字號": {
+        "en": "National ID Number"
+    },
+    "請輸入身分證字號": {
+        "en": "Enter your national ID number"
+    },
+    "已寄信，請至您登錄的信箱查看通知。": {
+        "en": "Email sent. Check your registered inbox."
+    },
+    "寄送通知信": {
+        "en": "Send Email"
+    },
+    "寄送通知信需要有效的登入狀態。若無法登入，請聯絡上方所列的院區教學部。": {
+        "en": "Sign in to send the reset email. Can't? Call the extension above."
+    },
+    "學習平台使用說明": {
+        "en": "Learning Platform Guide"
+    },
+    "常見問題與操作指引": {
+        "en": "FAQs and User Guide"
+    },
+    "登入、課程操作與學習紀錄相關問題，請參考學習平台常見問題。": {
+        "en": "See the platform FAQs for help with signing in, taking courses, or viewing learning records."
+    },
+    "公告": {
+        "en": "Announcements"
+    },
+    "查看詳細內容": {
+        "en": "View Details"
+    },
+    "學術演講": {
+        "en": "Lectures"
+    },
+    "一分鐘知識": {
+        "en": "One-Minute Learning"
+    },
+    "類別影片": {
+        "en": "Videos by Category"
+    },
+    "影片類別": {
+        "en": "Video Categories"
+    },
+    "演講網": {
+        "en": "Lecture Portal"
+    },
+    "ＫＭ知識管理平台": {
+        "en": "KM"
+    },
+    "KM知識": {
+        "en": "KM"
+    },
+    "學習平台": {
+        "en": ""
+    },
+    "素材圖庫": {
+        "en": "Media Library"
+    },
+    "問題反映": {
+        "en": "Report"
+    },
+    "學習服務入口": {
+        "en": "Learning Services"
+    },
+    "精選影片": {
+        "en": "Featured Videos"
+    },
+    "精選影片列表": {
+        "en": "Featured Video List"
+    },
+    "上一部精選影片": {
+        "en": "Previous Featured Video"
+    },
+    "下一部精選影片": {
+        "en": "Next Featured Video"
+    },
+    "待上課": {
+        "en": "Soon"
+    },
+    "進行中學程": {
+        "en": "Active"
+    },
+    "已完成課程": {
+        "en": "Done"
+    },
+    "我的學習摘要": {
+        "en": "Learning Summary"
+    },
+    "歡迎回來": {
+        "en": "Welcome"
+    },
+    "學習狀態": {
+        "en": "Learning Status"
+    },
+    "下一堂課程": {
+        "en": "Next Class"
+    },
+    "請輸入帳號與密碼。": {
+        "en": "Enter your username and password."
+    },
+    "無法連線至登入服務，請確認網路及 API 跨來源存取設定。": {
+        "en": "Unable to connect to the sign-in service. Check your network and the API’s cross-origin settings."
+    },
+    "登入失敗，請稍後再試。": {
+        "en": "Unable to sign in. Please try again later."
+    },
+    "歡迎登入": {
+        "en": "Welcome."
+    },
+    "重新確認登入狀態": {
+        "en": "Check Sign-in Status Again"
+    },
+    "帳號": {
+        "en": "Username"
+    },
+    "登入時效已過期，請重新登入。": {
+        "en": "Your session has expired. Please sign in again."
+    },
+    "密碼": {
+        "en": "Password"
+    },
+    "（密碼已重置，請使用 lms＋帳號後 6 碼登入）": {
+        "en": "(Your password was reset. Sign in with lms followed by the last 6 characters of your username.)"
+    },
+    "隱藏密碼": {
+        "en": "Hide Password"
+    },
+    "顯示密碼": {
+        "en": "Show Password"
+    },
+    "保持登入": {
+        "en": "Stay Signed In"
+    },
+    "確認登入狀態": {
+        "en": "Checking Sign-in Status"
+    },
+    "登入": {
+        "en": "Sign In"
+    },
+    "日期：": {
+        "en": "Date:"
+    },
+    "講師：": {
+        "en": "Instructor:"
+    },
+    "全部": {
+        "en": "All"
+    },
+    "志業中心": {
+        "en": "Mission Center"
+    },
+    "基金會": {
+        "en": "Foundation"
+    },
+    "法人": {
+        "en": "Corporate Office"
+    },
+    "實體": {
+        "en": "In Person"
+    },
+    "數位": {
+        "en": "Online"
+    },
+    "使用 Tab 鍵在篩選欄位間移動，在選項群組內使用方向鍵切換選項。": {
+        "en": "Press Tab to move between filters and the arrow keys to change options within a group."
+    },
+    "開啟": {
+        "en": "On"
+    },
+    "請選擇院區": {
+        "en": "Select a campus"
+    },
+    "屬性": {
+        "en": "Attribute"
+    },
+    "認列學程": {
+        "en": "Eligible Program"
+    },
+    "想找什麼課程呢？可用空格分隔多個關鍵字": {
+        "en": "Search for courses. Separate keywords with spaces."
+    },
+    "課程顯示方式": {
+        "en": "Course View"
+    },
+    "進入課程": {
+        "en": "Open Course"
+    },
+    "您已報名": {
+        "en": "You Are Registered"
+    },
+    "我要報名": {
+        "en": "Register"
+    },
+    "確定要取消報名嗎？取消後，眷屬報名與制服申請資料也會一併刪除。": {
+        "en": "Cancel registration? Dependent registrations and uniform requests will also be removed."
+    },
+    "無法連線至報名服務，請重新查看課程報名狀態。": {
+        "en": "Unable to connect to the registration service. Check your registration status again."
+    },
+    "取消報名處理中": {
+        "en": "Cancelling Registration"
+    },
+    "取消報名": {
+        "en": "Cancel Registration"
+    },
+    "數位課程": {
+        "en": "Online Course"
+    },
+    "實體課程": {
+        "en": "In-Person Course"
+    },
+    "學分": {
+        "en": "Credits"
+    },
+    "講師": {
+        "en": "Instructor"
+    },
+    "課程大綱": {
+        "en": "Outline"
+    },
+    "課程簡介": {
+        "en": "Overview"
+    },
+    "課程目的": {
+        "en": "Learning Objectives"
+    },
+    "備註": {
+        "en": "Notes"
+    },
+    "適用對象": {
+        "en": "Target Audience"
+    },
+    "課程報名資訊": {
+        "en": "Registration Information"
+    },
+    "課程總長": {
+        "en": "Duration"
+    },
+    "上課地點": {
+        "en": "Location"
+    },
+    "報名截止日": {
+        "en": "Registration Deadline"
+    },
+    "報名人數": {
+        "en": "Registration Count"
+    },
+    "（已報名）": {
+        "en": "(Registered)"
+    },
+    "（候補）": {
+        "en": "(Waitlisted)"
+    },
+    "課程規範": {
+        "en": "Requirements"
+    },
+    "課程連絡人": {
+        "en": "Contact"
+    },
+    "目前不開放報名或進入課程": {
+        "en": "Registration is not open yet"
+    },
+    "其他連結": {
+        "en": "Other Links"
+    },
+    "大林慈濟": {
+        "en": "Dalin Tzu Chi Hospital"
+    },
+    "跳到主要內容區塊": {
+        "en": "Skip to Main Content"
+    },
+    "登出中": {
+        "en": "Signing Out"
+    },
+    "登出": {
+        "en": "Sign Out"
+    },
+    "登出失敗": {
+        "en": "Unable to Sign Out"
+    },
+    "無法連線至登出服務，請稍後再試。": {
+        "en": "Unable to connect to the sign-out service. Please try again later."
+    },
+    "請稍後再試。": {
+        "en": "Please try again later."
+    },
+    "主選單": {
+        "en": "Main Menu"
+    },
+    "關閉選單": {
+        "en": "Close Menu"
+    },
+    "行動版主選單": {
+        "en": "Mobile Main Menu"
+    },
+    "發票登錄": {
+        "en": "Receipt Entry"
+    },
+    "修改個人資訊": {
+        "en": "Edit Profile"
+    },
+    "您已成功登出": {
+        "en": "You have signed out"
+    },
+    "會員功能": {
+        "en": "Account"
+    },
+    "查看通知信與系統公告": {
+        "en": "View Messages and Announcements"
+    },
+    "有未讀訊息": {
+        "en": "Unread Messages"
+    },
+    "通知信與系統公告": {
+        "en": "Messages and Announcements"
+    },
+    "關閉通知信與系統公告": {
+        "en": "Close Messages and Announcements"
+    },
+    "縣市": {
+        "en": "City / County"
+    },
+    "鄉鎮市區": {
+        "en": "District"
+    },
+    "另開視窗": {
+        "en": "Opens in a new window"
+    },
+    "上一則": {
+        "en": "Previous"
+    },
+    "回列表": {
+        "en": "Back to List"
+    },
+    "下一則": {
+        "en": "Next"
+    },
+    "麵包屑": {
+        "en": "Breadcrumb"
+    },
+    "中間定位點(C)": {
+        "en": "Main Content Access Key (C)"
+    },
+    "播放驗證碼": {
+        "en": "Play Verification Code"
+    },
+    "開啟選單": {
+        "en": "Open Menu"
+    },
+    "驗證碼圖片": {
+        "en": "Verification Code Image"
+    },
+    "請先登入以查看個人學習歷程。": {
+        "en": "Sign in to view your learning history."
+    },
+    "Google 地圖": {
+        "en": "Google Maps"
+    },
+    "例如 0911-123456": {
+        "en": "For example, 0911-123456"
+    },
+    "更多": {
+        "en": "More"
+    },
+    "課程類別": {
+        "en": "Course Category"
+    },
+    "修課狀況": {
+        "en": "Course Status"
+    },
+    "關閉通知內容": {
+        "en": "Close Notification"
+    },
+    "標題": {
+        "en": "Title"
+    },
+    "日期": {
+        "en": "Date"
+    },
+    "通知信內容": {
+        "en": "Message"
+    },
+    "減少": {
+        "en": "Decrease"
+    },
+    "增加": {
+        "en": "Increase"
+    },
+    "資料頁碼": {
+        "en": "Pagination"
+    },
+    "上一頁": {
+        "en": "Previous Page"
+    },
+    "下一頁": {
+        "en": "Next Page"
+    },
+    "每頁顯示": {
+        "en": "Items per Page"
+    },
+    "處理中": {
+        "en": "Processing"
+    },
+    "使用舊密碼": {
+        "en": "Keep Current Password"
+    },
+    "起迄期間尚未設定": {
+        "en": "Start and end dates are not set"
+    },
+    "圖說": {
+        "en": "Caption"
+    },
+    "分享": {
+        "en": "Share"
+    },
+    "切換全螢幕": {
+        "en": "Toggle Full Screen"
+    },
+    "放大/縮小": {
+        "en": "Zoom In / Out"
+    },
+    "幻燈片": {
+        "en": "Slideshow"
+    },
+    "上一張": {
+        "en": "Previous Image"
+    },
+    "下一張": {
+        "en": "Next Image"
+    },
+    "發行": {
+        "en": "Publication"
+    },
+    "下載附件": {
+        "en": "Download Attachment"
+    },
+    "此欄位為必填": {
+        "en": "This field is required"
+    },
+    "選取檔案": {
+        "en": "Select File"
+    },
+    "取得當前座標": {
+        "en": "Get Current Location"
+    },
+    "驗證碼": {
+        "en": "Verification Code"
+    },
+    "更新驗證碼圖片": {
+        "en": "Refresh Verification Code"
+    },
+    "請輸入關鍵字": {
+        "en": "Enter keywords"
+    },
+    "進階搜尋": {
+        "en": "Advanced Search"
+    },
+    "複製網址": {
+        "en": "Copy Link"
+    },
+    "列表": {
+        "en": "List"
+    },
+    "卡片": {
+        "en": "Cards"
+    },
+    "列印": {
+        "en": "Print"
+    },
+    "查詢": {
+        "en": "Search"
+    },
+    "查詢包含舊課程（": {
+        "en": "Include past courses ("
+    },
+    "基於保護您的資訊安全，建議定期六個月更新使用者密碼": {
+        "en": "For your security, we recommend changing your password every six months."
+    },
+    "來維護您在「慈濟醫療志業學習網」上的學習資料，感恩 !!": {
+        "en": "This helps protect your records on the Tzu Chi Medical Learning Portal."
+    },
+    "住院醫師學習歷程": {
+        "en": "Resident Learning History"
+    },
+    "醫事職類學習歷程": {
+        "en": "Allied Health Learning History"
+    },
+    "實習醫學生學習歷程": {
+        "en": "Medical Intern Learning History"
+    },
+    "醫學生學習歷程(新)": {
+        "en": "Medical Student Learning History (New)"
+    },
+    "醫療科": {
+        "en": "Medical Departments"
+    },
+    "醫事職類": {
+        "en": "Health Professions"
+    },
+    "填寫外訓資料": {
+        "en": "Enter External Training Records"
+    },
+    "教學歷程": {
+        "en": "History"
+    },
+    "CFD教師評核": {
+        "en": "CFD Instructor Evaluation"
+    },
+    "健康OK棒": {
+        "en": "Health OK"
+    },
+    "健康ok棒": {
+        "en": "Health OK"
+    },
+    "Ｑ＆Ａ": {
+        "en": "Q&A"
+    },
+    "問題反饋": {
+        "en": "Feedback"
+    },
+    "各院教學部": {
+        "en": "Teaching Departments"
+    },
+    "花蓮醫學中心教學部": {
+        "en": "Hualien Medical Center Teaching Department"
+    },
+    "台北慈院教學部": {
+        "en": "Taipei Tzu Chi Hospital Teaching Department"
+    },
+    "台中慈院教學部": {
+        "en": "Taichung Tzu Chi Hospital Teaching Department"
+    },
+    "大林慈院教學部": {
+        "en": "Dalin Tzu Chi Hospital Teaching Department"
+    },
+    "各院圖書館": {
+        "en": "Hospital Libraries"
+    },
+    "花蓮慈院圖書館": {
+        "en": "Hualien Tzu Chi Hospital Library"
+    },
+    "台北慈院圖書館": {
+        "en": "Taipei Tzu Chi Hospital Library"
+    },
+    "台中慈院圖書館": {
+        "en": "Taichung Tzu Chi Hospital Library"
+    },
+    "大林慈院圖書館": {
+        "en": "Dalin Tzu Chi Hospital Library"
+    },
+    "慈院研討會": {
+        "en": "Tzu Chi Hospital Seminars"
+    },
+    "院外報名系統": {
+        "en": "External Registration System"
+    },
+    "專業學習社群": {
+        "en": "Professional Learning Communities"
+    },
+    "膝關節健康促進方案": {
+        "en": "Knee Health Promotion Program"
+    },
+    "其他": {
+        "en": "Other"
+    },
+    "法人資訊教育訓練": {
+        "en": "Corporate IT Training"
+    },
+    "防疫不停學": {
+        "en": "Learning During Epidemics"
+    },
+    "醫院簡介影片": {
+        "en": "Hospital Introduction Videos"
+    },
+    "{0}子選單": {
+        "en": "{0} submenu"
+    },
+    "查看{0}": {
+        "en": "View {0}"
+    },
+    "關閉{0}視窗": {
+        "en": "Close the {0} dialog"
+    },
+    "{0}數量": {
+        "en": "{0} quantity"
+    },
+    "{0}尺寸": {
+        "en": "{0} size"
+    },
+    "{0}年份": {
+        "en": "{0} year"
+    },
+    "{0}顯示方式": {
+        "en": "{0} display mode"
+    },
+    "{0}年": {
+        "en": "{0}"
+    },
+    "{0} 筆": {
+        "en": "{0} records"
+    },
+    "{0}（另開視窗）": {
+        "en": "{0} (opens in a new window)"
+    },
+    "請確定您的 Notes 信箱有對外，若無，請您聯絡您院區的教學部協助取回密碼。": {
+        "en": "Your Notes mailbox must accept external email. If not, call your campus teaching dept."
+    },
+    "無法連線至登入狀態服務，請確認網路後重試。": {
+        "en": "Unable to verify sign-in status. Check your network and try again."
+    },
+    "登入狀態確認失敗，請稍後再試。": {
+        "en": "Unable to verify sign-in status. Please try again later."
+    },
+    "日": {
+        "en": "Sun"
+    },
+    "一": {
+        "en": "Mon"
+    },
+    "二": {
+        "en": "Tue"
+    },
+    "三": {
+        "en": "Wed"
+    },
+    "四": {
+        "en": "Thu"
+    },
+    "五": {
+        "en": "Fri"
+    },
+    "六": {
+        "en": "Sat"
+    },
+    "請確定您的 Notes 信箱": {
+        "en": "Make sure your Notes mailbox can"
+    },
+    "有對外": {
+        "en": "receive external email"
+    },
+    "，若無，請您聯絡您院區的教學部協助取回密碼。": {
+        "en": ". If it cannot, ask your campus teaching department to help recover your password."
+    },
+    "更多：{0}": {
+        "en": "More: {0}"
+    },
+    "請選擇{0}尺寸。": {
+        "en": "Select a size for {0}."
+    },
+    "上衣": {
+        "en": "Shirt"
+    },
+    "長褲": {
+        "en": "Trousers"
+    },
+    "外套": {
+        "en": "Jacket"
+    },
+    "查看課程：{0}": {
+        "en": "View course: {0}"
+    },
+    "學分）": {
+        "en": " credits)"
+    },
+    "檢視{0}：{1}": {
+        "en": "View {0}: {1}"
+    },
+    "選課結果": {
+        "en": "Course Results"
+    },
+    "請輸入手機號碼": {
+        "en": "Enter a mobile phone number"
+    },
+    "請輸入手機號碼。": {
+        "en": "Enter a mobile phone number."
+    },
+    "報名成功": {
+        "en": "Registration Successful"
+    },
+    "系統錯誤": {
+        "en": "System Error"
+    },
+    "取消報名成功": {
+        "en": "Registration Cancelled"
+    },
+    "會員選單": {
+        "en": "Account Menu"
+    },
+    "{0}，會員選單": {
+        "en": "Account menu for {0}"
+    },
+    "{0}日期": {
+        "en": "{0} Date"
+    },
+    "{0}時刻": {
+        "en": "{0} Time"
+    },
+    "開始": {
+        "en": "Start"
+    },
+    "結束": {
+        "en": "End"
+    },
+    "{0}（{1} 學分）": {
+        "en": "{0} ({1} credits)"
+    },
+    "確定": {
+        "en": "OK"
+    },
+    "日曆": {
+        "en": "Calendar"
+    },
+    "語言": {
+        "en": "Language"
+    },
+    "預覽圖片": {
+        "en": "Preview image"
+    },
+    "預覽圖片 {0}": {
+        "en": "Preview image {0}"
+    },
+    "圖片載入中": {
+        "en": "Loading image"
+    },
+    "無法載入圖片": {
+        "en": "Unable to load image"
+    },
+    "查詢年度": {
+        "en": "Year"
+    },
+    "查詢區間": {
+        "en": "Date range"
+    },
+    "員工編號": {
+        "en": "Employee ID"
+    },
+    "簽到退代碼": {
+        "en": "Attendance code"
+    },
+    "簽到退時間": {
+        "en": "Check-in/out time"
+    },
+    "系統轉入時間": {
+        "en": "Imported at"
+    },
+    "課程名稱／備註": {
+        "en": "Course name / Notes"
+    },
+    "課程名稱搜尋": {
+        "en": "Search course names"
+    },
+    "簽到退紀錄列表": {
+        "en": "Attendance records"
+    },
+    "示範資料": {
+        "en": "Sample data"
+    },
+    "所有年份": {
+        "en": "All years"
+    },
+    "選擇開課年份": {
+        "en": "Select course year"
+    },
+    "教學歷程檔案下載": {
+        "en": "Download teaching history"
+    },
+    "課名": {
+        "en": "Course name"
+    },
+    "長度（分鐘）": {
+        "en": "Duration (min)"
+    },
+    "選課人數": {
+        "en": "Enrollments"
+    },
+    "點閱次數": {
+        "en": "Views"
+    },
+    "實體課程數": {
+        "en": "In-person courses"
+    },
+    "數位課程數": {
+        "en": "Online courses"
+    },
+    "累積總時數": {
+        "en": "Total teaching hours"
+    },
+    "選課總人數": {
+        "en": "Total enrollments"
+    },
+    "點閱總次數": {
+        "en": "Total views"
+    },
+    "堂": {
+        "en": "courses"
+    },
+    "人次": {
+        "en": "enrollments"
+    },
+    "次": {
+        "en": "views"
+    },
+    "若課程未出現在清單，請聯絡開課單位，確認已在開課系統將您指定為講師。": {
+        "en": "If a course is missing, contact the organizer to confirm that you are listed as its instructor."
+    },
+    "若課程資料缺少簽到退紀錄，請聯絡開課單位補登簽到退碼。": {
+        "en": "If attendance records are missing, ask the course organizer to add the attendance code."
+    }
+}

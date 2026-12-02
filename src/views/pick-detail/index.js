@@ -1,8 +1,9 @@
 import AutoSwitchLink from 'components/AutoSwitchLink'
 import React, { useContext, useEffect, useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
-import I18N from 'components/I18N'
+import I18N, { useTranslate } from 'components/I18N'
 import TitleBlk from 'components/TitleBlk'
+import Seo from 'components/Seo'
 import { cancelCourseRegistration, getCourseInfo } from 'api/courseInfo'
 import { LoginContext } from 'contexts/LoginProvider'
 import Spinner from 'components/Spinner'
@@ -24,7 +25,7 @@ const DetailBlock = ({ title, children, className = '' }) => (
 const CourseInfoItem = ({ icon, title, children }) => (
     <div className="flex items-start gap-3">
         <i
-            className={`icon icon-${icon} mt-0.5  text-[18px] text-secondary`}
+            className={`icon icon-${icon} mt-0.5 text-[18px] text-[#168742]`}
             aria-hidden="true"
         />
         <div className="min-w-0">
@@ -66,6 +67,7 @@ const RegistrationSummary = ({ family, suit, className }) => (
 )
 
 export const RegistrationDetail = ({ course, userkey, confirmedRegistration, onRegistered, onCancelled, onSessionExpired }) => {
+    const translateText = useTranslate()
     const fixedRegisterBarRef = useRef(null)
     const cancellationRef = useRef(null)
     const [registrationOpen, setRegistrationOpen] = useState(false)
@@ -115,28 +117,28 @@ export const RegistrationDetail = ({ course, userkey, confirmedRegistration, onR
         ? { onClick: () => setRegistrationOpen(true) }
         : { href: registerUrl }
     const cancelRegistration = async () => {
-        if (cancellationRef.current || !window.confirm('確定要取消報名嗎？取消後，眷屬報名與制服申請資料也會一併刪除。')) return
+        if (cancellationRef.current || !window.confirm(translateText('確定要取消報名嗎？取消後，眷屬報名與制服申請資料也會一併刪除。'))) return
         const controller = new AbortController()
         cancellationRef.current = controller
         setCancelling(true)
         try {
             const { message } = await cancelCourseRegistration(course.id, controller.signal, userkey)
             if (controller.signal.aborted) return
-            window.alert(message)
+            window.alert(translateText(message))
             onCancelled()
         } catch (error) {
             if (controller.signal.aborted) return
             if (error.status === 401) onSessionExpired?.()
-            window.alert(error instanceof TypeError ? '無法連線至報名服務，請重新查看課程報名狀態。' : error.message)
+            window.alert(translateText(error instanceof TypeError ? '無法連線至報名服務，請重新查看課程報名狀態。' : error.message))
         } finally {
             cancellationRef.current = null
             if (!controller.signal.aborted) setCancelling(false)
         }
     }
     const cancelButton = className => canCancel && (
-        <button type="button" disabled={cancelling} aria-busy={cancelling} aria-label={cancelling ? '取消報名處理中' : undefined} onClick={cancelRegistration}
+        <button type="button" disabled={cancelling} aria-busy={cancelling} aria-label={cancelling ? translateText("取消報名處理中") : undefined} onClick={cancelRegistration}
             className={`${className} h-11 rounded-[6px] bg-[#e6f5ef] text-[14px] font-bold text-[#247a56] transition-opacity hover:opacity-80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-success disabled:opacity-60 md:h-12 md:text-[15px]`}>
-            {cancelling ? <Spinner color="#247a56" /> : '取消報名'}
+            {cancelling ? <Spinner color="#247a56" /> : translateText("取消報名")}
         </button>
     )
 
@@ -190,14 +192,15 @@ export const RegistrationDetail = ({ course, userkey, confirmedRegistration, onR
             }`}
         >
             <TitleBlk
-                title="報名選課"
+                title={translateText("報名選課")}
                 icon="doc"
+                contentWidthClassName="page-content-width-inset"
                 breadcrumbs={[
                     { title: '快速選課', url: '/course' },
                     { title: '報名選課' }
                 ]}
             />
-            <section className="mx-auto w-full px-4 py-4 md:px-6 md:py-5 xl:max-w-[1200px] xl:px-8 xl:py-10 2xl:px-0 2xl:max-w-[1400px]">
+            <section className="page-content-width-inset py-4 md:py-5 xl:py-10">
                 <div className="xl:grid xl:grid-cols-[minmax(0,2fr)_360px] xl:items-start xl:gap-8">
                     <div className="min-w-0">
                         <div>
@@ -209,13 +212,13 @@ export const RegistrationDetail = ({ course, userkey, confirmedRegistration, onR
                         </div>
 
                         <div className="mt-1">
-                            <DetailBlock title="課程名稱">
+                            <DetailBlock title={translateText("課程名稱")}>
                                 <p className="break-words text-[12px] font-semibold leading-5 text-primary md:text-[13px] md:leading-6 xl:text-[15px] xl:leading-7">
                                     {title}
                                 </p>
                             </DetailBlock>
 
-                            <DetailBlock title="屬性">
+                            <DetailBlock title={translateText("屬性")}>
                                 <ol className="flex flex-wrap items-center gap-2 text-[11px] font-medium leading-5 text-primary md:text-[12px] xl:text-[14px] xl:leading-6">
                                     {attribute.map((item, index) => (
                                         <React.Fragment key={item}>
@@ -230,11 +233,11 @@ export const RegistrationDetail = ({ course, userkey, confirmedRegistration, onR
                                 </ol>
                             </DetailBlock>
 
-                            <DetailBlock title="認列學程">
+                            <DetailBlock title={translateText("認列學程")}>
                                 <div className="space-y-1 text-[11px] font-medium leading-5 text-primary md:text-[12px] md:leading-6 xl:text-[14px] xl:leading-7">
                                     {programs.length ? (
                                         programs.map((program) => (
-                                            <p key={`${program.id}-${program.name}`}>{program.program} / {program.name}：{program.credit ?? '—'} 學分</p>
+                                            <p key={`${program.id}-${program.name}`}>{program.program} / {program.name}：{program.credit ?? '—'} <I18N>學分</I18N></p>
                                         ))
                                     ) : (
                                         <p>—</p>
@@ -242,10 +245,10 @@ export const RegistrationDetail = ({ course, userkey, confirmedRegistration, onR
                                 </div>
                             </DetailBlock>
 
-                            <DetailBlock title="講師">
+                            <DetailBlock title={translateText("講師")}>
                                 <div className="space-y-3">{teachers.length ? teachers.map((teacher, index) => (
                                 <div key={`${teacher.id}-${index}`} className="flex items-center gap-3">
-                                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#78aada] to-[#477db8] text-[20px] font-bold text-white">
+                                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#168742] text-[20px] font-bold text-white">
                                         {(teacher.name || '—').slice(0, 1)}
                                     </span>
                                     <div className="min-w-0 flex-1">
@@ -262,13 +265,13 @@ export const RegistrationDetail = ({ course, userkey, confirmedRegistration, onR
                                 )) : <p>—</p>}</div>
                             </DetailBlock>
 
-                            <DetailBlock title="課程大綱"><CourseHtml title="課程大綱" html={outline} /></DetailBlock>
-                            <DetailBlock title="課程簡介"><CourseHtml title="課程簡介" html={introduction} /></DetailBlock>
-                            <DetailBlock title="課程目的"><CourseHtml title="課程目的" html={purpose} /></DetailBlock>
-                            {ps && <DetailBlock title="備註"><CourseHtml title="備註" html={ps} /></DetailBlock>}
+                            <DetailBlock title={translateText("課程大綱")}><CourseHtml title={translateText("課程大綱")} html={outline} /></DetailBlock>
+                            <DetailBlock title={translateText("課程簡介")}><CourseHtml title={translateText("課程簡介")} html={introduction} /></DetailBlock>
+                            <DetailBlock title={translateText("課程目的")}><CourseHtml title={translateText("課程目的")} html={purpose} /></DetailBlock>
+                            {ps && <DetailBlock title={translateText("備註")}><CourseHtml title={translateText("備註")} html={ps} /></DetailBlock>}
 
                             <DetailBlock
-                                title="適用對象"
+                                title={translateText("適用對象")}
                                 className="border-b-0"
                             >
                                 <ul className="flex flex-wrap gap-2">
@@ -297,25 +300,25 @@ export const RegistrationDetail = ({ course, userkey, confirmedRegistration, onR
 
                     <aside
                         className="mt-3 space-y-3 xl:mt-0"
-                        aria-label="課程報名資訊"
+                        aria-label={translateText("課程報名資訊")}
                     >
                         <section className="space-y-5 rounded-[8px] border border-solid border-[#dfe7f1] bg-white p-4 [box-shadow:0_2px_9px_rgba(9,58,123,0.04)] md:p-5">
-                            <CourseInfoItem icon="time" title="課程總長">
+                            <CourseInfoItem icon="time" title={translateText("課程總長")}>
                                 {duration}
                             </CourseInfoItem>
-                            <CourseInfoItem icon="calendar" title="上課日期">
+                            <CourseInfoItem icon="calendar" title={translateText("上課日期")}>
                                 {date}
                             </CourseInfoItem>
-                            <CourseInfoItem icon="location" title="上課地點">
+                            <CourseInfoItem icon="location" title={translateText("上課地點")}>
                                 {location}
                             </CourseInfoItem>
-                            <CourseInfoItem icon="calendar" title="報名截止日">
+                            <CourseInfoItem icon="calendar" title={translateText("報名截止日")}>
                                 {registerdate || '—'}
                             </CourseInfoItem>
-                            {check.typeMes && <CourseInfoItem icon="doc" title="報名人數">
+                            {check.typeMes && <CourseInfoItem icon="doc" title={translateText("報名人數")}>
                                 {check.typeMes.currentRegistrations ?? '—'} / {check.typeMes.maxRegistrations ?? limit ?? '—'}
-                                {registered && '（已報名）'}
-                                {check.typeMes.waiting === true && '（候補）'}
+                                {registered && translateText("（已報名）")}
+                                {check.typeMes.waiting === true && translateText("（候補）")}
                             </CourseInfoItem>}
                         </section>
 
@@ -354,7 +357,7 @@ export const RegistrationDetail = ({ course, userkey, confirmedRegistration, onR
                                     className="mt-2 whitespace-pre-wrap break-words text-[14px] not-italic text-[#486785]" />
                             </div>
                         ) :
-                            <button type="button" disabled className="h-11 w-full rounded-[6px] bg-gray-200 text-[14px] text-gray-500">{registrationMessage || '目前不開放報名或進入課程'}</button>}
+                            <button type="button" disabled className="h-11 w-full rounded-[6px] bg-gray-200 text-[14px] text-gray-500">{registrationMessage || translateText("目前不開放報名或進入課程")}</button>}
 
                     </aside>
 
@@ -396,6 +399,7 @@ const Page = () => {
     const { isLogin, user, expireSession } = useContext(LoginContext)
     const [result, setResult] = useState({ status: 'loading' })
     const [confirmation, setConfirmation] = useState(null)
+    const [revision, setRevision] = useState(0)
     useEffect(() => {
         if (!isLogin) return undefined
         const controller = new AbortController()
@@ -408,20 +412,31 @@ const Page = () => {
             setResult({ status: 'error', id, owner: user.id })
         })
         return () => controller.abort()
-    }, [id, isLogin, user.id, user.userkey, expireSession])
-    if (!isLogin) return <div className="pt-[var(--header-height)]"><DashboardStatus /></div>
-    if (result.id !== id || result.owner !== user.id || result.status === 'loading') return <div className="flex flex-1 items-center justify-center pt-[var(--header-height)]"><Spinner block /></div>
-    if (result.status === 'error') return <div role="status" className="min-h-[50vh] px-4 pt-[calc(var(--header-height)+24px)] text-primary"><p>暫無資料</p></div>
-    return <RegistrationDetail key={id} course={result.course} userkey={user.userkey} onSessionExpired={expireSession}
-        confirmedRegistration={confirmation?.id === id && confirmation?.owner === user.id}
-        onCancelled={() => {
-            setConfirmation(null)
-            setRevision(value => value + 1)
-        }}
-        onRegistered={() => {
-            setConfirmation({ id, owner: user.id })
-            setRevision(value => value + 1)
-        }} />
+    }, [id, isLogin, user.id, user.userkey, expireSession, revision])
+    const isCurrentResult = result.id === id && result.owner === user.id
+    const course = isLogin && isCurrentResult ? result.course : null
+    let content
+
+    if (!isLogin) {
+        content = <div className="pt-[var(--header-height)]"><DashboardStatus /></div>
+    } else if (!isCurrentResult || result.status === 'loading') {
+        content = <div className="flex flex-1 items-center justify-center pt-[var(--header-height)]"><Spinner block /></div>
+    } else if (result.status === 'error') {
+        content = <div role="status" className="min-h-[50vh] px-4 pt-[calc(var(--header-height)+24px)] text-primary"><p><I18N>暫無資料</I18N></p></div>
+    } else {
+        content = <RegistrationDetail key={id} course={course} userkey={user.userkey} onSessionExpired={expireSession}
+            confirmedRegistration={confirmation?.id === id && confirmation?.owner === user.id}
+            onCancelled={() => {
+                setConfirmation(null)
+                setRevision(value => value + 1)
+            }}
+            onRegistered={() => {
+                setConfirmation({ id, owner: user.id })
+                setRevision(value => value + 1)
+            }} />
+    }
+
+    return <><Seo title={course?.coursename || '報名選課'} gaNope />{content}</>
 }
 
 export default React.memo(Page)

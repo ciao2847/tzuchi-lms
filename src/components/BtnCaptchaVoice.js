@@ -1,3 +1,4 @@
+import I18N from 'components/I18N'
 import React, { useRef } from 'react'
 
 const BtnCaptchaVoice = ({ className }) => {
@@ -14,7 +15,7 @@ const BtnCaptchaVoice = ({ className }) => {
                 }}
             >
                 <i className="icon icon-speaker" aria-hidden="true"></i>
-                <div className="sr-only">播放驗證碼</div>
+                <div className="sr-only"><I18N>播放驗證碼</I18N></div>
             </button>
             <audio src={`/_api/zh-tw/captcha-voice`} ref={audioRef}></audio>
         </>

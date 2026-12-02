@@ -1,15 +1,21 @@
 import React from 'react'
 import { useLocation } from 'react-router-dom'
+import { stripLocalePrefix } from 'hooks/useLocale'
 import TitleBlk from 'components/TitleBlk'
+import Seo from 'components/Seo'
+import AttendanceInquiry from './AttendanceInquiry'
+import TeachingHistory from './TeachingHistory'
 
-const createPage = ({ group, icon, section, title }) => ({
+const createPage = ({ group, icon, section, title, Content, contentWidthClassName }) => ({
     breadcrumbs: [
         { title: section },
         ...(group ? [{ title: group }] : []),
         ...(title === section ? [] : [{ title }])
     ],
     icon,
-    title
+    title,
+    Content,
+    contentWidthClassName
 })
 
 const MENU_PAGES = {
@@ -43,6 +49,13 @@ const MENU_PAGES = {
             group: '課程管理',
             title: '開課',
             icon: 'pencil'
+        }),
+        'teaching-history': createPage({
+            section: '教學服務',
+            group: '課程管理',
+            title: '教學歷程',
+            icon: 'pencil',
+            Content: TeachingHistory
         }),
         'digital-course-application': createPage({
             section: '教學服務',
@@ -91,7 +104,9 @@ const MENU_PAGES = {
             section: '管理服務',
             group: '主管報表',
             title: '簽到退查詢',
-            icon: 'square-clock'
+            icon: 'square-clock',
+            Content: AttendanceInquiry,
+            contentWidthClassName: 'attendance-content-width'
         }),
         permissions: createPage({
             section: '管理服務',
@@ -122,13 +137,17 @@ const MENU_PAGES = {
 
 const Page = () => {
     const { hash, pathname } = useLocation()
-    const pageGroup = MENU_PAGES[pathname] || MENU_PAGES['/tree']
+    const pagePath = stripLocalePrefix(pathname)
+    const pageGroup = MENU_PAGES[pagePath] || MENU_PAGES['/tree']
     const pageId = decodeURIComponent(hash.replace(/^#/, ''))
-    const { breadcrumbs, icon, title } = pageGroup[pageId] || pageGroup.default
+    const { breadcrumbs, icon, title, Content, contentWidthClassName } = pageGroup[pageId] || pageGroup.default
 
     return (
         <div className="min-h-[calc(100dvh-48px)] bg-[#f4f7fd] pt-[var(--header-height)]">
-            <TitleBlk title={title} icon={icon} breadcrumbs={breadcrumbs} />
+            <Seo title={title} gaNope />
+            <TitleBlk title={title} icon={icon} breadcrumbs={breadcrumbs}
+                contentWidthClassName={contentWidthClassName} />
+            {Content && <Content />}
         </div>
     )
 }

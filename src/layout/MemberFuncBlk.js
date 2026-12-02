@@ -1,6 +1,7 @@
+import I18N from 'components/I18N'
 import AutoSwitchLink from 'components/AutoSwitchLink'
 import React, { useState, useRef, useContext } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocalizedNavigate } from 'hooks/useLocale'
 import swal from 'sweetalert'
 import { LoginContext } from 'contexts/LoginProvider'
 import { LoadingContext } from 'contexts/LoadingProvider'
@@ -16,7 +17,7 @@ const MemberFuncBlk = () => {
     const [isOpen, toggle] = useState(false)
     const { toggleLoading } = useContext(LoadingContext)
     const { toggleLogin } = useContext(LoginContext)
-    const navigate = useNavigate()
+    const navigate = useLocalizedNavigate()
     const ref = useRef()
     const btnRef = useRef()
     const onClickOutside = (e) => {
@@ -55,7 +56,7 @@ const MemberFuncBlk = () => {
                 ref={btnRef}
             >
                 <i className="icon icon-avatar mr-1" aria-hidden="true"></i>
-                會員功能
+                <I18N>會員功能</I18N>
             </button>
             <div
                 className={`${
@@ -92,7 +93,7 @@ const MemberFuncBlk = () => {
                                 className="block w-full text-left text-default hover:text-primary transition-all duration-300"
                                 onClick={logout}
                             >
-                                登出
+                                <I18N>登出</I18N>
                             </button>
                         </li>
                     </ul>

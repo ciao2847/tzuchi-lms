@@ -132,7 +132,7 @@ async function main() {
     let calendarProps
     const RoundedSearchField = load('src/components/RoundedSearchField.js').default
     let mobileSelector = false
-    const SearchableProgramSelector = load('src/views/calendar/SearchableProgramSelector.js', {
+    const SearchableProgramSelector = load('src/views/dashboard/SearchableProgramSelector.js', {
         'hooks/useMedia': () => mobileSelector,
         'components/Select': load('src/components/Select.js').default,
     'components/MoreOptionsSelector': load('src/components/MoreOptionsSelector.js').default,
@@ -160,7 +160,7 @@ async function main() {
     assert(desktopSelector.includes('col-start-3') && desktopSelector.includes('開始查詢') && desktopSelector.includes('清除條件'))
     assert(!desktopSelector.includes('role="combobox"'))
     let courseDestination
-    const calendarModule = load('src/views/calendar/index.js', {
+    const calendarModule = load('src/views/dashboard/index.js', {
         'react-router-dom': { useNavigate: () => destination => { courseDestination = destination } },
         'components/Spinner': load('src/components/Spinner.js').default,
         'hooks/useMedia': () => false,

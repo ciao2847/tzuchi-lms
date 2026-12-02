@@ -2,7 +2,7 @@ export const MENU_CONFIG = [
     {
         id: 'learning-history',
         title: '我的學習歷程',
-        url: '/calendar',
+        url: '/dashboard',
         mobileIcon: 'doc',
         indicator: 'right'
     },
@@ -156,7 +156,8 @@ export const MENU_CONFIG = [
             {
                 id: 'teacher-appointment-application',
                 title: '教師聘任申請',
-                url: '/edurd/cfd-hire/'
+                url: 'https://nlms.tzuchi.com.tw/tzuchi/edurd/cfd_hire/',
+                isLinkOut: true
             }
         ]
     },
@@ -176,14 +177,16 @@ export const MENU_CONFIG = [
             },
             {
                 id: 'new-management-reports',
-                title: '新增管理報表(部分報表)',
-                url: '/edu-service-country#new-management-reports',
+                title: '新總管理報表',
+                url: 'https://nlms.tzuchi.com.tw/tzuchi/edurd/reports/',
+                isLinkOut: true,
                 mobileIcon: 'category'
             },
             {
                 id: 'attendance-inquiry',
                 title: '簽到退查詢',
-                url: '/edu-service-country#attendance-inquiry',
+                url: 'https://nlms.tzuchi.com.tw/tzuchi/edurd/lmsmgt2/',
+                isLinkOut: true,
                 mobileIcon: 'square-clock'
             },
             {
@@ -195,25 +198,29 @@ export const MENU_CONFIG = [
             {
                 id: 'permissions',
                 title: '權限設定',
-                url: '/edu-service-country#permissions',
+                url: 'https://nlms.tzuchi.com.tw/tzuchi/edurd/management/authsetting.php',
+                isLinkOut: true,
                 mobileIcon: 'lock'
             },
             {
                 id: 'other-reports',
                 title: '其他報表',
-                url: '/edu-service-country#other-reports',
+                url: 'https://nlms.tzuchi.com.tw/tzuchi/edurd/management/',
+                isLinkOut: true,
                 mobileIcon: 'list'
             },
             {
                 id: 'announcements',
                 title: '公告管理',
-                url: '/edu-service-country#announcements',
+                url: 'https://nlms.tzuchi.com.tw/tzuchi/edurd/announcement/',
+                isLinkOut: true,
                 mobileIcon: 'speaker'
             },
             {
                 id: 'teaching-rewards',
                 title: '教學獎勵管理',
-                url: '/edu-service-country#teaching-rewards',
+                url: 'https://nlms.tzuchi.com.tw/tzuchi/edurd/apply/bonus/',
+                isLinkOut: true,
                 mobileIcon: 'gift'
             }
         ]
@@ -303,28 +310,33 @@ export const SOCIAL_LINKS_CONFIG = [
 export const OTHER_CONFIG = [
     {
         title: '各院教學部',
+        shortEnglishTitle: 'Teaching Departments',
         links: [
             {
                 id: 1,
                 title: '花蓮醫學中心教學部',
+                shortEnglishTitle: 'Hualien',
                 url: 'https://hlm.tzuchi.com.tw/tch/',
                 isLinkOut: true
             },
             {
                 id: 2,
                 title: '台北慈院教學部',
+                shortEnglishTitle: 'Taipei',
                 url: 'https://taipei.tzuchi.com.tw/%e6%95%99%e5%ad%b8%e9%83%a8/',
                 isLinkOut: true
             },
             {
                 id: 3,
                 title: '台中慈院教學部',
+                shortEnglishTitle: 'Taichung',
                 url: 'https://taichung.tzuchi.com.tw/index.php/dan-wei-jian-jie-302',
                 isLinkOut: true
             },
             {
                 id: 4,
                 title: '大林慈院教學部',
+                shortEnglishTitle: 'Dalin',
                 url: 'https://dalin.tzuchi-healthcare.org.tw/index.php/mededu',
                 isLinkOut: true
             }
@@ -332,28 +344,33 @@ export const OTHER_CONFIG = [
     },
     {
         title: '各院圖書館',
+        shortEnglishTitle: 'Libraries',
         links: [
             {
                 id: 1,
                 title: '花蓮慈院圖書館',
+                shortEnglishTitle: 'Hualien',
                 url: 'https://sites.google.com/view/hltzuchilib?pli=1&authuser=0',
                 isLinkOut: true
             },
             {
                 id: 2,
                 title: '台北慈院圖書館',
+                shortEnglishTitle: 'Taipei',
                 url: 'https://taipei.tzuchi.com.tw/%E5%9C%96%E6%9B%B8%E9%A4%A8%E9%A6%96%E9%A0%81/',
                 isLinkOut: true
             },
             {
                 id: 3,
                 title: '台中慈院圖書館',
+                shortEnglishTitle: 'Taichung',
                 url: 'https://taichung.tzuchi.com.tw/index.php/library',
                 isLinkOut: true
             },
             {
                 id: 4,
                 title: '大林慈院圖書館',
+                shortEnglishTitle: 'Dalin',
                 url: 'https://dalin.tzuchi-healthcare.org.tw/index.php/library',
                 isLinkOut: true
             }
@@ -361,10 +378,12 @@ export const OTHER_CONFIG = [
     },
     {
         title: '慈院研討會',
+        shortEnglishTitle: 'Seminars',
         links: [
             {
                 id: 1,
                 title: '院外報名系統',
+                shortEnglishTitle: 'External Registration',
                 url: 'https://app.tzuchi.com.tw/tchw/onlineregister/act.aspx',
                 isLinkOut: true
             }
@@ -372,33 +391,39 @@ export const OTHER_CONFIG = [
     },
     {
         title: '專業學習社群',
+        shortEnglishTitle: 'Learning Communities',
         links: [
             {
                 id: 1,
                 title: '膝關節健康促進方案',
-                url: 'https://dl.tzuchi.com.tw/jointcenter',
+                shortEnglishTitle: 'Knee Health Program',
+                url: 'https://dljoint.tzuchi-healthcare.org.tw/KHPO/zh/about/',
                 isLinkOut: true
             }
         ]
     },
     {
         title: '其他',
+        shortEnglishTitle: 'Other Resources',
         links: [
             {
                 id: 1,
                 title: '法人資訊教育訓練',
+                shortEnglishTitle: 'IT Training',
                 url: 'https://nlms.tzuchi.com.tw/mfit/',
                 isLinkOut: true
             },
             {
                 id: 2,
                 title: '防疫不停學',
+                shortEnglishTitle: 'Epidemic Learning',
                 url: 'https://dltzuchi4.wixsite.com/dalin-learning',
                 isLinkOut: true
             },
             {
                 id: 3,
                 title: '醫院簡介影片',
+                shortEnglishTitle: 'Hospital Overview Videos',
                 url: 'https://cms.tzuchi.com.tw/tzucms/view.php?file=46de3760b1702bd1219bce99241090ef',
                 isLinkOut: true
             }
@@ -420,10 +445,10 @@ export const FORM_COLUMN_TYPE_MAP = {
     FILE: 'file'
 }
 
-// Keep cookies on the page's origin in local development.
+// Keep session requests on the application's origin.
 export const AUTH_API_BASE = process.env.NODE_ENV === 'development'
     ? '/tzuchi-api'
-    : 'http://10.2.10.236:8064/tzuchi/api'
+    : '/tzuchi/api'
 
 export const AUTH_API_KEY = 'a6114b73dc937fb0d86fb7ec6d9ba5b69b807533b16413b6bd676b8d2daa6263'
 

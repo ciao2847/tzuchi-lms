@@ -1,3 +1,4 @@
+import I18N, { useTranslate } from 'components/I18N'
 import React, { useContext, useId, useState } from 'react'
 import Spinner from 'components/Spinner'
 import swal from 'sweetalert'
@@ -20,6 +21,7 @@ export const validatePasswordChange = ({ oldPassword, newPassword, confirmPasswo
 }
 
 const ChangePassword = () => {
+    const translateText = useTranslate()
     const { user, expireSession, markPasswordChanged } = useContext(LoginContext)
     const sectionId = useId()
     const [error, setError] = useState('')
@@ -37,12 +39,12 @@ const ChangePassword = () => {
         setConfirming(true)
         try {
             if (message) {
-                await swal({ title: '請確認密碼', text: message, icon: 'warning', button: '返回修改' })
+                await swal({ title: translateText('請確認密碼'), text: translateText(message), icon: 'warning', button: translateText('返回修改') })
                 return
             }
             const confirmed = await swal({
-                title: '確認修改密碼？', text: '請確認您已記住新密碼，修改後請使用新密碼登入。',
-                icon: 'warning', buttons: { cancel: '返回檢查', confirm: '確認修改' }, dangerMode: false
+                title: translateText('確認修改密碼？'), text: translateText('請確認您已記住新密碼，修改後請使用新密碼登入。'),
+                icon: 'warning', buttons: { cancel: translateText('返回檢查'), confirm: translateText('確認修改') }, dangerMode: false
             })
             if (confirmed) {
                 if (!user.id) throw new Error('缺少登入身分資料，請重新登入。')
@@ -52,7 +54,7 @@ const ChangePassword = () => {
                 setStatus('密碼已修改，下次登入請使用新密碼。')
                 markPasswordChanged?.(user.id)
                 form.reset()
-                await swal({ title: '密碼已修改', text: '下次登入請使用新密碼。', icon: 'success', button: '我知道了' })
+                await swal({ title: translateText('密碼已修改'), text: translateText('下次登入請使用新密碼。'), icon: 'success', button: translateText('我知道了') })
             }
         } catch (error) {
             setStatus('')
@@ -68,27 +70,27 @@ const ChangePassword = () => {
             <img src={`${process.env.BASE_PATH}/images/index/login-bg-deco.png`} alt="" aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-auto w-full object-cover object-bottom" />
             <div className="relative z-[1] w-full max-w-[560px] rounded-[20px] border border-solid border-gray-200 bg-white/95 p-6 shadow-sm md:p-8">
                 <div className="mb-6 text-center text-primary">
-                    <h1 id={`${sectionId}-title`} className="text-[20px] font-bold leading-7">修改密碼</h1>
-                    <p className="mt-1 text-[13px] leading-4 text-gray-500">慈濟醫療學習平台</p>
+                    <h1 id={`${sectionId}-title`} className="text-[20px] font-bold leading-7"><I18N>修改密碼</I18N></h1>
+                    <p className="mt-1 text-[13px] leading-4 text-gray-500"><I18N>慈濟醫療學習平台</I18N></p>
                 </div>
                 <div className="mb-6 border-b border-solid border-gray-200 pb-6">
-                    <h2 className="mb-2 text-[16px] font-medium leading-5 text-primary">系統通知信箱</h2>
-                    <p className="flex items-start gap-2 text-[14px] leading-6 text-primary"><i className="icon icon-mail mt-1 shrink-0 text-[16px] text-success" aria-hidden="true" /><span className="min-w-0 break-all">{user.mail || '尚未設定通知信箱'}</span></p>
+                    <h2 className="mb-2 text-[16px] font-medium leading-5 text-primary"><I18N>系統通知信箱</I18N></h2>
+                    <p className="flex items-start gap-2 text-[14px] leading-6 text-primary"><i className="icon icon-mail mt-1 shrink-0 text-[16px] text-success" aria-hidden="true" /><span className="min-w-0 break-all">{user.mail || translateText("尚未設定通知信箱")}</span></p>
                 </div>
                 <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5" aria-labelledby={`${sectionId}-title`}>
                     <input type="text" name="username" value={user.account || ''} autoComplete="username" readOnly hidden />
                     {FIELDS.map(field => <div key={field.name}>
-                        <label htmlFor={`${sectionId}-${field.name}`} className="mb-2 block text-[16px] font-medium leading-5 text-primary">{field.label}</label>
+                        <label htmlFor={`${sectionId}-${field.name}`} className="mb-2 block text-[16px] font-medium leading-5 text-primary"><I18N>{field.label}</I18N></label>
                         <div className="relative">
                             <i className="icon icon-lock pointer-events-none absolute inset-y-0 left-3 text-[16px] leading-6 text-gray-400" aria-hidden="true" />
-                            <input id={`${sectionId}-${field.name}`} name={field.name} type="password" autoComplete={field.autoComplete} placeholder={field.label} required
+                            <input id={`${sectionId}-${field.name}`} name={field.name} type="password" autoComplete={field.autoComplete} placeholder={translateText(field.label)} required
                                 aria-invalid={Boolean(error)} aria-describedby={error ? `${sectionId}-error` : undefined}
                                 className="block h-10 w-full min-w-0 rounded border border-gray-200 bg-transparent py-2 pl-9 pr-3 text-[14px] leading-5 text-primary outline-none placeholder:text-gray-400 focus:border-secondary focus:ring-2 focus:ring-secondary/20" />
                         </div>
                     </div>)}
-                    {error && <p id={`${sectionId}-error`} role="alert" className="text-[13px] leading-5 text-danger">{error}</p>}
-                    {status && <p role="status" className="text-[13px] leading-5 text-secondary">{status}</p>}
-                    <button type="submit" disabled={confirming} aria-busy={submitting} aria-label={submitting ? '修改密碼' : undefined} className="flex h-10 w-full items-center justify-center rounded bg-main text-[16px] font-bold leading-6 text-white transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-main disabled:cursor-wait disabled:opacity-60">{submitting ? <Spinner color="#fff" /> : '確認修改'}</button>
+                    {error && <p id={`${sectionId}-error`} role="alert" className="text-[13px] leading-5 text-danger"><I18N>{error}</I18N></p>}
+                    {status && <p role="status" className="text-[13px] leading-5 text-secondary"><I18N>{status}</I18N></p>}
+                    <button type="submit" disabled={confirming} aria-busy={submitting} aria-label={submitting ? translateText("修改密碼") : undefined} className="flex h-10 w-full items-center justify-center rounded bg-main text-[16px] font-bold leading-6 text-white transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-main disabled:cursor-wait disabled:opacity-60">{submitting ? <Spinner color="#fff" /> : translateText("確認修改")}</button>
                 </form>
             </div>
         </section>

@@ -1,10 +1,12 @@
-import React, { useContext, useEffect, useId, useState } from 'react'
-import Spinner from 'components/Spinner'
-import { LoginContext } from 'contexts/LoginProvider'
 import { adaptLoginUser } from 'adapters/authAdapter'
 import { login as requestLogin } from 'api/auth'
+import I18N, { useTranslate } from 'components/I18N'
+import Spinner from 'components/Spinner'
+import { LoginContext } from 'contexts/LoginProvider'
+import React, { useContext, useEffect, useId, useState } from 'react'
 
-const LoginSection = ({ onLogin, onForgotPassword, className = '' }) => {
+const LoginSection = ({ onLogin, onForgotPassword, className = '', autoFocusAccount = false }) => {
+    const translateText = useTranslate()
     const sectionId = useId()
     const { sessionExpired, sessionStatus, sessionError, retrySession } = useContext(LoginContext)
     const [showPassword, setShowPassword] = useState(false)
@@ -16,13 +18,13 @@ const LoginSection = ({ onLogin, onForgotPassword, className = '' }) => {
     ].filter(Boolean).join(' ') || undefined
 
     useEffect(() => {
-        if (window.location.hash !== '#login') return undefined
+        if (!autoFocusAccount) return undefined
         const frame = window.requestAnimationFrame(() => {
             window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
             document.getElementById(`${sectionId}-account`)?.focus({ preventScroll: true })
         })
         return () => window.cancelAnimationFrame(frame)
-    }, [sectionId])
+    }, [autoFocusAccount, sectionId])
 
     const handleSubmit = async (event) => {
         event.preventDefault()
@@ -64,15 +66,15 @@ const LoginSection = ({ onLogin, onForgotPassword, className = '' }) => {
                     id={`${sectionId}-login-title`}
                     className="text-[20px] font-bold leading-7"
                 >
-                    歡迎登入
+                    <I18N>歡迎登入</I18N>
                 </h2>
                 <p className="mt-1 text-gray-500 text-[13px] leading-4">
-                    慈濟醫療學習平台
+                    <I18N>慈濟醫療學習平台</I18N>
                 </p>
             </div>
             {sessionStatus === 'error' && <div role="alert" className="mb-4 text-[13px] text-danger">
-                <p>{sessionError}</p>
-                <button type="button" className="mt-1 text-secondary underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary" onClick={retrySession}>重新確認登入狀態</button>
+                <p><I18N>{sessionError}</I18N></p>
+                <button type="button" className="mt-1 text-secondary underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary" onClick={retrySession}><I18N>重新確認登入狀態</I18N></button>
             </div>}
             <form
                 className="flex flex-col gap-5"
@@ -83,12 +85,12 @@ const LoginSection = ({ onLogin, onForgotPassword, className = '' }) => {
                 <div>
                     <div className="mb-2 flex items-baseline gap-2">
                         <label htmlFor={`${sectionId}-account`} className="shrink-0 text-[16px] font-medium leading-5 text-primary">
-                            帳號
+                            <I18N>帳號</I18N>
                         </label>
                         <span id={`${sectionId}-session-expired`} role={sessionExpired ? 'alert' : undefined}
                             aria-hidden={sessionExpired ? undefined : true}
                             className={`min-w-0 text-[13px] leading-5 text-danger ${sessionExpired ? '' : 'invisible'}`}>
-                            登入時效已過期，請重新登入。
+                            <I18N>登入時效已過期，請重新登入。</I18N>
                         </span>
                     </div>
                     <div className="relative">
@@ -101,7 +103,6 @@ const LoginSection = ({ onLogin, onForgotPassword, className = '' }) => {
                             name="account"
                             type="text"
                             autoComplete="username"
-                            placeholder="請輸入帳號"
                             aria-invalid={Boolean(errorMessage)}
                             aria-describedby={accountDescription}
                             required
@@ -114,9 +115,9 @@ const LoginSection = ({ onLogin, onForgotPassword, className = '' }) => {
                         htmlFor={`${sectionId}-password`}
                         className="mb-2 block text-[16px] font-medium leading-5 text-primary"
                     >
-                        密碼
+                        <I18N>密碼</I18N>
                         <span className="ml-1 text-[12px] md:text-[13px]">
-                            （密碼已重置，請使用 lms＋帳號後 6 碼登入）
+                            <I18N>（密碼已重置，請使用 lms＋帳號後 6 碼登入）</I18N>
                         </span>
                     </label>
                     <div className="relative">
@@ -129,7 +130,6 @@ const LoginSection = ({ onLogin, onForgotPassword, className = '' }) => {
                             name="password"
                             type={showPassword ? 'text' : 'password'}
                             autoComplete="current-password"
-                            placeholder="請輸入密碼"
                             aria-invalid={Boolean(errorMessage)}
                             aria-describedby={
                                 errorMessage
@@ -141,7 +141,7 @@ const LoginSection = ({ onLogin, onForgotPassword, className = '' }) => {
                         />
                         <button
                             type="button"
-                            aria-label={showPassword ? '隱藏密碼' : '顯示密碼'}
+                            aria-label={showPassword ? translateText("隱藏密碼") : translateText("顯示密碼")}
                             aria-pressed={showPassword}
                             onClick={() =>
                                 setShowPassword((current) => !current)
@@ -166,14 +166,14 @@ const LoginSection = ({ onLogin, onForgotPassword, className = '' }) => {
                             defaultChecked
                             className="h-4 w-4 appearance-auto accent-primary"
                         />
-                        保持登入
+                        <I18N>保持登入</I18N>
                     </label>
                     <button
                         type="button"
                         onClick={onForgotPassword}
                         className="text-secondary transition-colors hover:text-main focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
                     >
-                        忘記密碼
+                        <I18N>忘記密碼</I18N>
                     </button>
                 </div>
                 {errorMessage && (
@@ -182,17 +182,17 @@ const LoginSection = ({ onLogin, onForgotPassword, className = '' }) => {
                         className="-my-2 text-[12px] leading-5 text-danger"
                         role="alert"
                     >
-                        {errorMessage}
+                        <I18N>{errorMessage}</I18N>
                     </p>
                 )}
                 <button
                     type="submit"
                     disabled={isSubmitting || sessionStatus === 'checking'}
                     aria-busy={isSubmitting || sessionStatus === 'checking'}
-                    aria-label={isSubmitting || sessionStatus === 'checking' ? '確認登入狀態' : undefined}
+                    aria-label={isSubmitting || sessionStatus === 'checking' ? translateText("確認登入狀態") : undefined}
                     className="flex h-10 w-full shrink-0 items-center justify-center rounded bg-main text-[16px] font-bold leading-6 text-white transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-main disabled:cursor-wait disabled:opacity-60"
                 >
-                    {isSubmitting || sessionStatus === 'checking' ? <Spinner color="#fff" /> : '登入'}
+                    {isSubmitting || sessionStatus === 'checking' ? <Spinner color="#fff" /> : translateText("登入")}
                 </button>
             </form>
         </div>

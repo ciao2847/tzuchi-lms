@@ -4,12 +4,19 @@ import { LoginContext } from 'contexts/LoginProvider'
 import Spinner from 'components/Spinner'
 import EmptyState from 'components/EmptyState'
 import LearningHistory from './LearningHistory'
+import useDashboardPreference from './useDashboardPreference'
 
-const AnnualLearningHistory = ({ fetchHistory = getLearningHistory, label = '學習歷程', resultsComponent } = {}) => {
+const getTaipeiYear = () => Number(new Intl.DateTimeFormat('en', { year: 'numeric', timeZone: 'Asia/Taipei' }).format(new Date()))
+const isYear = value => Number.isInteger(value) && value >= 1900 && value <= 9999
+const isViewMode = value => value === 'list' || value === 'card'
+
+const AnnualLearningHistory = ({ fetchHistory = getLearningHistory, label = '學習歷程', resultsComponent, preferenceSection = 'learning' } = {}) => {
     const { isLogin, user, sessionStatus, expireSession } = useContext(LoginContext)
-    const [year, setYear] = useState(() => Number(new Intl.DateTimeFormat('en', { year: 'numeric', timeZone: 'Asia/Taipei' }).format(new Date())))
-    const [result, setResult] = useState({ status: 'loading', courses: [] })
     const verified = isLogin && sessionStatus === 'success'
+    const preferenceOwner = verified ? user.id : null
+    const [year, setYear] = useDashboardPreference(preferenceOwner, `${preferenceSection}-year`, getTaipeiYear(), isYear)
+    const [viewMode, setViewMode] = useDashboardPreference(preferenceOwner, `${preferenceSection}-view`, null, isViewMode)
+    const [result, setResult] = useState({ status: 'loading', courses: [] })
     useEffect(() => {
         if (!verified) return undefined
         const controller = new AbortController()
@@ -25,7 +32,8 @@ const AnnualLearningHistory = ({ fetchHistory = getLearningHistory, label = '學
     }, [verified, user.id, user.userkey, year, expireSession, fetchHistory])
     const current = verified && result.owner === user.id && result.year === year
     const status = current ? result.status : 'loading'
-    return <LearningHistory label={label} resultsComponent={resultsComponent} courses={current ? result.courses : []} year={year} onYearChange={setYear} status={status}
+    return <LearningHistory label={label} resultsComponent={resultsComponent} courses={current ? result.courses : []} year={year} onYearChange={setYear}
+        viewMode={viewMode} onViewModeChange={setViewMode} status={status}
         statusContent={status === 'error'
             ? <EmptyState />
             : <Spinner block className="py-6" />} />

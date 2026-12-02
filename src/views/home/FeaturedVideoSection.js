@@ -1,3 +1,4 @@
+import I18N, { useTranslate } from 'components/I18N'
 import React, { useId, useRef, useState } from 'react'
 import { Swiper, SwiperSlide } from 'swiper/react'
 import 'swiper/css'
@@ -11,6 +12,7 @@ const SLIDER_BREAKPOINTS = {
 }
 
 const FeaturedVideoSection = ({ videos, status }) => {
+    const translateText = useTranslate()
     const sectionId = useId()
     const swiperRef = useRef(null)
     const [navigation, setNavigation] = useState({
@@ -42,7 +44,7 @@ const FeaturedVideoSection = ({ videos, status }) => {
                     id={`${sectionId}-title`}
                     className="mb-6 text-center text-[24px] font-bold text-primary md:mb-8 md:text-[28px] xl:text-[36px]"
                 >
-                    精選影片
+                    <I18N>精選影片</I18N>
                 </h2>
                 {status === 'loading' ? <Spinner block /> : status === 'error' || !videos.length ? <EmptyState /> : <div className="relative">
                     <Swiper
@@ -59,7 +61,7 @@ const FeaturedVideoSection = ({ videos, status }) => {
                         onSlideChange={updateNavigation}
                         onResize={updateNavigation}
                         onBreakpoint={updateNavigation}
-                        aria-label="精選影片列表"
+                        aria-label={translateText("精選影片列表")}
                     >
                         {videos.map(({ id, ...video }) => (
                             <SwiperSlide key={id} tag="li" className="!h-auto">
@@ -69,7 +71,7 @@ const FeaturedVideoSection = ({ videos, status }) => {
                     </Swiper>
                     <button
                         type="button"
-                        aria-label="上一部精選影片"
+                        aria-label={translateText("上一部精選影片")}
                         aria-controls={`${sectionId}-slider`}
                         disabled={isBeginning}
                         onClick={() => changeSlide('previous')}
@@ -82,7 +84,7 @@ const FeaturedVideoSection = ({ videos, status }) => {
                     </button>
                     <button
                         type="button"
-                        aria-label="下一部精選影片"
+                        aria-label={translateText("下一部精選影片")}
                         aria-controls={`${sectionId}-slider`}
                         disabled={isEnd}
                         onClick={() => changeSlide('next')}

@@ -1,3 +1,4 @@
+import I18N, { useTranslate } from 'components/I18N'
 import React, { useId, useRef, useState } from 'react'
 import useAcademicVideos from 'api/useAcademicVideos'
 import VideoCard from './VideoCard'
@@ -53,6 +54,7 @@ const CATEGORY_VIDEO_CONFIG = [
 ]
 
 const CategoryVideoSection = ({ categories }) => {
+    const translateText = useTranslate()
     const sectionId = useId()
     const tabRefs = useRef([])
     const { videos: academicVideos, status: academicStatus } =
@@ -95,12 +97,12 @@ const CategoryVideoSection = ({ categories }) => {
     return (
         <section
             className="bg-[#e4f1f3] px-4 py-10 md:px-6 md:py-20 xl:px-10 xl:py-28"
-            aria-label="類別影片"
+            aria-label={translateText("類別影片")}
         >
             <div className="mx-auto w-full xl:max-w-[1200px] 2xl:max-w-[1400px]">
                 <ul
                     role="tablist"
-                    aria-label="影片類別"
+                    aria-label={translateText("影片類別")}
                     className="relative z-[1] -mb-px flex gap-3 pl-4 md:pl-6"
                 >
                     {resolvedCategories.map(({ id, title }, index) => (
@@ -130,7 +132,7 @@ const CategoryVideoSection = ({ categories }) => {
                                     className="h-2.5 w-2.5 shrink-0 rounded-full bg-current"
                                     aria-hidden="true"
                                 />
-                                {title}
+                                <I18N>{title}</I18N>
                             </button>
                         </li>
                     ))}
@@ -168,7 +170,7 @@ const CategoryVideoSection = ({ categories }) => {
                             {!categories && selectedId === ACADEMIC_CATEGORY_ID &&
                             academicStatus === 'loading'
                                 ? <Spinner block className="" />
-                                : '暫無資料'}
+                                : translateText("暫無資料")}
                         </p>
                     )}
                 </div>

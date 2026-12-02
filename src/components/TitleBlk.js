@@ -5,6 +5,7 @@ import I18N from 'components/I18N'
 const TitleBlk = ({
     breadcrumbs = [],
     className = '',
+    contentWidthClassName = 'page-content-width',
     icon,
     rightContent,
     title
@@ -23,7 +24,7 @@ const TitleBlk = ({
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 -z-[1] bg-gradient-to-r from-[#e8f2ff] via-[#eff6ff] to-[#f8fbff] opacity-80"
             />
-            <div className="mx-auto w-full px-4 py-3 md:px-6 md:py-4 xl:max-w-[1200px] xl:px-6 2xl:max-w-[1400px] 2xl:px-0">
+            <div className={`${contentWidthClassName} py-3 md:py-4`}>
                 <Breadcrumbs
                     data={breadcrumbItems}
                     contained={false}

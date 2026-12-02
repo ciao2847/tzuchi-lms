@@ -23,7 +23,7 @@ const SocialShareBlk = ({ title, className }) => {
                     rel="noopener noreferrer"
                 >
                     <i className="icon icon-facebook"></i>
-                    <div className="sr-only">分享到 facebook（另開視窗）</div>
+                    <div className="sr-only">{translate('分享到 facebook（另開視窗）', lang)}</div>
                 </AutoSwitchLink>
             </li>
             <li className="mr-1 last:mr-0">
@@ -38,7 +38,7 @@ const SocialShareBlk = ({ title, className }) => {
                     rel="noopener noreferrer"
                 >
                     <i className="icon icon-line"></i>
-                    <div className="sr-only">分享到 line（另開視窗）</div>
+                    <div className="sr-only">{translate('分享到 line（另開視窗）', lang)}</div>
                 </AutoSwitchLink>
             </li>
             <li className="mr-1 last:mr-0">
@@ -53,7 +53,7 @@ const SocialShareBlk = ({ title, className }) => {
                     rel="noopener noreferrer"
                 >
                     <i className="icon icon-twitter"></i>
-                    <div className="sr-only">分享到 twitter（另開視窗）</div>
+                    <div className="sr-only">{translate('分享到 twitter（另開視窗）', lang)}</div>
                 </AutoSwitchLink>
             </li>
             <li className="mr-1 last:mr-0">
@@ -66,7 +66,7 @@ const SocialShareBlk = ({ title, className }) => {
                     }}
                 >
                     <i className="icon icon-duplicate"></i>
-                    <div className="sr-only">複製網址</div>
+                    <div className="sr-only"><I18N>複製網址</I18N></div>
                     <div
                         className={`${
                             hasDuplicated ? '' : 'translate-y-[100%]'

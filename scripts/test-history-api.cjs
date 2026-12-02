@@ -42,6 +42,13 @@ async function main() {
     await assert.rejects(getLearningHistory(2026, undefined, 'session-key'), error => error.status === 401)
     const React = require('react')
     const slots = [], pending = [], requests = []
+    const savedPreferences = new Map()
+    global.window = {
+        localStorage: {
+            getItem: key => savedPreferences.get(key) ?? null,
+            setItem: (key, value) => savedPreferences.set(key, value)
+        }
+    }
     let cursor = 0, expired = 0
     const context = { isLogin: true, sessionStatus: 'success', user: { id: 'user' }, expireSession: () => expired++ }
     const fakeReact = {
@@ -59,12 +66,18 @@ async function main() {
             pending.push(() => { slots[i].cleanup = effect() })
         }
     }
-    const Annual = load('src/views/calendar/AnnualLearningHistory.js', {
+    const Annual = load('src/views/dashboard/AnnualLearningHistory.js', {
         react: fakeReact, 'contexts/LoginProvider': { LoginContext: {} },
+        './useDashboardPreference': load('src/views/dashboard/useDashboardPreference.js', { react: fakeReact }).default,
         'components/Spinner': () => null, 'components/EmptyState': () => null, './LearningHistory': () => null,
         'api/learningHistory': { getLearningHistory: (year, signal) => new Promise((resolve, reject) => requests.push({ year, signal, resolve, reject })) }
     }).default
-    const render = () => { cursor = 0; const tree = Annual(); pending.splice(0).forEach(effect => effect()); return tree.props }
+    const render = props => { cursor = 0; const tree = Annual(props); pending.splice(0).forEach(effect => effect()); return tree.props }
+    const remount = props => {
+        slots.forEach(slot => slot?.cleanup?.())
+        slots.length = 0
+        return render(props)
+    }
     const flush = () => new Promise(resolve => setImmediate(resolve))
     let view = render()
     assert.equal(view.status, 'loading')
@@ -91,7 +104,20 @@ async function main() {
     render().onYearChange(2023); render()
     requests.at(-1).reject({ status: 401, message: 'Expired' }); await flush()
     assert.equal(expired, 1)
+    render().onViewModeChange('card')
+    const restored = remount()
+    assert.equal(restored.year, 2023)
+    assert.equal(restored.viewMode, 'card')
+    const external = remount({ preferenceSection: 'external' })
+    assert.notEqual(external.year, 2023)
+    external.onYearChange(2021)
+    assert.equal(remount({ preferenceSection: 'external' }).year, 2021)
+    assert.equal(remount().year, 2023)
+    context.user = { id: 'another-user' }
+    assert.notEqual(render().year, 2023)
+    assert.equal(render().viewMode, null)
     console.log('PASS: history GET/year, cookies/auth header, field mapping, empty/malformed response and session expiry')
     console.log('PASS: annual loading, year changes, stale requests, error empty state, empty year and 401 expiration')
+    console.log('PASS: history year and display preferences survive remount and stay scoped to account and section')
 }
 main().catch(error => { console.error(error); process.exitCode = 1 })

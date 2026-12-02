@@ -46,7 +46,7 @@ async function main() {
     global.fetch = async () => ({ ok: true, json: async () => ({ success: false, error: { code: 'SESSION_EXPIRED' } }) })
     await assert.rejects(api.getExternalHistory(2026, undefined, 'session-key'), error => error.status === 401)
     global.window = { location: { origin: 'http://localhost' } }
-    const view = load('src/views/calendar/ExternalHistory.js', {
+    const view = load('src/views/dashboard/ExternalHistory.js', {
         'api/externalHistory': api,
         './AnnualLearningHistory': () => null,
         'components/AutoSwitchLink': ({ children }) => children

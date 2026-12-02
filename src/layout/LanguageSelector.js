@@ -1,75 +1,102 @@
-import AutoSwitchLink from 'components/AutoSwitchLink'
-import React from 'react'
-import { useLocale } from 'hooks/'
-const LANG_LINK_CONFIG = [
-    {
-        id: 1,
-        title: '中文',
-        lang: 'zh-tw',
-        url: '/zh-tw'
-    },
-    {
-        id: 2,
-        title: 'English',
-        lang: 'en',
-        url: '/en'
-    },
-    {
-        id: 3,
-        title: '日本語',
-        lang: 'ja',
-        url: '/ja'
-    },
-    {
-        id: 4,
-        title: '한국어',
-        lang: 'ko',
-        url: '/ko'
-    }
-]
+import React, { useCallback, useId, useRef, useState } from 'react'
+import { createPath, useLocation, useNavigate } from 'react-router-dom'
+import { useTranslate } from 'components/I18N'
+import useClickOutside from 'hooks/useClickOutside'
+import useLocale, { localizedHref, SUPPORTED_LOCALES } from 'hooks/useLocale'
 
-const LanguageSelector = ({ className }) => {
-    const lang = useLocale()
+const LANGUAGE_NAMES = {
+    'zh-tw': '繁體中文',
+    en: 'English'
+}
+
+const DesktopLanguageMenu = ({ className, locale, label, onChange }) => {
+    const [isOpen, setIsOpen] = useState(false)
+    const menuId = useId()
+    const menuRef = useRef(null)
+    const triggerRef = useRef(null)
+    const closeMenu = useCallback(() => setIsOpen(false), [])
+    useClickOutside(menuRef, closeMenu)
+
+    const closeAndFocus = () => {
+        closeMenu()
+        triggerRef.current?.focus()
+    }
+
     return (
-        <div className={`group relative z-[9999] ${className || ''}`}>
-            <AutoSwitchLink
-                className="flex justify-center items-center h-5 mr-[4px] last:mr-0 text-inherit no-underline hover:opacity-80 transition-all duration-300"
-                href="#"
-                title="language"
-                onClick={(e) => e.preventDefault()}
-            >
-                <i className="icon icon-global text-[20px]" aria-hidden="true"></i>
-                <div className="shrink-0 ml-1 text-[13px]">
-                    {LANG_LINK_CONFIG.find((c) => c.lang === lang).title}
-                </div>
-                <i
-                    className="icon icon-triangle ml-1 text-[12px]"
-                    aria-hidden="true"
-                ></i>
-            </AutoSwitchLink>
-            <div className="opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto mt-4 pt-2 -mr-[10px] absolute top-0 right-0 shadow-lg z-[2000] transition-all duration-300">
-                <i
-                    className="icon icon-triangle mr-2 rotate-[180deg] absolute top-0 right-0 mt-[4px] text-white"
-                    aria-hidden="true"
-                ></i>
-                <ul className="w-[136px] p-[12px] rounded bg-white text-[15px]">
-                    {LANG_LINK_CONFIG.filter(
-                        (config) => config.lang !== lang
-                    ).map((config) => (
-                        <li className="mb-1 last:mb-0" key={config.id}>
-                            <AutoSwitchLink
-                                className="block w-full px-2 no-underline text-default hover:text-secondary"
-                                href={config.url}
-                                title={config.title}
-                            >
-                                {config.title}
-                            </AutoSwitchLink>
-                        </li>
-                    ))}
-                </ul>
+        <div
+            ref={menuRef}
+            className={`relative shrink-0 ${className}`}
+            onBlur={({ currentTarget, relatedTarget }) => {
+                if (!currentTarget.contains(relatedTarget)) closeMenu()
+            }}
+            onKeyDown={event => {
+                if (event.key !== 'Escape' || !isOpen) return
+                event.preventDefault()
+                event.stopPropagation()
+                closeAndFocus()
+            }}
+        >
+            <button ref={triggerRef} type="button" aria-label={label} aria-expanded={isOpen} aria-controls={menuId}
+                className="inline-flex size-11 items-center justify-center rounded-full text-primary hover:bg-light"
+                onClick={() => setIsOpen(current => !current)}>
+                <svg aria-hidden="true" className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                    <circle cx="12" cy="12" r="9" />
+                    <ellipse cx="12" cy="12" rx="4" ry="9" />
+                    <path d="M3 12h18" />
+                </svg>
+            </button>
+            <div id={menuId} hidden={!isOpen} role="group" aria-label={label} className="desktop-header-dropdown w-40">
+                {SUPPORTED_LOCALES.map(code => (
+                    <button key={code} type="button" lang={code === 'zh-tw' ? 'zh-Hant-TW' : code}
+                        aria-pressed={locale === code}
+                        className={`block min-h-10 w-full border-b border-solid border-[#e6ecf4] px-4 py-2 text-center text-[13px] font-medium text-primary last:border-0 hover:bg-light ${locale === code ? 'bg-[#eef4ff] font-bold' : ''}`}
+                        onClick={() => {
+                            closeAndFocus()
+                            onChange(code)
+                        }}>
+                        {LANGUAGE_NAMES[code]}
+                    </button>
+                ))}
             </div>
         </div>
     )
+}
+
+const LanguageSelector = ({ className = '', showOptions = false }) => {
+    const locale = useLocale()
+    const translateText = useTranslate()
+    const location = useLocation()
+    const navigate = useNavigate()
+
+    const changeLanguage = value => {
+        if (value === locale) return
+        // Course filters can update the browser URL with history.replaceState.
+        const currentPath = createPath({ ...location, search: window.location.search })
+        navigate(localizedHref(currentPath, value), { replace: true, state: location.state })
+    }
+
+    if (showOptions) {
+        return (
+            <div role="group" aria-label={translateText("語言")} className="flex gap-2">
+                {SUPPORTED_LOCALES.map(code => (
+                    <button
+                        key={code}
+                        type="button"
+                        lang={code === 'zh-tw' ? 'zh-Hant-TW' : code}
+                        aria-pressed={locale === code}
+                        onClick={() => changeLanguage(code)}
+                        className={`min-h-11 rounded-[6px] border border-solid px-4 py-2 text-[13px] font-medium ${
+                            locale === code ? 'border-primary bg-primary/10 text-primary' : 'border-[#d8e1ee] bg-white text-primary hover:bg-light'
+                        }`}
+                    >
+                        {LANGUAGE_NAMES[code]}
+                    </button>
+                ))}
+            </div>
+        )
+    }
+
+    return <DesktopLanguageMenu className={className} locale={locale} label={translateText("語言")} onChange={changeLanguage} />
 }
 
 export default React.memo(LanguageSelector)

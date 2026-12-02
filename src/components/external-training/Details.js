@@ -1,13 +1,15 @@
 import React from 'react'
-import I18N from 'components/I18N'
+import I18N, { useTranslate } from 'components/I18N'
 import {
     APPLICABILITY_OPTIONS,
     INPUT_CLASS,
     FIELD_LABEL_CLASS
 } from './formConfig'
 
-const Details = ({ formId, form, onUpdateField }) => (
-    <>
+const Details = ({ formId, form, onUpdateField }) => {
+    const translateText = useTranslate()
+    return (
+        <>
         <fieldset>
             <legend className={FIELD_LABEL_CLASS}>
                 <I18N>適用</I18N>
@@ -41,7 +43,7 @@ const Details = ({ formId, form, onUpdateField }) => (
                 id={formId + '-name'}
                 className={INPUT_CLASS}
                 value={form.title}
-                placeholder="請寫參與課程之「主題」…"
+                placeholder={translateText("請寫參與課程之「主題」…")}
                 required
                 onChange={({ target: { value } }) =>
                     onUpdateField('title', value)
@@ -60,7 +62,7 @@ const Details = ({ formId, form, onUpdateField }) => (
                 id={formId + '-organization'}
                 className={INPUT_CLASS}
                 value={form.organization}
-                placeholder="請輸入訓練機構名稱"
+                placeholder={translateText("請輸入訓練機構名稱")}
                 required
                 onChange={({ target: { value } }) =>
                     onUpdateField('organization', value)
@@ -81,7 +83,7 @@ const Details = ({ formId, form, onUpdateField }) => (
                         className="sr-only"
                         htmlFor={formId + '-' + key + '-date'}
                     >
-                        {title}日期
+                        <I18N params={[title]}>{'{0}日期'}</I18N>
                     </label>
                     <input
                         id={formId + '-' + key + '-date'}
@@ -97,7 +99,7 @@ const Details = ({ formId, form, onUpdateField }) => (
                         className="sr-only"
                         htmlFor={formId + '-' + key + '-time'}
                     >
-                        {title}時刻
+                        <I18N params={[title]}>{'{0}時刻'}</I18N>
                     </label>
                     <input
                         id={formId + '-' + key + '-time'}
@@ -123,7 +125,7 @@ const Details = ({ formId, form, onUpdateField }) => (
                     min="0"
                     max="999"
                     inputMode="numeric"
-                    aria-label="小時"
+                    aria-label={translateText("小時")}
                     className={INPUT_CLASS + ' !w-20'}
                     value={form.hours}
                     required
@@ -137,7 +139,7 @@ const Details = ({ formId, form, onUpdateField }) => (
                     min="0"
                     max="59"
                     inputMode="numeric"
-                    aria-label="分鐘"
+                    aria-label={translateText("分鐘")}
                     className={INPUT_CLASS + ' !w-20'}
                     value={form.minutes}
                     required
@@ -149,6 +151,7 @@ const Details = ({ formId, form, onUpdateField }) => (
             </div>
         </fieldset>
     </>
-)
+    )
+}
 
 export default Details
