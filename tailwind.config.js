@@ -1,3 +1,5 @@
+const color = name => `rgb(var(--color-${name}) / <alpha-value>)`
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
     content: ['./src/**/*.{js,jsx,ts,tsx}'],
@@ -5,21 +7,23 @@ module.exports = {
         extend: {
             colors: {
                 primary: {
-                    DEFAULT: '#093a7b',
-                    light: '#ffedd7',
-                    dark: '#1E3F2B'
+                    DEFAULT: color('primary'),
+                    light: color('primary-light'),
+                    dark: color('primary-dark')
                 },
-                secondary: '#3e75af',
-                accent: '#f9793a',
-                main: '#f9793a',
-                success: '#04863f',
-                info: '#767676',
-                warning: '#f0c775',
-                danger: '#dd0025',
-                light: '#f9fbff',
-                dark: '#333333',
-                default: '#333333',
-                blue: '#1769d2'
+                secondary: color('secondary'),
+                accent: color('accent'),
+                main: color('main'),
+                success: color('success'),
+                info: color('info'),
+                warning: color('warning'),
+                danger: color('danger'),
+                light: color('light'),
+                dark: color('dark'),
+                default: color('default'),
+                content: color('content'),
+                'blue-light': color('blue-light'),
+                blue: color('blue')
             },
             dropShadow: {
                 DEFAULT: '0 0 4px rgba(0, 0, 0, 0.25)'

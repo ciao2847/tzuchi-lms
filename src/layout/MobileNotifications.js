@@ -39,7 +39,7 @@ export const NoticeSection = ({ items, onSelect, title, tone, status }) => (
                     >
                         <span
                             className={`mt-[7px] h-2 w-2 shrink-0 rounded-full ${
-                                tone === 'red' ? 'bg-danger' : 'bg-blue'
+                                tone === 'red' ? 'bg-danger' : 'bg-blue-light'
                             } ${item.isUnread ? '' : 'opacity-45'}`}
                             aria-hidden="true"
                         />

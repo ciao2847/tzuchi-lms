@@ -41,7 +41,7 @@ const ForgotPassword = () => {
             setError(error instanceof TypeError ? '無法連線，請稍後再試。' : error.message || '寄信失敗，請稍後再試。')
         } finally { pending.current = false; setSubmitting(false) }
     }
-    return <main className="bg-light pt-[var(--header-height)]">
+    return <main className="pt-[var(--header-height)]">
         <section className="relative isolate flex min-h-[calc(100dvh-var(--header-height))] items-center justify-center px-4 py-10 md:px-6 xl:px-10" aria-labelledby={`${sectionId}-title`}>
             <img src={`${process.env.BASE_PATH}/images/index/login-bg-deco.png`} alt="" aria-hidden="true"
                 className="pointer-events-none absolute inset-x-0 bottom-0 h-auto w-full object-cover object-bottom" />

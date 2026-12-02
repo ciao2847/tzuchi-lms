@@ -20,6 +20,7 @@ const Select = forwardRef(
             children,
             className = '',
             wrapperClassName = '',
+            menuClassName = '',
             value,
             name,
             onChange,
@@ -259,7 +260,7 @@ const Select = forwardRef(
                             }
                             data-select-menu=""
                             style={menuStyle}
-                            className="z-[4000] overflow-y-auto overscroll-contain rounded-[6px] border border-solid border-[#d8e1ee] bg-white py-1 text-[14px] text-primary [box-shadow:0_8px_24px_rgba(9,58,123,0.18)]"
+                            className={`z-[4000] overflow-y-auto overscroll-contain rounded-[6px] border border-solid border-[#d8e1ee] bg-white py-1 text-[14px] text-primary [box-shadow:0_8px_24px_rgba(9,58,123,0.18)] ${menuClassName}`}
                         >
                             {options.map((option, index) => (
                                 <li

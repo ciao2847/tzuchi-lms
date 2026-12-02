@@ -15,24 +15,29 @@ const DetailBlock = ({ title, children, className = '' }) => (
     <section
         className={`${className} border-b border-solid border-[#e7edf5] py-3.5 md:py-4`}
     >
-        <h2 className="mb-1.5 text-[12px] font-bold leading-5 text-secondary md:text-[13px] xl:text-[15px] xl:leading-6">
+        <h2 className="mb-1.5 text-[12px] font-bold leading-5 text-blue-light md:text-[13px] xl:text-[15px] xl:leading-6">
             <I18N>{title}</I18N>
         </h2>
         {children}
     </section>
 )
 
+const courseInfoValue = value => {
+    const text = String(value ?? '').trim()
+    return /^[-–—]+$/.test(text) ? '' : text
+}
+
 const CourseInfoItem = ({ icon, title, children }) => (
     <div className="flex items-start gap-3">
         <i
-            className={`icon icon-${icon} mt-0.5 text-[18px] text-[#168742]`}
+            className={`icon icon-${icon} mt-0.5 text-[18px] text-blue-light`}
             aria-hidden="true"
         />
         <div className="min-w-0">
-            <h3 className="text-[12px] font-bold leading-5 text-secondary md:text-[13px] xl:text-[15px] xl:leading-6">
+            <h3 className="text-[12px] font-bold leading-5 text-blue-light md:text-[13px] xl:text-[15px] xl:leading-6">
                 <I18N>{title}</I18N>
             </h3>
-            <div className="mt-0.5 break-words text-[12px] font-semibold leading-5 text-primary md:text-[13px] xl:text-[15px] xl:leading-6">
+            <div className="mt-0.5 break-words text-[12px] font-semibold leading-5 text-default md:text-[13px] xl:text-[15px] xl:leading-6">
                 {children}
             </div>
         </div>
@@ -83,14 +88,34 @@ export const RegistrationDetail = ({ course, userkey, confirmedRegistration, onR
     const programs = Array.isArray(program) ? program : []
     const teachers = Array.isArray(teacher) ? teacher : []
     const audiences = Array.isArray(student) ? student : []
-    const duration = length != null ? `${length} 分鐘` : '—'
-    const time = (date, hh, mm) => date ? `${date}${hh != null && mm != null ? ` ${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}` : ''}` : '—'
-    const date = `${time(startdate, starthh, startmm)} ～ ${time(enddate, endhh, endmm)}`
-    const location = String(classroom ?? '').trim() || '—'
+    const duration = courseInfoValue(length)
+    const time = (value, hh, mm) => {
+        const date = courseInfoValue(value)
+        if (!date || date === '0000-00-00') return ''
+        return hh != null && mm != null ? `${date} ${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}` : date
+    }
+    const date = [time(startdate, starthh, startmm), time(enddate, endhh, endmm)].filter(Boolean).join(' ～ ')
     const rule = Array.isArray(completion) ? completion.join('、') || '—' : '—'
     const contact = contacter || '—'
     const check = signUpCheck || {}
     const registered = confirmedRegistration || check.typeMes?.registered === true
+    const currentRegistrations = courseInfoValue(check.typeMes?.currentRegistrations)
+    const maxRegistrations = courseInfoValue(check.typeMes?.maxRegistrations ?? limit)
+    const registrationCount = [currentRegistrations, Number(maxRegistrations) > 0 ? maxRegistrations : '']
+        .filter(Boolean).join(' / ')
+    const courseInfo = [
+        { icon: 'time', title: '課程總長', value: duration && `${duration} 分鐘` },
+        { icon: 'calendar', title: '上課日期', value: date },
+        { icon: 'location', title: '上課地點', value: courseInfoValue(classroom) },
+        { icon: 'calendar', title: '報名截止日', value: time(registerdate) },
+        {
+            icon: 'doc',
+            title: '報名人數',
+            value: registrationCount && registrationCount +
+                (registered ? translateText('（已報名）') : '') +
+                (check.typeMes?.waiting === true ? translateText('（候補）') : '')
+        }
+    ].filter(({ value }) => value)
     const canCancel = Boolean(onCancelled) && String(type) === '2' && registered
     const showRegistered = registered && check.enterCourse !== true
     const familySummary = registered && typeof check.typeMes?.familyString === 'string'
@@ -187,7 +212,7 @@ export const RegistrationDetail = ({ course, userkey, confirmedRegistration, onR
 
     return (
         <div
-            className={`min-h-[calc(100dvh-48px)] bg-light pt-[var(--header-height)] ${
+            className={`min-h-[calc(100dvh-48px)] pt-[var(--header-height)] ${
                 canRegister ? 'pb-[var(--register-bar-height,76px)] xl:pb-0' : ''
             }`}
         >
@@ -213,13 +238,13 @@ export const RegistrationDetail = ({ course, userkey, confirmedRegistration, onR
 
                         <div className="mt-1">
                             <DetailBlock title={translateText("課程名稱")}>
-                                <p className="break-words text-[12px] font-semibold leading-5 text-primary md:text-[13px] md:leading-6 xl:text-[15px] xl:leading-7">
+                                <p className="break-words text-[12px] font-semibold leading-5 text-default md:text-[13px] md:leading-6 xl:text-[15px] xl:leading-7">
                                     {title}
                                 </p>
                             </DetailBlock>
 
                             <DetailBlock title={translateText("屬性")}>
-                                <ol className="flex flex-wrap items-center gap-2 text-[11px] font-medium leading-5 text-primary md:text-[12px] xl:text-[14px] xl:leading-6">
+                                <ol className="flex flex-wrap items-center gap-2 text-[11px] font-medium leading-5 text-default md:text-[12px] xl:text-[14px] xl:leading-6">
                                     {attribute.map((item, index) => (
                                         <React.Fragment key={item}>
                                             <li>{item}</li>
@@ -234,7 +259,7 @@ export const RegistrationDetail = ({ course, userkey, confirmedRegistration, onR
                             </DetailBlock>
 
                             <DetailBlock title={translateText("認列學程")}>
-                                <div className="space-y-1 text-[11px] font-medium leading-5 text-primary md:text-[12px] md:leading-6 xl:text-[14px] xl:leading-7">
+                                <div className="space-y-1 text-[11px] font-medium leading-5 text-default md:text-[12px] md:leading-6 xl:text-[14px] xl:leading-7">
                                     {programs.length ? (
                                         programs.map((program) => (
                                             <p key={`${program.id}-${program.name}`}>{program.program} / {program.name}：{program.credit ?? '—'} <I18N>學分</I18N></p>
@@ -246,29 +271,26 @@ export const RegistrationDetail = ({ course, userkey, confirmedRegistration, onR
                             </DetailBlock>
 
                             <DetailBlock title={translateText("講師")}>
-                                <div className="space-y-3">{teachers.length ? teachers.map((teacher, index) => (
-                                <div key={`${teacher.id}-${index}`} className="flex items-center gap-3">
-                                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#168742] text-[20px] font-bold text-white">
-                                        {(teacher.name || '—').slice(0, 1)}
-                                    </span>
-                                    <div className="min-w-0 flex-1">
-                                        <p className="text-[14px] font-bold leading-5 text-primary md:text-[15px] xl:text-[17px] xl:leading-6">
-                                            {teacher.name || '—'}
-                                        </p>
-                                        {[teacher.company, teacher.jobname].filter(Boolean).join(' / ') && (
-                                            <p className="mt-0.5 text-[10px] leading-4 text-[#60748c] md:text-[11px] xl:text-[13px] xl:leading-5">
-                                                {[teacher.company, teacher.jobname].filter(Boolean).join(' / ')}
+                                <div className="space-y-3">
+                                    {teachers.length ? teachers.map((teacher, index) => (
+                                        <div key={`${teacher.id}-${index}`} className="min-w-0">
+                                            <p className="text-[14px] font-bold leading-5 text-default md:text-[15px] xl:text-[17px] xl:leading-6">
+                                                {teacher.name || '—'}
                                             </p>
-                                        )}
-                                    </div>
+                                            {[teacher.company, teacher.jobname].filter(Boolean).join(' / ') && (
+                                                <p className="mt-0.5 text-[10px] leading-4 text-default md:text-[11px] xl:text-[13px] xl:leading-5">
+                                                    {[teacher.company, teacher.jobname].filter(Boolean).join(' / ')}
+                                                </p>
+                                            )}
+                                        </div>
+                                    )) : <p>—</p>}
                                 </div>
-                                )) : <p>—</p>}</div>
                             </DetailBlock>
 
-                            <DetailBlock title={translateText("課程大綱")}><CourseHtml title={translateText("課程大綱")} html={outline} /></DetailBlock>
-                            <DetailBlock title={translateText("課程簡介")}><CourseHtml title={translateText("課程簡介")} html={introduction} /></DetailBlock>
-                            <DetailBlock title={translateText("課程目的")}><CourseHtml title={translateText("課程目的")} html={purpose} /></DetailBlock>
-                            {ps && <DetailBlock title={translateText("備註")}><CourseHtml title={translateText("備註")} html={ps} /></DetailBlock>}
+                            <DetailBlock title={translateText("課程大綱")}><CourseHtml textClassName="text-default" title={translateText("課程大綱")} html={outline} /></DetailBlock>
+                            <DetailBlock title={translateText("課程簡介")}><CourseHtml textClassName="text-default" title={translateText("課程簡介")} html={introduction} /></DetailBlock>
+                            <DetailBlock title={translateText("課程目的")}><CourseHtml textClassName="text-default" title={translateText("課程目的")} html={purpose} /></DetailBlock>
+                            {ps && <DetailBlock title={translateText("備註")}><CourseHtml textClassName="text-default" title={translateText("備註")} html={ps} /></DetailBlock>}
 
                             <DetailBlock
                                 title={translateText("適用對象")}
@@ -302,25 +324,15 @@ export const RegistrationDetail = ({ course, userkey, confirmedRegistration, onR
                         className="mt-3 space-y-3 xl:mt-0"
                         aria-label={translateText("課程報名資訊")}
                     >
-                        <section className="space-y-5 rounded-[8px] border border-solid border-[#dfe7f1] bg-white p-4 [box-shadow:0_2px_9px_rgba(9,58,123,0.04)] md:p-5">
-                            <CourseInfoItem icon="time" title={translateText("課程總長")}>
-                                {duration}
-                            </CourseInfoItem>
-                            <CourseInfoItem icon="calendar" title={translateText("上課日期")}>
-                                {date}
-                            </CourseInfoItem>
-                            <CourseInfoItem icon="location" title={translateText("上課地點")}>
-                                {location}
-                            </CourseInfoItem>
-                            <CourseInfoItem icon="calendar" title={translateText("報名截止日")}>
-                                {registerdate || '—'}
-                            </CourseInfoItem>
-                            {check.typeMes && <CourseInfoItem icon="doc" title={translateText("報名人數")}>
-                                {check.typeMes.currentRegistrations ?? '—'} / {check.typeMes.maxRegistrations ?? limit ?? '—'}
-                                {registered && translateText("（已報名）")}
-                                {check.typeMes.waiting === true && translateText("（候補）")}
-                            </CourseInfoItem>}
-                        </section>
+                        {courseInfo.length > 0 && (
+                            <section className="space-y-5 rounded-[8px] border border-solid border-[#dfe7f1] bg-content p-4 [box-shadow:0_2px_9px_rgba(9,58,123,0.04)] md:p-5">
+                                {courseInfo.map(({ icon, title, value }) => (
+                                    <CourseInfoItem key={title} icon={icon} title={translateText(title)}>
+                                        {value}
+                                    </CourseInfoItem>
+                                ))}
+                            </section>
+                        )}
 
                         <section className="rounded-[8px] border border-solid border-[#ffdfe4] bg-[#fff2f4] p-4 text-danger">
                             <h2 className="text-[12px] font-bold leading-5 md:text-[13px] xl:text-[15px] xl:leading-6">
@@ -331,30 +343,30 @@ export const RegistrationDetail = ({ course, userkey, confirmedRegistration, onR
                             </p>
                         </section>
 
-                        <section className="flex items-center gap-3 rounded-[8px] border border-solid border-[#dfe7f1] bg-white p-4 [box-shadow:0_2px_9px_rgba(9,58,123,0.04)]">
+                        <section className="flex items-center gap-3 rounded-[8px] border border-solid border-[#dfe7f1] bg-content p-4 [box-shadow:0_2px_9px_rgba(9,58,123,0.04)]">
                             <div className="min-w-0 flex-1">
-                                <h2 className="text-[12px] font-bold leading-5 text-secondary md:text-[13px] xl:text-[15px] xl:leading-6">
+                                <h2 className="text-[12px] font-bold leading-5 text-blue-light md:text-[13px] xl:text-[15px] xl:leading-6">
                                     <I18N>課程連絡人</I18N>
                                 </h2>
-                                <p className="mt-1 text-[12px] font-semibold leading-5 text-primary md:text-[13px] xl:text-[15px] xl:leading-6">
+                                <p className="mt-1 text-[12px] font-semibold leading-5 text-default md:text-[13px] xl:text-[15px] xl:leading-6">
                                     {contact}
                                 </p>
                             </div>
                         </section>
 
                         {(familySummary || suitSummary) && (
-                            <div className="space-y-2 rounded-[8px] border border-solid border-[#dfe7f1] bg-white p-4 [box-shadow:0_2px_9px_rgba(9,58,123,0.04)] xl:hidden">
+                            <div className="space-y-2 rounded-[8px] border border-solid border-[#dfe7f1] bg-content p-4 [box-shadow:0_2px_9px_rgba(9,58,123,0.04)] xl:hidden">
                                 <RegistrationSummary family={familySummary} suit={suitSummary}
-                                    className="whitespace-pre-wrap break-words text-[13px] not-italic text-[#486785]" />
+                                    className="whitespace-pre-wrap break-words text-[13px] not-italic text-default" />
                             </div>
                         )}
-                        {registrationMessage && <p role="status" className="text-[14px] text-primary">{registrationMessage}</p>}
+                        {registrationMessage && <p role="status" className="text-[14px] text-default">{registrationMessage}</p>}
                         {canRegister ? (
                             <div className="hidden xl:block">
                                 <RegisterButton {...registerAction} label={actionLabel} />
                                 {cancelButton('mt-2 w-full')}
                                 <RegistrationSummary family={familySummary} suit={suitSummary}
-                                    className="mt-2 whitespace-pre-wrap break-words text-[14px] not-italic text-[#486785]" />
+                                    className="mt-2 whitespace-pre-wrap break-words text-[14px] not-italic text-default" />
                             </div>
                         ) :
                             <button type="button" disabled className="h-11 w-full rounded-[6px] bg-gray-200 text-[14px] text-gray-500">{registrationMessage || translateText("目前不開放報名或進入課程")}</button>}
@@ -372,7 +384,7 @@ export const RegistrationDetail = ({ course, userkey, confirmedRegistration, onR
                 >
                     {canCancel && showRegistered ? (
                         <div className="grid w-full grid-cols-2 items-center gap-3">
-                            <span className="text-center text-[14px] font-bold text-primary md:text-[15px]"><I18N>您已報名</I18N></span>
+                            <span className="text-center text-[14px] font-bold text-default md:text-[15px]"><I18N>您已報名</I18N></span>
                             {cancelButton('w-full px-2')}
                         </div>
                     ) : (
@@ -422,7 +434,7 @@ const Page = () => {
     } else if (!isCurrentResult || result.status === 'loading') {
         content = <div className="flex flex-1 items-center justify-center pt-[var(--header-height)]"><Spinner block /></div>
     } else if (result.status === 'error') {
-        content = <div role="status" className="min-h-[50vh] px-4 pt-[calc(var(--header-height)+24px)] text-primary"><p><I18N>暫無資料</I18N></p></div>
+        content = <div role="status" className="min-h-[50vh] px-4 pt-[calc(var(--header-height)+24px)] text-default"><p><I18N>暫無資料</I18N></p></div>
     } else {
         content = <RegistrationDetail key={id} course={course} userkey={user.userkey} onSessionExpired={expireSession}
             confirmedRegistration={confirmation?.id === id && confirmation?.owner === user.id}

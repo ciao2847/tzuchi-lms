@@ -21,9 +21,9 @@ const Tag = ({ children, tone = 'blue' }) => {
 }
 
 const Meta = ({ icon, children }) => (
-    <div className="flex min-w-0 items-start gap-2 text-[11px] leading-[17px] text-[#486785] md:text-[12px] xl:text-[14px] xl:leading-5">
+    <div className="flex min-w-0 items-start gap-2 text-[11px] leading-[17px] text-default md:text-[12px] xl:text-[14px] xl:leading-5">
         <span className="flex h-[1lh] w-3 shrink-0 items-center justify-center" aria-hidden="true">
-            <i className={`icon icon-${icon} text-[11px] text-[#168742]`} />
+            <i className={`icon icon-${icon} text-[11px] text-blue-light`} />
         </span>
         <span className="min-w-0 break-words">{children}</span>
     </div>
@@ -49,7 +49,7 @@ const Programs = ({ programs, showLabel = true, largeText = false }) => {
                     <li
                         key={program}
                         title={fullTitle}
-                        className={`flex min-w-0 items-center gap-1 text-[11px] leading-[17px] text-[#486785] md:text-[12px] ${
+                        className={`flex min-w-0 items-center gap-1 text-[11px] leading-[17px] text-default md:text-[12px] ${
                             largeText
                                 ? 'xl:text-[14px] xl:leading-5'
                                 : 'xl:text-[13px]'
@@ -64,7 +64,7 @@ const Programs = ({ programs, showLabel = true, largeText = false }) => {
                                     +{hiddenCount}筆…
                                 </span> */}
                                 <i
-                                    className={`icon icon-info shrink-0 text-[15px] ${showLabel ? 'text-[#168742]' : 'text-success'}`}
+                                    className={`icon icon-info shrink-0 text-[15px] ${showLabel ? 'text-blue-light' : 'text-success'}`}
                                     aria-hidden="true"
                                 />
                             </>
@@ -95,7 +95,7 @@ const Card = ({ course }) => {
                 <Tag tone="gray">{type}</Tag>
                 {isToday && <Tag tone="red"><I18N>今天</I18N></Tag>}
             </ul>
-            <h3 className="mb-1.5 overflow-hidden break-words text-[12px] font-bold leading-[17px] text-primary [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:2] md:text-[13px] md:leading-[19px] xl:text-[16px] xl:leading-[22px]">
+            <h3 className="mb-1.5 overflow-hidden break-words text-[12px] font-bold leading-[17px] text-default [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:2] md:text-[13px] md:leading-[19px] xl:text-[16px] xl:leading-[22px]">
                 {title}
             </h3>
             <div className="space-y-0.5">
@@ -121,7 +121,7 @@ const Card = ({ course }) => {
 const CellText = ({ children }) => (
     <span
         title={children}
-        className="break-words xl:overflow-hidden xl:[display:-webkit-box] xl:[-webkit-box-orient:vertical] xl:[-webkit-line-clamp:2]"
+        className="break-words text-default xl:overflow-hidden xl:[display:-webkit-box] xl:[-webkit-box-orient:vertical] xl:[-webkit-line-clamp:2]"
     >
         {children}
     </span>
@@ -136,7 +136,7 @@ const Table = ({ data }) => {
             role="region"
             aria-label={translateText("課程列表，可左右捲動查看完整欄位")}
             tabIndex={0}
-            className="overflow-x-auto rounded-[10px] border border-solid border-[#dce5f0] bg-white text-primary [box-shadow:0_2px_10px_rgba(9,58,123,0.05)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
+            className="overflow-x-auto rounded-[10px] border border-solid border-[#dce5f0] bg-white text-default [box-shadow:0_2px_10px_rgba(9,58,123,0.05)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
         >
             <table className="w-full min-w-[1080px] table-fixed border-collapse text-left text-[12px] leading-[18px] xl:text-[14px] xl:leading-5">
                 <caption className="sr-only"><I18N>快速選課課程列表</I18N></caption>
@@ -149,7 +149,7 @@ const Table = ({ data }) => {
                     <col className="w-[22%]" />
                 </colgroup>
                 <thead>
-                    <tr className="border-b border-solid border-[#e6ecf4] bg-slate-100 text-primary">
+                    <tr className="border-b border-solid border-[#e6ecf4] bg-slate-100 text-default">
                         <th
                             scope="col"
                             className="px-3 pb-2 pt-4 font-semibold"
@@ -239,13 +239,13 @@ const Table = ({ data }) => {
                                         <CellText>{title}</CellText>
                                     </AutoSwitchLink>
                                 </td>
-                                <td className="px-3 py-3 text-[#486785]">
+                                <td className="px-3 py-3 text-default">
                                     <CellText>{date}</CellText>
                                 </td>
                                 <td className="px-3 py-3">
                                     <CellText>{lecturer}</CellText>
                                 </td>
-                                <td className="px-3 py-3 text-[#486785]">
+                                <td className="px-3 py-3 text-default">
                                     {enrollment || '—'}
                                 </td>
                                 <td className="px-3 py-3">

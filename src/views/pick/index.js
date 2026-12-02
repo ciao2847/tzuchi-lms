@@ -188,7 +188,7 @@ const Page = () => {
         setFilters({ branch: defaultCampus, type: 'all', program: 'all', category: '', keyword: '', oldcourse: 0 })
     }
     return (
-        <div className="min-h-[calc(100dvh-48px)] bg-[#f7f9fd] pt-[var(--header-height)]">
+        <div className="min-h-[calc(100dvh-48px)] pt-[var(--header-height)]">
             <TitleBlk
                 title={translateText("快速選課")}
                 icon="pencil"

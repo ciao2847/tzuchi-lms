@@ -12,10 +12,11 @@ const LearningSummarySection = ({
     const translateText = useTranslate()
     const { name = '' } = user
     const { data, status } = useContext(DashboardContext)
+    const cardColors = 'border border-solid border-[#dfe7f1] bg-[#f8fbff]'
     const stats = [
-        { id: 'upcoming', label: '待上課', value: data.coming.length, className: 'bg-[#fff3e7] text-[#d96d21]' },
-        { id: 'in-progress', label: '進行中學程', value: data.programs.inProgress.length, className: 'bg-[#eaf3ff] text-[#1769d2]' },
-        { id: 'completed', label: '已完成課程', value: data.passed.length, className: 'bg-[#e9f8ef] text-[#168742]' }
+        { id: 'upcoming', label: '待上課', value: data.coming.length, className: 'text-[#d96d21]' },
+        { id: 'in-progress', label: '進行中學程', value: data.programs.inProgress.length, className: 'text-primary' },
+        { id: 'completed', label: '已完成課程', value: data.passed.length, className: 'text-success' }
     ]
     const recent = [...data.coming].filter(course => course.start).sort((a, b) => a.start.localeCompare(b.start))[0]
     const title = recent?.title || '暫無資料'
@@ -60,7 +61,7 @@ const LearningSummarySection = ({
                 {stats.map(({ className: statClassName, id, label, value }) => (
                     <li
                         key={id}
-                        className={`flex min-w-0 flex-col items-center justify-center rounded-[8px] px-2 py-3 text-center ${statClassName}`}
+                        className={`flex min-w-0 flex-col items-center justify-center rounded-[8px] px-2 py-3 text-center ${cardColors} ${statClassName}`}
                     >
                         <strong className="text-[22px] font-bold leading-7">
                             {status === 'success' ? value : '—'}
@@ -72,7 +73,7 @@ const LearningSummarySection = ({
                 ))}
             </ul>
 
-            <article className="mb-5 min-h-[128px] rounded-[10px] border border-solid border-[#dfe7f1] bg-[#f8fbff] p-4">
+            <article className={`mb-5 min-h-[128px] rounded-[10px] p-4 ${cardColors}`}>
                 <p className="mb-1 text-[12px] font-bold leading-5 text-secondary">
                     <I18N>下一堂課程</I18N>
                 </p>

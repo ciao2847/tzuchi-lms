@@ -93,7 +93,7 @@ const LineIcon = ({ name, className = '' }) => (
 const CalendarLegend = () => {
     const legends = [
         { id: 'pending', color: 'bg-main', title: '未完成' },
-        { id: 'registered', color: 'bg-blue', title: '已報名' },
+        { id: 'registered', color: 'bg-primary', title: '已報名' },
         { id: 'complete', color: 'bg-success', title: '已完成' }
     ]
 
@@ -119,7 +119,7 @@ const CalendarControls = ({ calendarTitle, onMove }) => {
     const translateText = useTranslate()
     return (
         <div className="flex min-w-0 flex-1 flex-col items-center gap-1.5 md:flex-[1_1_auto] md:flex-row md:flex-wrap md:justify-end md:gap-3">
-        <h2 className="whitespace-nowrap text-[20px] font-bold leading-6 text-blue md:text-[23px] xl:text-[27px] xl:leading-8">
+        <h2 className="whitespace-nowrap text-[20px] font-bold leading-6 md:text-[23px] xl:text-[27px] xl:leading-8">
             {calendarTitle}
         </h2>
         <div className="flex shrink-0 items-center gap-2">
@@ -199,7 +199,8 @@ const ProgramSelector = ({ programs, selectedProgram, onChange, status }) => {
             <Select
                 id="program-select"
                 wrapperClassName="md:hidden"
-                className="!h-[42px] !rounded-full !border-[#1769d2] !bg-[#edf3fc] !px-5 !text-[14px] !text-[#0755cf]"
+                className="!h-[42px] !rounded-none !border-[#1769d2] !bg-[#edf3fc] !px-5 !text-[14px] !text-[#0755cf]"
+                menuClassName="!rounded-none"
                 truncateOptions
                 value={selectedProgram}
                 title={programs.find(program => program.id === selectedProgram)?.title || ''}
@@ -502,7 +503,7 @@ export const NoticeCard = ({ items, onSelect, title, tone, emptyText, status }) 
                         >
                             <span
                                 className={`h-2 w-2 shrink-0 rounded-full ${
-                                    tone === 'red' ? 'bg-danger' : 'bg-blue'
+                                    tone === 'red' ? 'bg-danger' : 'bg-blue-light'
                                 } ${item.isUnread ? '' : 'opacity-45'}`}
                                 aria-hidden="true"
                             />
@@ -630,7 +631,7 @@ const Page = () => {
     }
 
     return (
-        <div className="min-h-screen bg-[#f4f7fd] pt-[var(--header-height)] text-primary">
+        <div className="min-h-screen pt-[var(--header-height)] text-primary">
             <TitleBlk
                 title={translateText("我的學習行事曆")}
                 icon="calendar"

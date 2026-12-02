@@ -97,12 +97,12 @@ const TeachingHistory = () => {
                 <dl className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
                     {summary.map(([label, value, unit]) => (
                         <div key={label} className="rounded-[8px] border border-solid border-[#dce5f0] bg-[#f6f9fe] px-3 py-3">
-                            <dt className="text-[12px] font-semibold text-[#486785] md:text-[13px]"><I18N>{label}</I18N></dt>
+                            <dt className="text-[12px] font-semibold text-default md:text-[13px]"><I18N>{label}</I18N></dt>
                             <dd className="mt-1 text-[18px] font-bold">{formatNumber.format(value)} <span className="text-[12px] font-normal"><I18N>{unit}</I18N></span></dd>
                         </div>
                     ))}
                 </dl>
-                <ul className="mb-4 list-disc space-y-1 pl-5 text-[13px] leading-6 text-[#486785]">
+                <ul className="mb-4 list-disc space-y-1 pl-5 text-[13px] leading-6 text-default">
                     <li><I18N>若課程未出現在清單，請聯絡開課單位，確認已在開課系統將您指定為講師。</I18N></li>
                     <li><I18N>若課程資料缺少簽到退紀錄，請聯絡開課單位補登簽到退碼。</I18N></li>
                 </ul>

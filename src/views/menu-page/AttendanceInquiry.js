@@ -68,7 +68,7 @@ const AttendanceCards = ({ data }) => (
         {data.map(record => (
             <li key={record.code} className="rounded-[7px] border border-solid border-[#dce5f0] bg-white px-4 py-3 text-primary">
                 <h3 className="mb-2 break-words text-[15px] font-bold leading-5">{record.course}</h3>
-                <dl className="space-y-1 text-[12px] leading-[18px] text-[#486785]">
+                <dl className="space-y-1 text-[12px] leading-[18px] text-default">
                     {attendanceFields.map(([key, label]) => (
                         <div key={key} className="flex items-baseline gap-1">
                             <dt className="shrink-0"><I18N>{label}</I18N>：</dt>

@@ -1,0 +1,26 @@
+@use 'sass:color';
+
+$colors: (
+    'primary': #093a7b,
+    'primary-light': #ffedd7,
+    'primary-dark': #1E3F2B,
+    'secondary': #3e75af,
+    'accent': #f9793a,
+    'main': #f9793a,
+    'success': #04863f,
+    'info': #767676,
+    'warning': #f0c775,
+    'danger': #dd0025,
+    'light': #f9fbff,
+    'dark': #333333,
+    'default': #2a2a2a,
+    'content': #F7F7F7,
+    'blue-light': #14b3f3,
+    'blue': #1769d2
+);
+
+:root {
+    @each $name, $value in $colors {
+        --color-#{$name}: #{color.channel($value, 'red')} #{color.channel($value, 'green')} #{color.channel($value, 'blue')};
+    }
+}

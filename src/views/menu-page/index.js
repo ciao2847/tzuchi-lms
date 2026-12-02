@@ -143,7 +143,7 @@ const Page = () => {
     const { breadcrumbs, icon, title, Content, contentWidthClassName } = pageGroup[pageId] || pageGroup.default
 
     return (
-        <div className="min-h-[calc(100dvh-48px)] bg-[#f4f7fd] pt-[var(--header-height)]">
+        <div className="min-h-[calc(100dvh-48px)] pt-[var(--header-height)]">
             <Seo title={title} gaNope />
             <TitleBlk title={title} icon={icon} breadcrumbs={breadcrumbs}
                 contentWidthClassName={contentWidthClassName} />

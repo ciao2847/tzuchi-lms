@@ -62,7 +62,7 @@ const Layout = ({ children }) => {
                     tabIndex="-1"
                     className={`${!isProd ? 'staging-site' : ''} ${
                         isEmbed ? 'pt-2' : 'pt-0'
-                    } relative mx-auto flex w-full flex-1 flex-col scroll-mt-[var(--header-height)] focus:outline-none`}
+                    } relative mx-auto flex w-full flex-1 flex-col bg-content scroll-mt-[var(--header-height)] focus:outline-none`}
                 >
                     <Suspense fallback={<div className="flex flex-1 items-center justify-center pt-[var(--header-height)]"><Spinner block /></div>}>
                         {children}

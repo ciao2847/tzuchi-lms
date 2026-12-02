@@ -68,7 +68,7 @@ const UniformFields = () => {
                 <div className="divide-y divide-solid divide-[#dce5f0]">
                     {UNIFORM_ITEMS.map(({ id, label, price, sizes }) => (
                         <div key={id} className="grid grid-cols-2 items-end gap-3 py-3 first:pt-0 md:grid-cols-[minmax(0,1fr)_7rem_10rem]">
-                            <p className="col-span-2 text-[14px] font-bold md:col-span-1 md:self-center"><I18N>{label}</I18N> <span className="font-normal text-[#486785]">{price} <I18N>元／件</I18N></span></p>
+                            <p className="col-span-2 text-[14px] font-bold md:col-span-1 md:self-center"><I18N>{label}</I18N> <span className="font-normal text-default">{price} <I18N>元／件</I18N></span></p>
                             <Field label={`${label}數量`}><input name={`${id}-quantity`} type="number" min="0" step="1" className={INPUT_CLASS} placeholder="0" /></Field>
                             <Field label={`${label}尺寸`}>
                                 <select name={`${id}-size`} className={INPUT_CLASS}>
@@ -79,7 +79,7 @@ const UniformFields = () => {
                         </div>
                     ))}
                     <div className="grid grid-cols-2 items-end gap-3 pt-3 md:grid-cols-[minmax(0,1fr)_7rem_10rem]">
-                        <p className="col-span-2 text-[14px] font-bold md:col-span-1 md:self-center"><I18N>皮帶（含皮帶、皮帶頭）</I18N> <span className="font-normal text-[#486785]"><I18N>150 元／條</I18N></span></p>
+                        <p className="col-span-2 text-[14px] font-bold md:col-span-1 md:self-center"><I18N>皮帶（含皮帶、皮帶頭）</I18N> <span className="font-normal text-default"><I18N>150 元／條</I18N></span></p>
                         <Field label={translateText("皮帶數量")}><input name="belt-quantity" type="number" min="0" step="1" className={INPUT_CLASS} placeholder="0" /></Field>
                     </div>
                 </div>
@@ -155,7 +155,7 @@ export const CourseRegistrationDialog = ({ kind, courseId, userkey, onSessionExp
 
     return (
         <dialog ref={dialogRef} aria-labelledby="registration-heading" onCancel={event => { event.preventDefault(); close() }}
-            className="fixed inset-0 m-auto h-[100dvh] max-h-none w-full max-w-none overflow-clip bg-white p-0 text-primary backdrop:bg-[#061f42]/65 md:h-auto md:max-h-[calc(100dvh-48px)] md:w-[calc(100%-48px)] md:max-w-[840px] md:rounded-[12px] md:border md:border-solid md:border-[#cfdbea] md:shadow-2xl">
+            className="fixed inset-0 m-auto h-[100dvh] max-h-none w-full max-w-none overflow-clip bg-content p-0 text-primary backdrop:bg-[#061f42]/65 md:h-auto md:max-h-[calc(100dvh-48px)] md:w-[calc(100%-48px)] md:max-w-[840px] md:rounded-[12px] md:border md:border-solid md:border-[#cfdbea] md:shadow-2xl">
             <div className="flex h-full max-h-[inherit] flex-col">
                 <header className="flex shrink-0 items-start justify-between gap-4 bg-[#e4f1f3] px-4 py-4 md:px-6">
                     <h1 id="registration-heading" className="text-[18px] font-bold md:text-[22px]"><I18N>{title}</I18N></h1>
@@ -167,7 +167,7 @@ export const CourseRegistrationDialog = ({ kind, courseId, userkey, onSessionExp
                 <form className="flex min-h-0 flex-1 flex-col" onChange={() => setFeedback(null)} onSubmit={handleSubmit}>
                     <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 md:px-6 md:py-5">
                         <fieldset disabled={submitting} className="min-w-0 space-y-5">
-                            {preview && <p className="rounded-[6px] border border-solid border-[#cfdbea] bg-[#f3f8ff] px-3 py-2 text-[13px] text-[#486785]"><I18N>表單預覽。請使用測試資料，送出預覽不會建立報名或申請。</I18N></p>}
+                            {preview && <p className="rounded-[6px] border border-solid border-[#cfdbea] bg-[#f3f8ff] px-3 py-2 text-[13px] text-default"><I18N>表單預覽。請使用測試資料，送出預覽不會建立報名或申請。</I18N></p>}
                             {!plain && <div className="w-full md:max-w-xs">
                                 <MobilePhoneField inputClassName={INPUT_CLASS} labelClassName={FIELD_LABEL_CLASS} />
                             </div>}

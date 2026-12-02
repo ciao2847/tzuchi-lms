@@ -24,6 +24,12 @@
     white-space: nowrap;
 }
 
+#root :not([data-preserve-radius]),
+#root *::before,
+#root *::after {
+    border-radius: 0;
+}
+
 #root:focus {
     outline: none;
 }

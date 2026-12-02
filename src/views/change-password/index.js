@@ -65,7 +65,7 @@ const ChangePassword = () => {
             setConfirming(false)
         }
     }
-    return <main className="bg-light pt-[var(--header-height)]">
+    return <main className="pt-[var(--header-height)]">
         <section className="relative isolate flex min-h-[calc(100dvh-var(--header-height))] items-center justify-center px-4 py-10 md:px-6 xl:px-10" aria-labelledby={`${sectionId}-title`}>
             <img src={`${process.env.BASE_PATH}/images/index/login-bg-deco.png`} alt="" aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-auto w-full object-cover object-bottom" />
             <div className="relative z-[1] w-full max-w-[560px] rounded-[20px] border border-solid border-gray-200 bg-white/95 p-6 shadow-sm md:p-8">

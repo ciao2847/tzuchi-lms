@@ -220,7 +220,7 @@ const TextSizeItem = ({ textSize, onCycle, mobile = false }) => (
     </button>
 )
 
-const DesktopMemberMenu = ({ onLogout, isLoggingOut, user = {}, textSize, onCycleTextSize }) => {
+const DesktopMemberMenu = ({ onLogout, isLoggingOut, user = {}, textSize, onCycleTextSize, isHome }) => {
     const translateText = useTranslate()
     const [isOpen, setIsOpen] = useState(false)
     const { name = '' } = user
@@ -244,6 +244,7 @@ const DesktopMemberMenu = ({ onLogout, isLoggingOut, user = {}, textSize, onCycl
                 className="inline-flex min-h-8 items-center justify-center gap-1 rounded-full bg-secondary px-4 text-[13px] font-bold text-white transition-colors hover:bg-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 aria-haspopup="menu"
                 aria-expanded={isOpen}
+                data-preserve-radius={isHome || undefined}
                 aria-controls="desktop-member-menu"
                 onClick={() => setIsOpen((currentValue) => !currentValue)}
             >
@@ -378,6 +379,7 @@ const MainNav = () => {
     const translateText = useTranslate()
     const isEnglish = useLocale() === 'en'
     const { pathname, search } = useLocation()
+    const isHome = stripLocalePrefix(pathname) === '/'
     const { isLogin, logout, user, isLoggingOut } = useContext(LoginContext)
     const [textSize, setTextSize] = useState(readTextSize)
     const isWideViewport = useMedia('(min-width: 1200px)')
@@ -548,6 +550,7 @@ const MainNav = () => {
                             user={user}
                             onLogout={handleLogout}
                             isLoggingOut={isLoggingOut}
+                            isHome={isHome}
                         />
                     ) : (
                         <AutoSwitchLink
@@ -595,6 +598,7 @@ const MainNav = () => {
                                         textSize === 150 ? 'min-h-11' : textSize === 125 ? 'min-h-9' : 'min-h-7'
                                     }`}
                                     aria-expanded={isMobileMemberOpen}
+                                    data-preserve-radius={isHome || undefined}
                                     aria-controls="mobile-member-menu"
                                     aria-label={translateText('{0}，會員選單', [name])}
                                     onClick={() => setIsMobileMemberOpen(current => !current)}

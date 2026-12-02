@@ -44,11 +44,11 @@ const HistoryTable = ({ data }) => {
                 onClick={event => { if (!event.target.closest('a') && !window.getSelection()?.toString()) navigate(`/course/${encodeURIComponent(course.id)}`) }}
                 className="cursor-pointer border-b border-solid border-[#e5ebf3] transition-colors last:border-b-0 hover:bg-[#eaf3ff] focus-within:bg-[#eaf3ff]">
                 <td className="px-3 py-3"><CourseType value={course.type} /></td>
-                <td className="px-3 py-3 font-semibold"><AutoSwitchLink href={`/course/${encodeURIComponent(course.id)}`} title={course.title} className="break-words hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary xl:overflow-hidden xl:[display:-webkit-box] xl:[-webkit-box-orient:vertical] xl:[-webkit-line-clamp:2]">{course.title}</AutoSwitchLink></td>
+                <td className="px-3 py-3 font-semibold"><AutoSwitchLink href={`/course/${encodeURIComponent(course.id)}`} title={course.title} className="break-words text-default hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary xl:overflow-hidden xl:[display:-webkit-box] xl:[-webkit-box-orient:vertical] xl:[-webkit-line-clamp:2]">{course.title}</AutoSwitchLink></td>
                 <td className="px-3 py-3"><CourseStatus value={course.status} /></td>
-                <td className="whitespace-nowrap px-3 py-3 text-[#486785]"><time dateTime={course.start || undefined}>{formatTime(course.start)}</time></td>
-                <td className="whitespace-nowrap px-3 py-3 text-[#486785]"><time dateTime={course.signedAt || undefined}>{formatTime(course.signedAt)}</time></td>
-                <td className="whitespace-nowrap px-3 py-3 text-[#486785]"><time dateTime={course.passedAt || undefined}>{formatTime(course.passedAt)}</time></td>
+                <td className="whitespace-nowrap px-3 py-3 text-default"><time dateTime={course.start || undefined}>{formatTime(course.start)}</time></td>
+                <td className="whitespace-nowrap px-3 py-3 text-default"><time dateTime={course.signedAt || undefined}>{formatTime(course.signedAt)}</time></td>
+                <td className="whitespace-nowrap px-3 py-3 text-default"><time dateTime={course.passedAt || undefined}>{formatTime(course.passedAt)}</time></td>
             </tr>)}</tbody>
         </table>
     </div>
@@ -56,7 +56,7 @@ const HistoryTable = ({ data }) => {
 }
 
 const HistoryMeta = ({ title, value }) => (
-    <div className="flex min-w-0 items-start gap-2 text-[11px] leading-[17px] text-[#486785] md:text-[12px] xl:text-[14px] xl:leading-5">
+    <div className="flex min-w-0 items-start gap-2 text-[11px] leading-[17px] text-default md:text-[12px] xl:text-[14px] xl:leading-5">
         <span className="flex h-[1lh] w-3 shrink-0 items-center justify-center" aria-hidden="true">
             <i className="icon icon-calendar text-[11px] text-secondary" />
         </span>

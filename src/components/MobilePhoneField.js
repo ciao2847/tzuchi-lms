@@ -43,7 +43,7 @@ const MobilePhoneField = ({ name = 'phone', label = '我的手機', inputClassNa
                     event.currentTarget.focus()
                 }} />
             <p id={`${id}-message`} aria-live="polite"
-                className={`mt-1.5 text-[13px] leading-5 ${error ? 'text-danger' : 'text-[#486785]'}`}>
+                className={`mt-1.5 text-[13px] leading-5 ${error ? 'text-danger' : 'text-default'}`}>
                 {error || FORMAT_HINT}
             </p>
         </div>

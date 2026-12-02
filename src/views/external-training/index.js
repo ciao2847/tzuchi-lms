@@ -14,7 +14,7 @@ const TRAINING_TABS = [
 const Page = () => {
     const translateText = useTranslate()
     const [activeTab, setActiveTab] = useState('personal')
-    return <div className="min-h-[calc(100dvh-48px)] bg-[#f4f7fd] pt-[var(--header-height)] text-primary">
+    return <div className="min-h-[calc(100dvh-48px)] pt-[var(--header-height)] text-primary">
         <TitleBlk title={translateText("外訓資料")} icon="adv" contentWidthClassName="page-content-width-inset" breadcrumbs={[
             { title: '學習服務' }, { title: '外訓計畫' }, { title: '外訓資料' }
         ]} />
