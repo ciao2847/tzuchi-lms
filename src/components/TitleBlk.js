@@ -2,6 +2,15 @@ import React from 'react'
 import Breadcrumbs from 'components/Breadcrumbs'
 import I18N from 'components/I18N'
 
+export const TitleIcon = ({ icon }) => (
+    <span
+        className="flex size-10 shrink-0 items-center justify-center border border-solid border-[#d8e7fa] bg-white text-secondary md:size-11"
+        aria-hidden="true"
+    >
+        <i className={`icon icon-${icon} text-[18px] md:text-[20px]`} />
+    </span>
+)
+
 const TitleBlk = ({
     breadcrumbs = [],
     className = '',
@@ -33,17 +42,8 @@ const TitleBlk = ({
                 <div
                     className={`flex items-center gap-3`}
                 >
-                    {icon && (
-                        <span
-                            className="flex size-10 shrink-0 items-center justify-center rounded-full border border-solid border-[#d8e7fa] bg-white text-secondary md:size-11"
-                            aria-hidden="true"
-                        >
-                            <i
-                                className={`icon icon-${icon} text-[18px] md:text-[20px]`}
-                            />
-                        </span>
-                    )}
-                    <h1 className="w-full  text-[20px] font-bold leading-7 text-primary md:text-[24px] md:leading-8 xl:text-[28px] xl:leading-9">
+                    {icon && <TitleIcon icon={icon} />}
+                    <h1 className="min-w-0 w-full break-words text-[20px] font-bold leading-7 text-primary md:text-[24px] md:leading-8 xl:text-[28px] xl:leading-9">
                         <I18N>{title}</I18N>
                     </h1>
                     {rightContent && (

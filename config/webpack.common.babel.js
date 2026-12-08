@@ -3,7 +3,7 @@ import CopyWebpackPlugin from 'copy-webpack-plugin'
 import HtmlWebpackPlugin from 'html-webpack-plugin'
 import MiniCssExtractPlugin from 'mini-css-extract-plugin'
 import tailwindcss from 'tailwindcss'
-import iconfont from 'webpack-iconfont-plugin-nodejs'
+import IconfontPlugin from './iconfont-plugin.cjs'
 import paths from './paths.babel'
 import textScale from './text-scale.cjs'
 
@@ -77,7 +77,7 @@ export default {
             template: paths.public + '/index.html',
             filename: 'index.html'
         }),
-        new iconfont({
+        isDev && new IconfontPlugin({
             fontName: 'iconfont',
             cssPrefix: 'iconfont',
             svgs: paths.styles + '/svg/*.svg',

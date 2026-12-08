@@ -1,5 +1,6 @@
-import React, { useContext, useEffect, useRef, useState } from 'react'
-import { getQuickCourses, getCourseCategories } from 'api/quickCourses'
+import React, { useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { getQuickCourses, getCourseCategories, applyQuickCourseRegistration } from 'api/quickCourses'
+import { DashboardContext } from 'contexts/DashboardProvider'
 import { LoginContext } from 'contexts/LoginProvider'
 import DashboardStatus from 'components/DashboardStatus'
 import I18N, { useTranslate } from 'components/I18N'
@@ -86,6 +87,8 @@ const Page = () => {
     const [page, setPage] = useState(savedSearch.page)
     const [filters, setFilters] = useState({ branch: savedSearch.branch || defaultCampus, type: savedSearch.type, program: savedSearch.program, oldcourse: savedSearch.oldcourse, category: savedSearch.category, keyword: savedSearch.keyword })
     const [result, setResult] = useState({ status: 'loading', courses: [], total: 0 })
+    const { data: dashboard } = useContext(DashboardContext)
+    const courses = useMemo(() => applyQuickCourseRegistration(result.courses, dashboard), [result.courses, dashboard])
     const [categories, setCategories] = useState({ status: 'idle', items: [], owner: null })
     const categoryStatus = categories.owner === user.id ? categories.status : 'idle'
     const isLoadingCategories = sessionStatus === 'checking' ||
@@ -320,7 +323,7 @@ const Page = () => {
                 {!isVerified && sessionStatus !== 'checking' && <DashboardStatus />}
                 {isLoadingCourses && <Spinner block />}
                 {isVerified && !isLoadingCourses && <PaginatedList
-                    data={result.courses}
+                    data={courses}
                     component={Results}
                     componentProps={{ viewMode }}
                     pageSizeOptions={PAGE_SIZES}

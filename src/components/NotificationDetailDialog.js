@@ -3,6 +3,7 @@ import AutoSwitchLink from 'components/AutoSwitchLink'
 import EmptyState from 'components/EmptyState'
 import I18N, { useTranslate } from 'components/I18N'
 import NoticeImagePreview, { MailImagePreviews, NoticeImage, NoticeImagePreviewContext } from 'components/NoticeImagePreview'
+import { TitleIcon } from 'components/TitleBlk'
 import useDialogInteraction from 'hooks/useDialogInteraction'
 import React, { useCallback, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
@@ -196,11 +197,8 @@ const NotificationDetailDialog = ({ notice, onClose }) => {
                 className="relative flex h-[100dvh] w-full flex-col overflow-hidden bg-white text-primary md:h-auto md:max-h-[calc(100dvh-48px)] md:max-w-[980px] md:rounded-[12px] md:border md:border-solid md:border-[#cfdbea] md:shadow-2xl"
             >
                 <header className="flex shrink-0 items-start gap-3 border-b border-solid border-[#dce5f0] bg-[#f6f9fe] px-4 py-3 md:gap-4 md:px-6 md:py-4">
-                    <i
-                        className={`icon ${isAnnouncement ? 'icon-speaker' : 'icon-calendar'} text-[18px] md:text-[20px]`}
-                        aria-hidden="true"
-                    />
-                    <div className="min-w-0 flex-1 pt-1">
+                    <TitleIcon icon={isAnnouncement ? 'speaker' : 'calendar'} />
+                    <div className="min-w-0 flex-1 pt-2">
                         <h2
                             id={`${dialogId}-title`}
                             className="break-words text-[16px] font-bold leading-6 text-primary md:text-[20px] md:leading-7"

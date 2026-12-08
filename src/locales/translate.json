@@ -98,6 +98,15 @@
     "教師聘任申請": {
         "en": "Instructor Appointment Application"
     },
+    "權限錯誤": {
+        "en": "Permission Error"
+    },
+    "若認為不應出現此訊息": {
+        "en": "If you believe you are seeing this message in error,"
+    },
+    "請聯絡各院教學部": {
+        "en": "please contact your hospital’s Teaching Department."
+    },
     "主管報表": {
         "en": "Supervisor Reports"
     },
@@ -108,6 +117,9 @@
         "en": "New General Management Reports"
     },
     "簽到退查詢": {
+        "en": "Attendance Lookup"
+    },
+    "簽報退查詢": {
         "en": "Attendance Lookup"
     },
     "管理功能": {
@@ -566,11 +578,8 @@
     "修改密碼": {
         "en": "Change Password"
     },
-    "慈濟醫療學習平台": {
-        "en": "Tzu Chi LMS"
-    },
     "慈濟醫療志業學習網": {
-        "en": "Tzu Chi Medical Learning Portal"
+        "en": "Tzu Chi Hospital LMS"
     },
     "系統通知信箱": {
         "en": "Email"
@@ -791,9 +800,6 @@
     "素材圖庫": {
         "en": "Media Library"
     },
-    "問題反映": {
-        "en": "Report"
-    },
     "學習服務入口": {
         "en": "Learning Services"
     },
@@ -817,6 +823,15 @@
     },
     "已完成課程": {
         "en": "Done"
+    },
+    "今年度課程": {
+        "en": "Courses This Year"
+    },
+    "進行中": {
+        "en": "In Progress"
+    },
+    "課程狀態": {
+        "en": "Course Status"
     },
     "我的學習摘要": {
         "en": "Learning Summary"
@@ -1251,7 +1266,7 @@
         "en": "Q&A"
     },
     "問題反饋": {
-        "en": "Feedback"
+        "en": "Report"
     },
     "各院教學部": {
         "en": "Teaching Departments"

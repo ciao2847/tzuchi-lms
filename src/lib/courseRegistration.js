@@ -41,3 +41,15 @@ export const buildRegistrationPayload = (kind, fields) => {
     if (helpbuy === 'yes' && !suits.status) throw new Error('請選擇身分。')
     return { ...payload, suits }
 }
+export const getRegistrationDeadline = value => {
+    const match = typeof value === 'string' &&
+        /^(\d{4})[-/](\d{2})[-/](\d{2})(?:[ T](\d{2}):(\d{2})(?::(\d{2}))?(Z|[+-]\d{2}:?\d{2})?)?$/.exec(value.trim())
+    if (!match) return NaN
+    const [, year, month, day, hours, minutes, seconds = '00', zone = '+08:00'] = match
+    const date = `${year}-${month}-${day}`
+    const midnight = new Date(`${date}T00:00:00Z`)
+    if (year === '0000' || !Number.isFinite(midnight.getTime()) || midnight.toISOString().slice(0, 10) !== date) return NaN
+    // A date-only deadline includes the entire day in Taiwan.
+    if (hours === undefined) return Date.parse(`${date}T00:00:00+08:00`) + 86_400_000
+    return Date.parse(`${date}T${hours}:${minutes}:${seconds}${zone}`)
+}

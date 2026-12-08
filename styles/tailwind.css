@@ -15,6 +15,23 @@
     @apply mx-auto w-full max-w-[1280px] px-4 md:px-8;
 }
 
+.program-summary {
+    container: program-summary / inline-size;
+}
+
+.program-summary-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem 0.75rem;
+}
+
+@container program-summary (min-width: 28em) {
+    .program-summary-row {
+        grid-template-columns: minmax(0, 7em) minmax(0, 1fr);
+        align-items: baseline;
+    }
+}
+
 :root[data-text-size="150"] .entrance-title-default {
     display: none;
 }
@@ -179,6 +196,12 @@
     overflow-wrap: normal;
 }
 
+#main-content .page-size-control,
+.page-size-menu {
+    --lms-text-scale: 1;
+    --lms-min-line-height: 0em;
+}
+
 @media (max-width: 767px) {
     :root:is([data-text-size="125"], [data-text-size="150"]) #main-content
     :where(.truncate, .whitespace-nowrap, button, a):not([data-single-line]) {
@@ -191,13 +214,7 @@
     }
 
     :root:is([data-text-size="125"], [data-text-size="150"]) #main-content
-    .page-size-select {
-        width: max-content;
-        min-width: 88px;
-    }
-
-    :root:is([data-text-size="125"], [data-text-size="150"]) #main-content
-    .page-size-select .truncate {
+    .page-size-control .truncate {
         white-space: nowrap;
     }
 
@@ -222,7 +239,7 @@
     }
 
     :root:is([data-text-size="125"], [data-text-size="150"]) #main-content
-    button:not([aria-label]) {
+    button:not([aria-label], .page-size-control button) {
         block-size: auto;
     }
 }

@@ -47,7 +47,7 @@ const Breadcrumbs = ({ data, className, contained = true }) => {
                                 className="crumb flex items-center"
                                 key={`${title}-${index}`}
                                 aria-current={
-                                    index === data.length - 1
+                                    index === data.length - 1 && !url
                                         ? 'page'
                                         : undefined
                                 }

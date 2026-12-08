@@ -1,4 +1,5 @@
 import React, { useContext, useEffect, useState } from 'react'
+import { getTaipeiYear, groupAnnualCourses } from 'adapters/learningHistoryAdapter'
 import { getLearningHistory } from 'api/learningHistory'
 import { LoginContext } from 'contexts/LoginProvider'
 import Spinner from 'components/Spinner'
@@ -6,15 +7,15 @@ import EmptyState from 'components/EmptyState'
 import LearningHistory from './LearningHistory'
 import useDashboardPreference from './useDashboardPreference'
 
-const getTaipeiYear = () => Number(new Intl.DateTimeFormat('en', { year: 'numeric', timeZone: 'Asia/Taipei' }).format(new Date()))
 const isYear = value => Number.isInteger(value) && value >= 1900 && value <= 9999
 const isViewMode = value => value === 'list' || value === 'card'
 
-const AnnualLearningHistory = ({ fetchHistory = getLearningHistory, label = '學習歷程', resultsComponent, preferenceSection = 'learning' } = {}) => {
+const AnnualLearningHistory = ({ fetchHistory = getLearningHistory, label = '學習歷程', resultsComponent, preferenceSection = 'learning', courseStatus, selectedYear, onYearChange } = {}) => {
     const { isLogin, user, sessionStatus, expireSession } = useContext(LoginContext)
     const verified = isLogin && sessionStatus === 'success'
     const preferenceOwner = verified ? user.id : null
-    const [year, setYear] = useDashboardPreference(preferenceOwner, `${preferenceSection}-year`, getTaipeiYear(), isYear)
+    const [preferredYear, setYear] = useDashboardPreference(preferenceOwner, `${preferenceSection}-year`, getTaipeiYear(), isYear)
+    const year = isYear(selectedYear) ? selectedYear : preferredYear
     const [viewMode, setViewMode] = useDashboardPreference(preferenceOwner, `${preferenceSection}-view`, null, isViewMode)
     const [result, setResult] = useState({ status: 'loading', courses: [] })
     useEffect(() => {
@@ -32,7 +33,9 @@ const AnnualLearningHistory = ({ fetchHistory = getLearningHistory, label = '學
     }, [verified, user.id, user.userkey, year, expireSession, fetchHistory])
     const current = verified && result.owner === user.id && result.year === year
     const status = current ? result.status : 'loading'
-    return <LearningHistory label={label} resultsComponent={resultsComponent} courses={current ? result.courses : []} year={year} onYearChange={setYear}
+    const courses = current ? result.courses : []
+    const visibleCourses = courseStatus ? groupAnnualCourses(courses, year)[courseStatus] : courses
+    return <LearningHistory label={label} resultsComponent={resultsComponent} courses={visibleCourses} year={year} onYearChange={onYearChange || setYear} resetKey={courseStatus}
         viewMode={viewMode} onViewModeChange={setViewMode} status={status}
         statusContent={status === 'error'
             ? <EmptyState />

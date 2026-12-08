@@ -7,14 +7,6 @@
              url("./fonts/iconfont.ttf") format("truetype");
 }
 
-%iconfont-base {
-    font-family: "iconfont", Arial, sans-serif;
-}
-
-@mixin iconfont-base {
-    font-family: "iconfont", Arial, sans-serif;
-}
-
 @function iconfont-char($name){
     $char: "";
 

@@ -40,6 +40,22 @@ global.fetch = async (url, options) => {
     assert.equal(result.courses[0].title, '抗生素報告')
     assert.equal(result.courses[0].isSelected, true)
     assert.match(result.courses[0].date, /^\d{4}-\d{2}-\d{2}$/)
+    const physicalDate = Date.parse('2026-12-01T00:00:00+08:00') / 1000
+    response = { success: true, data: { total: 2, courselist: [
+        { id: 'scheduled', typename: '實體', coursedate: physicalDate, coursetime: '14:00 ～ 16:00', isapply: '1' },
+        { id: 'digital', typename: '數位', coursedate: physicalDate, isapply: '1' }
+    ] } }
+    const originalNow = Date.now
+    try {
+        Date.now = () => Date.parse('2026-12-01T13:59:59+08:00')
+        let rows = (await api.getQuickCourses(undefined, undefined, 'session-key')).courses
+        assert.deepEqual(rows.map(course => course.hasStarted), [false, false])
+        Date.now = () => Date.parse('2026-12-01T14:00:00+08:00')
+        rows = (await api.getQuickCourses(undefined, undefined, 'session-key')).courses
+        assert.deepEqual(api.applyQuickCourseRegistration(rows, {}).map(course => course.isApplied), [false, true])
+    } finally {
+        Date.now = originalNow
+    }
     response = { success: true, data: { total: 0, courselist: [] } }
     assert.deepEqual((await api.getQuickCourses(undefined, undefined, 'session-key')).courses, [])
     assert.equal(JSON.parse(request.body).pagesize, 20)
@@ -66,25 +82,33 @@ global.fetch = async (url, options) => {
     }
     response = { success: false, error: { code: 'SESSION_EXPIRED' } }
     await assert.rejects(api.getCourseCategories(undefined, 'session-key'), error => error.status === 401)
+    const locale = load('src/hooks/useLocale.js')
     const Results = load('src/components/pick/Results.js', {
-        'components/I18N': ({ children }) => children,
+        'hooks/useLocale': locale,
+        'components/IconRow': ({ children }) => children,
+        'components/I18N': Object.assign(({ children }) => children, { useTranslate: () => value => value }),
         'components/AutoSwitchLink': load('src/components/AutoSwitchLink.js', {
-            'components/Link': load('src/components/Link.js').default,
+            'components/Link': load('src/components/Link.js', { 'hooks/useLocale': locale }).default,
             hooks: { useLocale: () => 'zh-tw' },
             'components/I18N': { translate: value => value }
         }).default
     }).default
-    const courses = [
-        { id: '85453', title: '抗生素報告', programs: [] },
-        { id: '85454', title: '第二堂課程', programs: [] }
-    ]
+    const upcomingCourse = { id: '85453', title: '抗生素報告', programs: [], isSelected: true, isRegistrationOpen: true }
+    const pastCourse = { id: '85454', title: '第二堂課程', programs: [], isApplied: true, hasStarted: true }
+    const courses = api.applyQuickCourseRegistration([upcomingCourse, pastCourse], { coming: [upcomingCourse] })
+    assert.equal(courses[0].isApplied, true)
+    assert.equal(courses[1].isApplied, false)
+    assert.equal(api.applyQuickCourseRegistration([{ ...pastCourse, hasStarted: false }], { history: [pastCourse] })[0].isApplied, false)
+    assert.equal(api.applyQuickCourseRegistration([{ ...pastCourse, hasStarted: false }], {})[0].isApplied, true)
+    assert.equal(api.applyQuickCourseRegistration([{ ...upcomingCourse, enrollment: '1/10' }], {})[0].isApplied, undefined)
     for (const viewMode of ['list', 'card']) {
         const html = renderToStaticMarkup(React.createElement(StaticRouter, { location: '/course' },
             React.createElement(Results, { data: courses, viewMode })))
+        assert.equal((html.match(/>已報名</g) || []).length, 1)
         const links = [...html.matchAll(/<a\b[^>]*>/g)].map(match => match[0])
         assert.equal(links.length, courses.length, 'Each course needs one native keyboard-accessible link')
         courses.forEach((course, index) => {
-            assert(links[index].includes(`href="/course/${course.id}"`))
+            assert(links[index].includes(`href="/zh-tw/course/${course.id}"`))
             assert(links[index].includes(`aria-label="查看課程：${course.title}"`))
             assert(links[index].includes('focus-visible:outline'))
             assert.equal(links[index].includes('tabindex="-1"'), viewMode === 'list')

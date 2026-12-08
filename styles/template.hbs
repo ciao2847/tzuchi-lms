@@ -7,14 +7,6 @@
              url("./fonts/iconfont.ttf") format("truetype");
 }
 
-%{{ cssPrefix }}-base {
-    font-family: "{{ fontName }}", Arial, sans-serif;
-}
-
-@mixin {{ cssPrefix }}-base {
-    font-family: "{{ fontName }}", Arial, sans-serif;
-}
-
 @function iconfont-char($name){
     $char: "";
 {% for glyph in glyphs %}

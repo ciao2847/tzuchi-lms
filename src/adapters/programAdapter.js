@@ -11,9 +11,36 @@ const creditValue = value => {
     return value
 }
 
+const text = value => typeof value === 'string' ? value.trim() : ''
+
+const taipeiDate = new Intl.DateTimeFormat('sv-SE', {
+    timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit'
+})
+
+const formatProgramDate = value => {
+    let label = typeof value === 'number' && Number.isFinite(value) ? String(value) : text(value)
+    if (/^\d+$/.test(label)) {
+        const seconds = Number(label)
+        const date = new Date(seconds * 1000)
+        if (seconds === 0 || !Number.isFinite(date.getTime())) return ''
+        label = taipeiDate.format(date)
+    }
+    return label.replace(/^(\d{4})-(\d{2})-(\d{2})$/, '$1年$2月$3日')
+}
+
+export const adaptProgramSummary = (data = {}) => ({
+    title: text(data.programName) || text(data.title) || text(data.name),
+    startDate: formatProgramDate(data.startDate) || formatProgramDate(data.startdate),
+    endDate: formatProgramDate(data.ednDate) || formatProgramDate(data.endDate) || formatProgramDate(data.enddate),
+    knowledge: text(data.preKnowledge ?? data.knowledge),
+    description: text(data.note) || text(data.description) || text(data.introduction),
+    contact: text(data.contact) || text(data.contacter)
+})
+
 export const adaptProgramInfo = (data) => {
     if (!isRecord(data) || !isRecord(data.programCategory)) invalidResponse()
     return {
+        summary: adaptProgramSummary(data.programInfo ?? data),
         totalCredit: creditValue(data.totalCredit),
         passCredit: creditValue(data.passCredit),
         passRealCredit: creditValue(data.passRealCredit),

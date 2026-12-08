@@ -2,6 +2,9 @@ import React, { forwardRef } from 'react'
 import Link from 'components/Link'
 import { useLocale } from 'hooks'
 import { translate } from 'components/I18N'
+
+export const textLinkClassName = 'text-blue-light underline underline-offset-2 transition-colors hover:text-main focus-visible:text-main'
+
 const AutoSwitchLink = forwardRef(
     ({ children, isLinkOut, title, className, ...props }, ref) => {
         const lang = useLocale()

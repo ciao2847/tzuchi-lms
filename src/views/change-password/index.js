@@ -1,9 +1,9 @@
-import I18N, { useTranslate } from 'components/I18N'
-import React, { useContext, useId, useState } from 'react'
-import Spinner from 'components/Spinner'
-import swal from 'sweetalert'
-import { LoginContext } from 'contexts/LoginProvider'
 import { changePassword } from 'api/auth'
+import I18N, { useTranslate } from 'components/I18N'
+import Spinner from 'components/Spinner'
+import { LoginContext } from 'contexts/LoginProvider'
+import React, { useContext, useId, useState } from 'react'
+import swal from 'sweetalert'
 
 const FIELDS = [
     { name: 'oldPassword', label: '輸入舊密碼', autoComplete: 'current-password' },
@@ -66,12 +66,12 @@ const ChangePassword = () => {
         }
     }
     return <main className="pt-[var(--header-height)]">
-        <section className="relative isolate flex min-h-[calc(100dvh-var(--header-height))] items-center justify-center px-4 py-10 md:px-6 xl:px-10" aria-labelledby={`${sectionId}-title`}>
+        <section className="relative isolate flex min-h-[calc(100dvh-var(--header-height))] items-center justify-center bg-light px-4 py-10 md:px-6 xl:px-10" aria-labelledby={`${sectionId}-title`}>
             <img src={`${process.env.BASE_PATH}/images/index/login-bg-deco.png`} alt="" aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-auto w-full object-cover object-bottom" />
             <div className="relative z-[1] w-full max-w-[560px] rounded-[20px] border border-solid border-gray-200 bg-white/95 p-6 shadow-sm md:p-8">
                 <div className="mb-6 text-center text-primary">
                     <h1 id={`${sectionId}-title`} className="text-[20px] font-bold leading-7"><I18N>修改密碼</I18N></h1>
-                    <p className="mt-1 text-[13px] leading-4 text-gray-500"><I18N>慈濟醫療學習平台</I18N></p>
+                    <p className="mt-1 text-[13px] leading-4 text-gray-500"><I18N>慈濟醫療志業學習網</I18N></p>
                 </div>
                 <div className="mb-6 border-b border-solid border-gray-200 pb-6">
                     <h2 className="mb-2 text-[16px] font-medium leading-5 text-primary"><I18N>系統通知信箱</I18N></h2>

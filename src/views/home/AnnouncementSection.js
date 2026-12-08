@@ -89,7 +89,7 @@ const AnnouncementSection = ({
                                     className={`col-start-1 row-start-1 min-w-0 self-center ${isActive ? '' : 'invisible'}`}
                                     aria-hidden={!isActive}
                                 >
-                                    <span className="mb-5 inline-block rounded-full bg-secondary/15 px-3 py-1 text-[12px] font-bold leading-4 text-primary">
+                                    <span className="mb-5 inline-block rounded-full bg-[#e7f5df] px-3 py-1 text-[12px] font-bold leading-4 text-[#329500]">
                                         <I18N>{category}</I18N>
                                     </span>
                                     <h2 className="announcement-title mb-4 line-clamp-2 whitespace-pre-line text-[24px] font-bold leading-snug text-primary md:text-[28px]">

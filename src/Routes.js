@@ -3,6 +3,7 @@ import Layout from 'layout/'
 import RequireLogin from 'components/RequireLogin'
 import Seo from 'components/Seo'
 import Course from 'views/pick'
+import MenuPage from 'views/menu-page'
 import React, { lazy } from 'react'
 import { createPath, Navigate, Outlet, useRoutes, useLocation, useParams } from 'react-router-dom'
 
@@ -12,11 +13,11 @@ const ChangePassword = lazy(() => import('views/change-password'))
 const NotFound = lazy(() => import('views/not-found'))
 const PickDetail = lazy(() => import('views/pick-detail'))
 const CourseRegistration = lazy(() => import('views/course-registration'))
+const ProgramInfo = lazy(() => import('views/program-info'))
 const Dashboard = lazy(() => import('views/dashboard'))
 const ExternalTraining = lazy(() => import('views/external-training'))
-const MenuPage = lazy(() => import('views/menu-page'))
 
-const pageWithTitle = (title, page) => <><Seo title={title} gaNope />{page}</>
+const pageWithTitle = (title, page) => <><Seo title={title} />{page}</>
 
 const LegacyCourseRedirect = () => {
     const { id } = useParams()
@@ -65,13 +66,16 @@ const localizedRoutes = [
                 path: 'login',
                 element: pageWithTitle('登入', <Home />)
             },
-            {
-                path: 'forgot-password',
-                element: pageWithTitle('忘記密碼', <ForgotPassword />)
-            },
+            { path: 'forgot-password', element: pageWithTitle('忘記密碼', <ForgotPassword />) },
             {
                 element: <RequireLogin allowChecking />,
-                children: [{ path: 'course', element: pageWithTitle('快速選課', <Course />) }]
+                children: [
+                    { path: 'course', element: pageWithTitle('快速選課', <Course />) },
+                    { path: 'edu-service/:pageId?', element: <MenuPage /> },
+                    { path: 'learning-service/:pageId?', element: <MenuPage /> },
+                    { path: 'tree/:pageId?', element: <MenuPage /> },
+                    { path: 'edu-service-country/:pageId?', element: <MenuPage /> }
+                ]
             },
             {
                 element: <RequireLogin />,
@@ -113,24 +117,16 @@ const localizedRoutes = [
                         element: pageWithTitle('我的學習行事曆', <Dashboard />)
                     },
                     {
+                        path: 'program/:id',
+                        element: pageWithTitle('學程資訊', <ProgramInfo />)
+                    },
+                    {
                         path: 'calendar',
                         element: <LegacyCalendarRedirect />
                     },
                     {
                         path: 'external-training-data',
                         element: pageWithTitle('外訓資料', <ExternalTraining />)
-                    },
-                    {
-                        path: 'tree',
-                        element: <MenuPage />
-                    },
-                    {
-                        path: 'edu-service',
-                        element: <MenuPage />
-                    },
-                    {
-                        path: 'edu-service-country',
-                        element: <MenuPage />
                     }
                 ]
             }

@@ -2,6 +2,7 @@ import { filterLearningHistory, getLearningHistoryYears } from 'adapters/learnin
 import AutoSwitchLink from 'components/AutoSwitchLink'
 import DashboardStatus from 'components/DashboardStatus'
 import I18N, { useTranslate } from 'components/I18N'
+import IconRow from 'components/IconRow'
 import MoreOptionsSelector from 'components/MoreOptionsSelector'
 import PaginatedList from 'components/PaginatedList'
 import Select from 'components/Select'
@@ -19,9 +20,10 @@ const CourseType = ({ value }) => <span className="inline-flex h-5 shrink-0 item
 
 const CourseStatus = ({ value }) => {
     const passed = value === 'pass'
-    const unfinished = value === 'yet' || value === 'yat'
+    const inProgress = value === 'inProgress'
+    const unfinished = inProgress || value === 'yet' || value === 'yat'
     return <span className={`inline-flex min-h-6 shrink-0 items-center rounded-full px-2 text-[11px] font-bold leading-4 xl:text-[12px] ${passed ? 'bg-[#e7f5df] text-[#329500]' : unfinished ? 'bg-[#fff1d8] text-[#db8500]' : 'bg-[#f0f2f5] text-[#556273]'}`}>
-        <I18N>{passed ? '通過' : unfinished ? '未完成' : '—'}</I18N>
+        <I18N>{passed ? '通過' : inProgress ? '進行中' : unfinished ? '未完成' : '—'}</I18N>
     </span>
 }
 
@@ -56,12 +58,7 @@ const HistoryTable = ({ data }) => {
 }
 
 const HistoryMeta = ({ title, value }) => (
-    <div className="flex min-w-0 items-start gap-2 text-[11px] leading-[17px] text-default md:text-[12px] xl:text-[14px] xl:leading-5">
-        <span className="flex h-[1lh] w-3 shrink-0 items-center justify-center" aria-hidden="true">
-            <i className="icon icon-calendar text-[11px] text-secondary" />
-        </span>
-        <span className="min-w-0 break-words"><I18N>{title}</I18N>：{formatTime(value)}</span>
-    </div>
+    <IconRow icon="calendar"><I18N>{title}</I18N>：{formatTime(value)}</IconRow>
 )
 
 const HistoryCards = ({ data }) => {
@@ -74,7 +71,7 @@ const HistoryCards = ({ data }) => {
                 <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
                     <CourseType value={course.type} /><CourseStatus value={course.status} />
                 </div>
-                <h3 title={course.title} className="mb-1.5 overflow-hidden break-words text-[12px] font-bold leading-[17px] text-primary [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:2] md:text-[13px] md:leading-[19px] xl:text-[16px] xl:leading-[22px]">{course.title}</h3>
+                <h3 title={course.title} className="mb-1.5 overflow-hidden break-words text-[12px] font-bold leading-[17px] text-default [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:2] md:text-[13px] md:leading-[19px] xl:text-[16px] xl:leading-[22px]">{course.title}</h3>
                 <div className="mt-auto space-y-0.5 pt-1">
                     <HistoryMeta title={translateText("上課日期")} value={course.start} />
                     <HistoryMeta title={translateText("簽到時間")} value={course.signedAt} />
@@ -90,7 +87,7 @@ const HistoryCards = ({ data }) => {
 export const LearningHistoryResults = ({ data, viewMode }) => viewMode === 'list'
     ? <HistoryTable data={data} /> : <HistoryCards data={data} />
 
-const LearningHistory = ({ courses, status, year, onYearChange, viewMode: preferredViewMode, onViewModeChange, statusContent, label = '學習歷程', resultsComponent = LearningHistoryResults }) => {
+const LearningHistory = ({ courses, status, year, onYearChange, viewMode: preferredViewMode, onViewModeChange, statusContent, resetKey, label = '學習歷程', resultsComponent = LearningHistoryResults }) => {
     const translateText = useTranslate()
     const isDesktopLayout = useMedia('(min-width: 1200px)')
     const [selectedYear, setSelectedYear] = useState(null)
@@ -128,7 +125,7 @@ const LearningHistory = ({ courses, status, year, onYearChange, viewMode: prefer
             <ViewModeToggle ariaLabel={`${label}顯示方式`} value={viewMode} onChange={onViewModeChange || setSelectedViewMode} />
         </div>
         <PaginatedList data={data} component={resultsComponent} componentProps={{ viewMode }}
-            resetKey={activeYear} emptyText={translateText("暫無資料")}
+            resetKey={resetKey ? `${activeYear}:${resetKey}` : activeYear} emptyText={translateText("暫無資料")}
             emptyClassName="rounded-[10px] border border-solid border-[#dce5f0] bg-white py-10 text-center text-[14px] text-[#8292a7]" />
         </>}
     </section>

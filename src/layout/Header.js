@@ -37,7 +37,7 @@ const Header = () => {
                         : 'shadow-none'
                 }`}
             >
-                <div className="header flex h-full w-full items-center justify-between px-[var(--header-inline-padding)]">
+                <div className="header flex h-full w-full items-center justify-between px-[var(--header-inline-padding)] font-bold">
                     <MainComp className="mr-auto z-10 relative shrink-0">
                         <SiteLogo />
                     </MainComp>

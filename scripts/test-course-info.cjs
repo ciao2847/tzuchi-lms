@@ -85,6 +85,9 @@ async function main() {
     await assert.rejects(api.cancelCourseRegistration('85510', signal, 'session-key'),
         error => error.code === 'REGISTRATION_ERROR' && error.message === response.error.message)
     const registration = load('src/lib/courseRegistration.js')
+    const courseHtml = load('src/components/CourseHtml.js', {
+        'components/AutoSwitchLink': ({ children, ...props }) => React.createElement('a', props, children)
+    })
     const { RegistrationDetail } = load('src/views/pick-detail/index.js', {
         'api/courseInfo': api,
         'views/course-registration': { CourseRegistrationDialog: () => null },
@@ -93,19 +96,22 @@ async function main() {
             hooks: { useLocale: () => 'zh-tw' },
             'components/I18N': { translate: value => value }
         }).default,
+        'contexts/DashboardProvider': { DashboardContext: React.createContext({}) },
         'contexts/LoginProvider': { LoginContext: React.createContext({}) },
-        'components/I18N': ({ children }) => children,
-        'components/TitleBlk': () => null,
+        'components/I18N': Object.assign(({ children }) => children, { useTranslate: () => value => value }),
+        'components/TitleBlk': ({ title }) => React.createElement('h1', null, title),
+        'components/Seo': () => null,
+        'lib/courseRegistration': registration,
         'components/Spinner': () => null,
         'components/DashboardStatus': () => null,
-        'components/CourseHtml': load('src/components/CourseHtml.js').default
+        'components/CourseHtml': courseHtml
     })
     const render = course => renderToStaticMarkup(React.createElement(RegistrationDetail, { course }))
     for (const [id, flags] of [['85511', { setFamily: true }], ['85510', { setSuit: true }]]) {
         const registrationHtml = render({ ...fixture, id, signUpCheck: { canRegister: true, ...flags } })
         assert.equal((registrationHtml.match(/<button type="button" class="[^"]+">我要報名<\/button>/g) || []).length, 2)
     }
-    const registeredCourse = { ...fixture, signUpCheck: { canRegister: true, setFamily: true, typeMes: { registered: true, familyString: '眷屬: 蝦' } } }
+    const registeredCourse = { ...fixture, registerdate: '2099-10-31', signUpCheck: { canRegister: true, setFamily: true, typeMes: { registered: true, familyString: '眷屬: 蝦' } } }
     const registeredHtml = render(registeredCourse)
     const renderCancellation = course => renderToStaticMarkup(React.createElement(RegistrationDetail, { course, onCancelled: () => {} }))
     const cancellationHtml = renderCancellation(registeredCourse)
@@ -113,6 +119,22 @@ async function main() {
     assert.match(cancellationHtml, /xl:hidden"><div class="grid w-full grid-cols-2 items-center gap-3"><span[^>]*>您已報名<\/span><button[^>]*bg-\[#e6f5ef\][^>]*>取消報名<\/button>/)
     assert(!renderCancellation({ ...registeredCourse, type: '1' }).includes('>取消報名</button>'))
     assert(!renderCancellation(fixture).includes('>取消報名</button>'))
+    assert.equal(registration.getRegistrationDeadline('2026-10-31'), Date.parse('2026-11-01T00:00:00+08:00'))
+    assert.equal(registration.getRegistrationDeadline('2026/10/31 15:30'), Date.parse('2026-10-31T15:30:00+08:00'))
+    assert(Number.isNaN(registration.getRegistrationDeadline('2026-02-30')))
+    for (const registerdate of ['', '0000-00-00', '2000-01-01']) {
+        assert(!renderCancellation({ ...registeredCourse, registerdate }).includes('>取消報名</button>'))
+    }
+    const originalNow = Date.now
+    const timedCourse = { ...registeredCourse, registerdate: '2026-10-31 15:30' }
+    try {
+        Date.now = () => Date.parse('2026-10-31T15:29:59.999+08:00')
+        assert(renderCancellation(timedCourse).includes('>取消報名</button>'))
+        Date.now = () => Date.parse('2026-10-31T15:30:00+08:00')
+        assert(!renderCancellation(timedCourse).includes('>取消報名</button>'))
+    } finally {
+        Date.now = originalNow
+    }
     assert.equal((registeredHtml.match(/<button type="button" disabled="" class="[^"]*bg-gray-200[^"]*">您已報名<\/button>/g) || []).length, 2)
     assert.match(registeredHtml, /課程連絡人<\/h2><p[^>]*>[^<]+<\/p><\/div><\/section><div[^>]*xl:hidden[^>]*><p[^>]*>眷屬: 蝦<\/p>/)
     assert.equal((registeredHtml.match(/您已報名<\/button><p[^>]*>眷屬: 蝦<\/p>/g) || []).length, 1)
@@ -164,7 +186,7 @@ async function main() {
     assert(html.includes('<ul><li>大綱</li></ul>'))
     assert(!html.includes('<iframe') && !html.includes('min-h-[180px]'))
     assert(!html.includes('<script>'))
-    const CourseHtml = load('src/components/CourseHtml.js').default
+    const CourseHtml = courseHtml.default
     const rich = renderToStaticMarkup(React.createElement(CourseHtml, { html: '<p onclick="alert(1)">第一段<br>換行 &amp; 文字</p><ol><li><strong>重點</strong></li></ol><img src="x" onerror="alert(1)"><svg><script>alert(1)</script></svg><a href="javascript:alert(1)">連結文字</a><style>body{display:none}</style>' }))
     assert(rich.includes('<p>第一段<br/>換行 &amp; 文字</p>'))
     assert(rich.includes('<ol><li><strong>重點</strong></li></ol>'))
@@ -183,7 +205,7 @@ async function main() {
     assert(!html.includes('href=') && html.includes('disabled'))
     html = render({ ...fixture, signUpCheck: {} })
     assert(!html.includes('course_opration.php'))
-    assert(html.includes('disabled'))
+    assert(html.includes('目前不開放報名或進入課程'))
     assert(!html.includes('嬰兒足底採血'))
     console.log('PASS: course info contract, validation, session expiry, real fields, multiple teachers, inline content formatting, unsafe markup removal and desktop/mobile permission actions')
 }

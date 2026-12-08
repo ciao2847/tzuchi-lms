@@ -16,7 +16,8 @@ function load(file, mocks = {}) {
     return mod.exports
 }
 
-const adapter = load('src/adapters/dashboardAdapter.js')
+const programAdapter = load('src/adapters/programAdapter.js')
+const adapter = load('src/adapters/dashboardAdapter.js', { './programAdapter': programAdapter })
 const fixture = {
     announcement: [{ id: 1, title: 'Announcement', date: '2026-10-21' }],
     mail: [{ id: 2, subject: 'Unread', read: '0', body: '<strong>Mail</strong>', created: '2026-10-21' },
@@ -73,7 +74,6 @@ async function main() {
 
     const client = load('src/lib/apiClient.js')
     const auth = load('src/constants/index.js')
-    const programAdapter = load('src/adapters/programAdapter.js')
     const api = load('src/api/dashboard.js', { 'lib/apiClient': client, 'adapters/dashboardAdapter': adapter, 'adapters/programAdapter': programAdapter, 'constants': auth })
     global.fetch = async () => ({ ok: true, json: async () => ({ success: false, error: { code: 'SESSION_EXPIRED' } }) })
     await assert.rejects(api.getProgramInfo('3324', undefined, 'session-key'), error => error.status === 401)

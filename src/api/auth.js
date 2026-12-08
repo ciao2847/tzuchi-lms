@@ -22,8 +22,18 @@ const passwordRequest = async (action, payload, signal, apiKey) => {
     }
 }
 
-export const forgetPassword = async ({ uid, userkey }, signal) =>
-    passwordRequest('forgetPassword', { uid: String(uid || '').trim() }, signal, requireUserKey(userkey))
+export const forgetPassword = async ({ uid, userkey }, signal) => {
+    const apiKey = userkey ? requireUserKey(userkey) : AUTH_API_KEY
+    try {
+        return await passwordRequest('forgetPassword', { uid: String(uid || '').trim() }, signal, apiKey)
+    } catch (error) {
+        if (!userkey && (error.status === 401 ||
+            (error.status === 403 && !error.code))) {
+            error.message = '目前無法免登入寄送通知信。請聯絡上方所列的院區教學部。'
+        }
+        throw error
+    }
+}
 
 export const keepPassword = async ({ uid, userkey }, signal) =>
     passwordRequest('keepPassword', { uid: String(uid || '').trim() }, signal, requireUserKey(userkey))

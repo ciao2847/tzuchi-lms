@@ -12,18 +12,19 @@ const LearningSummarySection = ({
     const translateText = useTranslate()
     const { name = '' } = user
     const { data, status } = useContext(DashboardContext)
-    const cardColors = 'border border-solid border-[#dfe7f1] bg-[#f8fbff]'
+    const completed = new Set(data.passed.map(course => course.id))
+    const total = new Set([...completed, ...data.history.map(course => course.id), ...data.coming.map(course => course.id)]).size
     const stats = [
-        { id: 'upcoming', label: '待上課', value: data.coming.length, className: 'text-[#d96d21]' },
-        { id: 'in-progress', label: '進行中學程', value: data.programs.inProgress.length, className: 'text-primary' },
-        { id: 'completed', label: '已完成課程', value: data.passed.length, className: 'text-success' }
+        { id: 'upcoming', label: '待上課', count: data.coming.length, color: 'text-[#d96d21]' },
+        { id: 'programs', label: '進行中學程', count: data.programs.inProgress.length, color: 'text-primary', href: '/dashboard?programs=1#learning-history' },
+        { id: 'completed', label: '已完成課程', count: `${completed.size} / ${total}`, color: 'text-success' }
     ]
+    const cardColors = 'border border-solid border-[#dfe7f1] bg-[#f8fbff]'
     const recent = [...data.coming].filter(course => course.start).sort((a, b) => a.start.localeCompare(b.start))[0]
     const title = recent?.title || '暫無資料'
     const dateTime = recent?.start || ''
     const displayTime = dateTime.replace('T', ' ') + (recent?.end ? ` ～ ${recent.end.replace('T', ' ')}` : '')
     const sectionClass = `flex min-h-[480px] min-w-0 flex-col justify-center rounded-[20px] border border-solid border-gray-200 bg-white/95 p-5 shadow-sm sm:min-h-[440px] sm:p-6 lg:min-h-[480px] xl:min-h-[440px] ${className}`
-    const actionsClass = 'grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2'
 
     if (status === 'loading' || status === 'idle') return <section
         className={sectionClass} aria-label={translateText("我的學習摘要")} aria-busy="true"
@@ -57,20 +58,21 @@ const LearningSummarySection = ({
             </header>
 
             {status !== 'loading' && status !== 'success' && <DashboardStatus />}
-            <ul className="mb-4 grid grid-cols-3 gap-2" aria-label={translateText("學習狀態")}>
-                {stats.map(({ className: statClassName, id, label, value }) => (
-                    <li
-                        key={id}
-                        className={`flex min-w-0 flex-col items-center justify-center rounded-[8px] px-2 py-3 text-center ${cardColors} ${statClassName}`}
-                    >
-                        <strong className="text-[22px] font-bold leading-7">
-                            {status === 'success' ? value : '—'}
-                        </strong>
-                        <span className="mt-0.5 text-[12px] font-bold leading-4">
+            <ul className="mb-4 grid grid-cols-3 gap-2" aria-label={translateText('學習狀態')}>
+                {stats.map(({ id, label, count, color, href }) => {
+                    const className = `flex h-full min-w-0 flex-col items-center justify-center rounded-[8px] px-2 py-3 text-center ${cardColors} ${color}`
+                    const content = <>
+                        <strong className="text-[22px] font-bold leading-7">{status === 'success' ? count : '—'}</strong>
+                        <span className="mt-0.5 inline-flex items-center gap-1 text-[12px] font-bold leading-4">
                             <I18N>{label}</I18N>
+                            {href && <i className="icon icon-arrow-right shrink-0 text-[10px]" aria-hidden="true" />}
                         </span>
+                    </>
+                    return <li key={id} className="min-w-0">
+                        {href ? <AutoSwitchLink href={href} className={className}>{content}</AutoSwitchLink>
+                            : <div className={className}>{content}</div>}
                     </li>
-                ))}
+                })}
             </ul>
 
             <article className={`mb-5 min-h-[128px] rounded-[10px] p-4 ${cardColors}`}>
@@ -89,28 +91,12 @@ const LearningSummarySection = ({
                 </p>
             </article>
 
-            <div className={actionsClass}>
-                <AutoSwitchLink
-                    href="/dashboard"
-                    className="inline-flex min-h-10 items-center justify-center gap-2 rounded-[6px] bg-main px-3 py-2 text-center text-[13px] font-bold leading-5 text-white transition-colors hover:bg-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                >
-                    <i
-                        className="icon icon-calendar text-[14px]"
-                        aria-hidden="true"
-                    />
-                    <I18N>我的學習行事曆</I18N>
-                </AutoSwitchLink>
-                <AutoSwitchLink
-                    href="/course"
-                    className="inline-flex min-h-10 items-center justify-center gap-2 rounded-[6px] border border-solid border-main bg-white px-3 py-2 text-center text-[13px] font-bold leading-5 text-main transition-colors hover:bg-main hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                >
-                    <i
-                        className="icon icon-pencil text-[14px]"
-                        aria-hidden="true"
-                    />
-                    <I18N>快速選課</I18N>
-                </AutoSwitchLink>
-            </div>
+            <AutoSwitchLink
+                href="/forgot-password"
+                className="inline-flex min-h-10 items-center justify-center rounded-[6px] bg-main px-3 py-2 text-center text-[13px] font-bold leading-5 text-white transition-colors hover:bg-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            >
+                <I18N>忘記密碼</I18N>
+            </AutoSwitchLink>
         </section>
     )
 }

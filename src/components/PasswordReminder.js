@@ -7,7 +7,7 @@ import { stripLocalePrefix } from 'hooks/useLocale'
 import { LoginContext } from 'contexts/LoginProvider'
 import { keepPassword } from 'api/auth'
 
-const ReminderDialog = ({ user, retrySession, expireSession }) => {
+const ReminderDialog = ({ user, markPasswordChanged, expireSession }) => {
     const translateText = useTranslate()
     const dialog = useRef(null)
     const request = useRef(null)
@@ -34,7 +34,7 @@ const ReminderDialog = ({ user, retrySession, expireSession }) => {
         setError('')
         try {
             await keepPassword({ uid: user.id, userkey: user.userkey }, controller.signal)
-            if (!controller.signal.aborted) await retrySession()
+            if (!controller.signal.aborted) markPasswordChanged(user.id)
         } catch (error) {
             if (controller.signal.aborted) return
             if (error.status === 401) expireSession()
@@ -79,7 +79,7 @@ const PasswordReminder = () => {
     const { pathname } = useLocation()
     if (!isLogin || !user.id || user.changepassword !== 'Y' || stripLocalePrefix(pathname) === '/change-password') return null
 
-    return <ReminderDialog key={user.id} user={user} retrySession={retrySession} expireSession={expireSession} />
+    return <ReminderDialog key={user.id} user={user} markPasswordChanged={markPasswordChanged} expireSession={expireSession} />
 }
 
 export default PasswordReminder

@@ -41,8 +41,15 @@ async function main() {
     }
     await assert.rejects(api.changePassword({ uid: 'TEST' }), { status: 401 })
     await assert.rejects(api.keepPassword({ uid: 'TEST' }), { status: 401 })
-    await assert.rejects(api.forgetPassword({ uid: 'TEST' }), { status: 401 })
     assert.equal(requests.length, 3)
+    await api.forgetPassword({ uid: ' TEST ' }, signal)
+    assert.equal(requests[3].headers['X-API-Key'], 'test-key')
+    assert.deepEqual(JSON.parse(requests[3].body), { uid: 'TEST' })
+    status = 403
+    response = { statusCode: 403, errorMessage: 'Missing permission: tzuchiAPI' }
+    await assert.rejects(api.forgetPassword({ uid: 'TEST' }), { status: 403, message: '目前無法免登入寄送通知信。請聯絡上方所列的院區教學部。' })
+    response = { success: false, error: { code: 'DATA_EMPTY', message: '無資料' } }
+    await assert.rejects(api.forgetPassword({ uid: 'TEST' }), { status: 403, code: 'DATA_EMPTY', message: '無資料，請確認身分證字號。' })
     for (const code of ['DATA_EMPTY', 'LDAP_PWD_CHANGE_ERROR', 'PWD_CHANGE_ERROR', 'SESSION_USER_ERROR', 'SESSION_EXPIRED']) {
         response = { success: false, error: { code, message: code === 'DATA_EMPTY' ? '無資料' : undefined, fields: {} } }
         for (status of [200, 403]) {
@@ -52,13 +59,17 @@ async function main() {
             await assert.rejects(request, error => error.code === code && !error.message.includes('HTTP') && (code !== 'SESSION_EXPIRED' || error.status === 401) && (status !== 403 || code === 'SESSION_EXPIRED' || error.status === 403))
         }
     }
-    let calls = 0, resolveRequest, resets = 0
+    let calls = 0, resolveRequest, resets = 0, refreshes = 0, isLogin = false
+    const dashboardContext = { refresh: () => { refreshes++ } }
+    const loginContext = {}
     const state = []
-    let isLogin = false
     const Page = load('src/views/forgot-password/index.js', {
-        react: { ...React, useContext: () => ({ isLogin, user: isLogin ? { userkey: 'session-key' } : {} }), useId: () => 'test', useRef: value => ({ current: value }), useState: value => [value, next => state.push(next)] },
-        'api/auth': { forgetPassword: payload => { calls++; assert.deepEqual(payload, { uid: 'TEST', userkey: 'session-key' }); return new Promise(resolve => { resolveRequest = resolve }) } },
-        'contexts/LoginProvider': { LoginContext: {} },
+        react: { ...React, useContext: context => context === dashboardContext ? dashboardContext : { isLogin, user: isLogin ? { userkey: 'session-key' } : {} }, useId: () => 'test', useRef: value => ({ current: value }), useState: value => [value, next => state.push(next)] },
+        'api/auth': { forgetPassword: payload => { calls++; assert.deepEqual(payload, { uid: 'TEST', userkey: isLogin ? 'session-key' : undefined }); return new Promise(resolve => { resolveRequest = resolve }) } },
+        'contexts/LoginProvider': { LoginContext: loginContext },
+        'contexts/DashboardProvider': { DashboardContext: dashboardContext },
+        'components/I18N': Object.assign(({ children }) => children, { useTranslate: () => value => value }),
+        'components/Spinner': () => null,
         'components/AutoSwitchLink': () => null
     }).default
     function find(node) {
@@ -67,8 +78,6 @@ async function main() {
         for (const child of React.Children.toArray(node.props.children)) { const result = find(child); if (result) return result }
         return null
     }
-    assert.equal(find(Page()), null)
-    isLogin = true
     const form = find(Page())
     const html = require('react-dom/server').renderToStaticMarkup(form)
     assert.equal((html.match(/<input\b/g) || []).length, 1)
@@ -86,6 +95,12 @@ async function main() {
         await pending
         assert.equal(resets, 1)
         assert.ok(state.includes(true))
+        assert.equal(refreshes, 0)
+        isLogin = true
+        const signedInRequest = find(Page()).props.onSubmit(event)
+        resolveRequest({ success: true })
+        await signedInRequest
+        assert.equal(refreshes, 1)
     } finally { global.FormData = originalFormData }
     console.log('PASS: password API payloads, headers, cookies, error codes, session expiry and forgot-password submission')
 }

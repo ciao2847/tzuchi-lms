@@ -1,12 +1,267 @@
-import React from 'react'
-import { useLocation } from 'react-router-dom'
-import { stripLocalePrefix } from 'hooks/useLocale'
-import TitleBlk from 'components/TitleBlk'
+import I18N, { useTranslate } from 'components/I18N'
 import Seo from 'components/Seo'
-import AttendanceInquiry from './AttendanceInquiry'
+import Spinner from 'components/Spinner'
+import TitleBlk from 'components/TitleBlk'
+import { LoginContext } from 'contexts/LoginProvider'
+import useBodyScrollLock from 'hooks/useBodyScrollLock'
+import useLocale, { localizedHref, stripLocalePrefix } from 'hooks/useLocale'
+import React, { useCallback, useContext, useId, useLayoutEffect, useRef, useState } from 'react'
+import { Navigate, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import TeachingHistory from './TeachingHistory'
 
-const createPage = ({ group, icon, section, title, Content, contentWidthClassName }) => ({
+const LEGACY_ORIGIN = process.env.NODE_ENV === 'development' ? '' : 'http://10.2.10.236:8064'
+const TRAINING_LIST_ROUTE = '/learning-service/external-training-data'
+const TRAINING_FORM_PATH = 'training/#addOuter'
+
+const LegacyContent = ({ path, title, onClose }) => {
+    const translateText = useTranslate()
+    const [legacyDocument, setLegacyDocument] = useState(undefined)
+    const frameRef = useRef(null)
+    const url = `${LEGACY_ORIGIN}/tzuchi/edurd/${path}`
+    const inlineTrainingForm = path === TRAINING_FORM_PATH
+
+    useLayoutEffect(() => {
+        if (!legacyDocument) return undefined
+
+        const frame = frameRef.current
+        const { body, compatMode, defaultView } = legacyDocument
+        const main = body.querySelector('main.main')
+        let animationFrameId = null
+        const resizeFrame = () => {
+            animationFrameId = null
+            const height = Math.ceil(Math.max(
+                320,
+                body.getBoundingClientRect().bottom + (defaultView?.scrollY || 0),
+                compatMode === 'CSS1Compat' ? body.scrollHeight : 0
+            ))
+            const nextHeight = `${height}px`
+            if (frame.style.height !== nextHeight) frame.style.height = nextHeight
+        }
+
+        const observer = new ResizeObserver(() => {
+            if (animationFrameId === null) {
+                animationFrameId = window.requestAnimationFrame(resizeFrame)
+            }
+        })
+        observer.observe(body)
+        if (main) observer.observe(main)
+        resizeFrame()
+
+        const closeTrainingForm = event => {
+            if (!event.target.closest?.('[data-lms-inline-training-form] .modalCancel')) return
+            event.preventDefault()
+            event.stopPropagation()
+            onClose()
+        }
+        const closeOnEscape = event => {
+            if (event.key !== 'Escape' || event.defaultPrevented || !event.target.closest?.('[data-lms-inline-training-form]')) return
+            event.preventDefault()
+            onClose()
+        }
+        if (onClose) {
+            legacyDocument.addEventListener('click', closeTrainingForm, true)
+            legacyDocument.addEventListener('keydown', closeOnEscape)
+        }
+
+        return () => {
+            observer.disconnect()
+            if (animationFrameId !== null) window.cancelAnimationFrame(animationFrameId)
+            if (onClose) {
+                legacyDocument.removeEventListener('click', closeTrainingForm, true)
+                legacyDocument.removeEventListener('keydown', closeOnEscape)
+            }
+        }
+    }, [legacyDocument, onClose])
+
+    const handleLoad = ({ currentTarget }) => {
+        const document = currentTarget.contentDocument
+        if (!document?.body || !document.location?.pathname.startsWith('/tzuchi/edurd/')) {
+            setLegacyDocument(null)
+            return
+        }
+
+        if (inlineTrainingForm) {
+            const form = document.querySelector('#courseCategoryTree')?.closest('.modal-content')
+            if (!form) {
+                setLegacyDocument(null)
+                return
+            }
+            form.setAttribute('data-lms-inline-training-form', '')
+            for (let parent = form.parentElement; parent; parent = parent.parentElement) {
+                parent.setAttribute('data-lms-inline-training-path', '')
+                if (parent === document.body) break
+            }
+        }
+
+        const background = window.getComputedStyle(currentTarget).backgroundColor
+        const styles = document.createElement('style')
+        styles.textContent = `
+            .top-navbar, .footer-tzu, #back-top, .back-top,
+            a:has(img[src*="/button-top-back.png"]), img[src*="/button-top-back.png"] {
+                display: none !important;
+            }
+            html, body, main.main {
+                background: ${background} !important;
+                height: auto !important;
+                min-height: 0 !important;
+            }
+            html { overflow-x: auto !important; overflow-y: hidden !important; }
+            body { margin: 0 !important; padding: 0 !important; }
+            main.main { margin-top: 0 !important; padding-inline: 0 !important; }
+            main.main, main.main > .div-center {
+                box-sizing: border-box !important;
+                width: 100% !important;
+                min-width: 0 !important;
+                max-width: none !important;
+                margin-inline: 0 !important;
+            }
+            body[data-lms-inline-training-path] [data-lms-inline-training-path] {
+                display: block !important;
+                position: static !important;
+                visibility: visible !important;
+                opacity: 1 !important;
+                transform: none !important;
+                width: 100% !important;
+                max-width: none !important;
+                height: auto !important;
+                min-height: 0 !important;
+                overflow: visible !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                border: 0 !important;
+                background: none !important;
+                box-shadow: none !important;
+            }
+            [data-lms-inline-training-form] {
+                box-sizing: border-box !important;
+                position: static !important;
+                transform: none !important;
+                width: 100% !important;
+                max-width: none !important;
+                margin: 0 !important;
+                border: 0 !important;
+                box-shadow: none !important;
+            }
+            [data-lms-inline-training-form] .modalClose {
+                display: none !important;
+            }
+            [data-lms-inline-training-path] > :not(
+                [data-lms-inline-training-path], [data-lms-inline-training-form], .modal.show, dialog[open], .swal-overlay--show-modal
+            ) {
+                display: none !important;
+            }
+        `
+        document.head.append(styles)
+        setLegacyDocument(document)
+    }
+
+    return (
+        <div className={inlineTrainingForm ? 'min-w-0' : 'page-content-width'}>
+            {legacyDocument === undefined && <Spinner block className="min-h-[320px]" />}
+            <iframe
+                ref={frameRef}
+                src={url}
+                title={translateText(title)}
+                onLoad={handleLoad}
+                hidden={!legacyDocument}
+                className="min-h-[320px] w-full border-0 bg-content"
+            />
+            {legacyDocument === null && (
+                <div role="status" className="my-4 rounded-[8px] border border-solid border-[#ffdfe4] bg-[#fff2f4] px-4 py-8 text-center text-danger">
+                    <h2 className="mb-2 text-[22px] font-bold leading-8 md:text-[24px]">
+                        <I18N>權限錯誤</I18N>
+                    </h2>
+                    <p className="text-[16px] leading-7 md:text-[18px] md:leading-8">
+                        <I18N>若認為不應出現此訊息</I18N>
+                        <br />
+                        <I18N>請聯絡各院教學部</I18N>
+                    </p>
+                </div>
+            )}
+        </div>
+    )
+}
+
+const TrainingFormDialog = ({ onClose }) => {
+    const titleId = useId()
+    const dialogRef = useRef(null)
+    const translateText = useTranslate()
+    useBodyScrollLock(true, titleId)
+
+    useLayoutEffect(() => {
+        const dialog = dialogRef.current
+        dialog.showModal()
+        return () => dialog.close()
+    }, [])
+
+    return (
+        <dialog
+            ref={dialogRef}
+            aria-labelledby={titleId}
+            className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-[980px] overflow-hidden border border-solid border-[#dce5f0] bg-white p-0 text-default shadow-xl backdrop:bg-[#061f42]/65"
+            onCancel={event => {
+                event.preventDefault()
+                onClose()
+            }}
+        >
+            <div className="flex max-h-[calc(100dvh-2rem)] flex-col">
+                <header className="flex shrink-0 items-center justify-between gap-4 border-b border-solid border-[#dce5f0] bg-[#f6f9fe] px-4 py-3 md:px-6">
+                    <h2 id={titleId} className="text-[18px] font-bold text-primary">
+                        <I18N>填寫外訓資料</I18N>
+                    </h2>
+                    <button
+                        type="button"
+                        aria-label={translateText('關閉')}
+                        className="flex size-9 shrink-0 items-center justify-center text-primary hover:bg-[#e5edf8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary"
+                        onClick={onClose}
+                    >
+                        <i className="icon icon-close" aria-hidden="true" />
+                    </button>
+                </header>
+                <div className="min-h-0 overflow-y-auto overscroll-contain">
+                    <LegacyContent path={TRAINING_FORM_PATH} title="填寫外訓資料" onClose={onClose} />
+                </div>
+            </div>
+        </dialog>
+    )
+}
+
+const ExternalTrainingList = () => {
+    const [searchParams, setSearchParams] = useSearchParams()
+    const [revision, setRevision] = useState(0)
+    const formOpen = searchParams.get('addOuter') === '1'
+    const closeForm = useCallback(() => {
+        setSearchParams(previous => {
+            const next = new URLSearchParams(previous)
+            next.delete('addOuter')
+            return next
+        }, { replace: true })
+        setRevision(previous => previous + 1)
+    }, [setSearchParams])
+
+    return (
+        <>
+            <div className="page-content-width flex justify-end pt-3 pb-0">
+                <button
+                    type="button"
+                    aria-haspopup="dialog"
+                    className="bg-main px-4 p-2 text-[14px] font-bold text-white hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                    onClick={() => {
+                        const next = new URLSearchParams(searchParams)
+                        next.set('addOuter', '1')
+                        setSearchParams(next, { replace: true })
+                    }}
+                >
+                    <I18N>填寫外訓資料</I18N>
+                </button>
+            </div>
+            <LegacyContent key={revision} path="training/" title="外訓資料" />
+            {formOpen && <TrainingFormDialog onClose={closeForm} />}
+        </>
+    )
+}
+
+const createPage = ({ group, icon, section, title, Content, legacyPath }) => ({
     breadcrumbs: [
         { title: section },
         ...(group ? [{ title: group }] : []),
@@ -15,22 +270,23 @@ const createPage = ({ group, icon, section, title, Content, contentWidthClassNam
     icon,
     title,
     Content,
-    contentWidthClassName
+    legacyPath
 })
 
 const MENU_PAGES = {
-    '/tree': {
+    '/learning-service': {
         default: createPage({
             section: '學習服務',
             title: '學習服務',
             icon: 'doc'
         }),
-        // 'external-training-form': createPage({
-        //     section: '學習服務',
-        //     group: '外訓計畫',
-        //     title: '填寫外訓資料',
-        //     icon: 'adv'
-        // })
+        'external-training-data': createPage({
+            section: '學習服務',
+            group: '外訓計畫',
+            title: '外訓資料',
+            icon: 'doc',
+            Content: ExternalTrainingList
+        })
     },
     '/edu-service': {
         default: createPage({
@@ -85,7 +341,8 @@ const MENU_PAGES = {
             section: '教學服務',
             group: '申請服務',
             title: '教師聘任申請',
-            icon: 'avatar'
+            icon: 'avatar',
+            legacyPath: 'cfd_hire/'
         })
     },
     '/edu-service-country': {
@@ -97,57 +354,88 @@ const MENU_PAGES = {
         'new-management-reports': createPage({
             section: '管理服務',
             group: '主管報表',
-            title: '新增管理報表(部分報表)',
-            icon: 'category'
+            title: '新總管理報表',
+            icon: 'category',
+            legacyPath: 'reports/'
         }),
         'attendance-inquiry': createPage({
             section: '管理服務',
             group: '主管報表',
-            title: '簽到退查詢',
+            title: '簽報退查詢',
             icon: 'square-clock',
-            Content: AttendanceInquiry,
-            contentWidthClassName: 'attendance-content-width'
+            legacyPath: 'lmsmgt2/'
         }),
         permissions: createPage({
             section: '管理服務',
             group: '管理功能',
             title: '權限設定',
-            icon: 'lock'
+            icon: 'lock',
+            legacyPath: 'management/authsetting.php'
         }),
         'other-reports': createPage({
             section: '管理服務',
             group: '管理功能',
             title: '其他報表',
-            icon: 'list'
+            icon: 'list',
+            legacyPath: 'management/'
         }),
         announcements: createPage({
             section: '管理服務',
             group: '管理功能',
             title: '公告管理',
-            icon: 'speaker'
+            icon: 'speaker',
+            legacyPath: 'announcement/'
         }),
         'teaching-rewards': createPage({
             section: '管理服務',
             group: '管理功能',
             title: '教學獎勵管理',
-            icon: 'gift'
+            icon: 'gift',
+            legacyPath: 'apply/bonus/'
         })
     }
 }
 
 const Page = () => {
-    const { hash, pathname } = useLocation()
-    const pagePath = stripLocalePrefix(pathname)
-    const pageGroup = MENU_PAGES[pagePath] || MENU_PAGES['/tree']
-    const pageId = decodeURIComponent(hash.replace(/^#/, ''))
-    const { breadcrumbs, icon, title, Content, contentWidthClassName } = pageGroup[pageId] || pageGroup.default
+    const { hash, pathname, search, state } = useLocation()
+    const { pageId } = useParams()
+    const locale = useLocale()
+    const { sessionStatus } = useContext(LoginContext)
+    const [, group] = stripLocalePrefix(pathname).split('/')
+    if (group === 'tree') {
+        const destination = pathname.replace(/\/tree(?=\/|$)/, '/learning-service')
+        return <Navigate to={{ pathname: destination, search, hash }} replace state={state} />
+    }
+
+    const pageGroup = MENU_PAGES[`/${group}`]
+    const isKnownPage = id => id !== 'default' && Object.hasOwn(pageGroup, id)
+    const legacyPage = hash.slice(1)
+
+    if (group === 'learning-service' && (pageId || legacyPage) === 'external-training-form') {
+        const params = new URLSearchParams(search)
+        params.set('addOuter', '1')
+        return <Navigate to={localizedHref(`${TRAINING_LIST_ROUTE}?${params}`, locale)} replace state={state} />
+    }
+
+    if (!pageId && isKnownPage(legacyPage)) {
+        return <Navigate to={{ pathname: `${pathname.replace(/\/+$/, '')}/${legacyPage}`, search }} replace state={state} />
+    }
+    if (pageId && !isKnownPage(pageId)) {
+        return <Navigate to={localizedHref('/404', locale)} replace />
+    }
+
+    const { breadcrumbs, icon, title, Content, legacyPath } = pageId ? pageGroup[pageId] : pageGroup.default
+    const content = legacyPath
+        ? <LegacyContent key={pageId} path={legacyPath} title={title} />
+        : Content && <Content />
 
     return (
         <div className="min-h-[calc(100dvh-48px)] pt-[var(--header-height)]">
-            <Seo title={title} gaNope />
-            <TitleBlk title={title} icon={icon} breadcrumbs={breadcrumbs}
-                contentWidthClassName={contentWidthClassName} />
-            {Content && <Content />}
+            <Seo title={title} />
+            <TitleBlk title={title} icon={icon} breadcrumbs={breadcrumbs} />
+            {content && (sessionStatus === 'checking'
+                ? <Spinner block className="min-h-[320px]" />
+                : content)}
         </div>
     )
 }

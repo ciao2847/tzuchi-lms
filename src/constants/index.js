@@ -16,7 +16,7 @@ export const MENU_CONFIG = [
     {
         id: 'learning-service',
         title: '學習服務',
-        url: '/tree',
+        url: '/learning-service',
         mobileIcon: 'doc',
         indicator: 'down',
         submenuWidth: 280,
@@ -75,16 +75,13 @@ export const MENU_CONFIG = [
             {
                 id: 'external-training-data',
                 title: '外訓資料',
-                // Temporarily use the existing service; keep the local page and dialogs for later.
-                url: 'https://nlms.tzuchi.com.tw/tzuchi/edurd/training/',
-                isLinkOut: true
+                url: '/learning-service/external-training-data'
             },
-            {
+            /* {
                 id: 'external-training-form',
                 title: '填寫外訓資料',
-                url: 'https://nlms.tzuchi.com.tw/tzuchi/edurd/training/#addOuter',
-                isLinkOut: true
-            }
+                url: '/learning-service/external-training-data?addOuter=1'
+            } */
         ]
     },
     {
@@ -156,8 +153,7 @@ export const MENU_CONFIG = [
             {
                 id: 'teacher-appointment-application',
                 title: '教師聘任申請',
-                url: 'https://nlms.tzuchi.com.tw/tzuchi/edurd/cfd_hire/',
-                isLinkOut: true
+                url: '/edu-service/teacher-appointment-application'
             }
         ]
     },
@@ -178,15 +174,13 @@ export const MENU_CONFIG = [
             {
                 id: 'new-management-reports',
                 title: '新總管理報表',
-                url: 'https://nlms.tzuchi.com.tw/tzuchi/edurd/reports/',
-                isLinkOut: true,
+                url: '/edu-service-country/new-management-reports',
                 mobileIcon: 'category'
             },
             {
                 id: 'attendance-inquiry',
-                title: '簽到退查詢',
-                url: 'https://nlms.tzuchi.com.tw/tzuchi/edurd/lmsmgt2/',
-                isLinkOut: true,
+                title: '簽報退查詢',
+                url: '/edu-service-country/attendance-inquiry',
                 mobileIcon: 'square-clock'
             },
             {
@@ -198,29 +192,25 @@ export const MENU_CONFIG = [
             {
                 id: 'permissions',
                 title: '權限設定',
-                url: 'https://nlms.tzuchi.com.tw/tzuchi/edurd/management/authsetting.php',
-                isLinkOut: true,
+                url: '/edu-service-country/permissions',
                 mobileIcon: 'lock'
             },
             {
                 id: 'other-reports',
                 title: '其他報表',
-                url: 'https://nlms.tzuchi.com.tw/tzuchi/edurd/management/',
-                isLinkOut: true,
+                url: '/edu-service-country/other-reports',
                 mobileIcon: 'list'
             },
             {
                 id: 'announcements',
                 title: '公告管理',
-                url: 'https://nlms.tzuchi.com.tw/tzuchi/edurd/announcement/',
-                isLinkOut: true,
+                url: '/edu-service-country/announcements',
                 mobileIcon: 'speaker'
             },
             {
                 id: 'teaching-rewards',
                 title: '教學獎勵管理',
-                url: 'https://nlms.tzuchi.com.tw/tzuchi/edurd/apply/bonus/',
-                isLinkOut: true,
+                url: '/edu-service-country/teaching-rewards',
                 mobileIcon: 'gift'
             }
         ]
@@ -268,7 +258,7 @@ export const MENU_CONFIG = [
             {
                 id: 'feedback',
                 title: '問題反饋',
-                url: 'https://www.surveycake.com/s/z9Agx',
+                url: 'https://forms.gle/y4CGn2Vb73kqKKNbA',
                 isLinkOut: true
             },
             {

@@ -1,6 +1,7 @@
 import { getExternalHistory } from 'api/externalHistory'
 import AutoSwitchLink from 'components/AutoSwitchLink'
 import I18N, { useTranslate } from 'components/I18N'
+import IconRow from 'components/IconRow'
 import React from 'react'
 import AnnualLearningHistory from './AnnualLearningHistory'
 
@@ -58,11 +59,11 @@ const Attachments = ({ files }) => {
 }
 const columns = [
     ['課程名稱', record => record.coursename], ['假別', record => record.pubCost || '—'],
-    ['開始時間', record => displayDate(record.startTime), 'icon-calendar'],
-    ['結束時間', record => displayDate(record.endTime), 'icon-calendar'],
-    ['時數', record => record.cost ?? '—', 'icon-time'], ['狀態', record => <Status value={record.status} />],
-    ...[['上課', 'resource', 'icon-doc'], ['測驗', 'quiz', 'icon-doc'], ['滿意度', 'feedback', 'icon-calendar'], ['心得', 'haslearned', 'icon-calendar'], ['工作計畫', 'plan', 'icon-doc'], ['轉訓', 'transfer', 'icon-doc']].map(([title, key, icon]) => [title, (record, compact) => <Progress value={record[key]} title={title} course={record.coursename} compact={compact} />, icon]),
-    ['附件', record => <Attachments files={record.file} />, 'icon-doc']
+    ['開始時間', record => displayDate(record.startTime), 'calendar'],
+    ['結束時間', record => displayDate(record.endTime), 'calendar'],
+    ['時數', record => record.cost ?? '—', 'time'], ['狀態', record => <Status value={record.status} />],
+    ...[['上課', 'resource', 'doc'], ['測驗', 'quiz', 'doc'], ['滿意度', 'feedback', 'calendar'], ['心得', 'haslearned', 'calendar'], ['工作計畫', 'plan', 'doc'], ['轉訓', 'transfer', 'doc']].map(([title, key, icon]) => [title, (record, compact) => <Progress value={record[key]} title={title} course={record.coursename} compact={compact} />, icon]),
+    ['附件', record => <Attachments files={record.file} />, 'doc']
 ]
 const cardFields = columns.filter(([, , icon]) => icon)
 
@@ -81,10 +82,7 @@ export const ExternalHistoryResults = ({ data, viewMode }) => {
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2"><span className="rounded-full bg-[#eaf3ff] px-2 py-0.5 text-[11px] leading-4 text-secondary">{record.pubCost || translateText("外訓")}</span><Status value={record.status} compact /></div>
         <h3 className="mb-2 break-words text-[15px] font-bold leading-5">{record.coursename}</h3>
         <dl className="space-y-1 text-[12px] leading-[18px] text-default">{cardFields.map(([title, render, icon]) => <div key={title} className="flex items-start gap-1">
-            <dt className="flex shrink-0 items-start gap-1.5 !whitespace-nowrap">
-                <span className="flex h-[1lh] w-3 shrink-0 items-center justify-center" aria-hidden="true"><i className={`icon ${icon} text-[11px] text-blue-light`} /></span>
-                <span>{title}：</span>
-            </dt>
+            <IconRow as="dt" icon={icon} className="shrink-0 gap-1.5 !whitespace-nowrap">{title}：</IconRow>
             <dd className="min-w-0 break-words">{render(record, true)}</dd>
         </div>)}</dl>
     </li>)}</ul>

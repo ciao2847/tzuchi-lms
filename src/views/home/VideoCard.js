@@ -1,6 +1,7 @@
-import I18N from 'components/I18N'
+import I18N, { useTranslate } from 'components/I18N'
 import React from 'react'
 import AutoSwitchLink from 'components/AutoSwitchLink'
+import IconRow from 'components/IconRow'
 import ThumbFrame from 'components/ThumbFrame'
 
 const VideoCard = ({
@@ -8,6 +9,7 @@ const VideoCard = ({
     showDetails = false,
     thumbnailClassName = '!h-0 !pb-[56.25%]'
 }) => {
+    const translateText = useTranslate()
     const { title, image, link, isLinkOut, date, lecturer } = video
 
     return (
@@ -32,12 +34,20 @@ const VideoCard = ({
             >
                 {title}
             </h3>
-            {showDetails && (
+            {showDetails && (date || lecturer) && (
                 <div className="mt-2 space-y-1 text-[12px] leading-5 text-secondary transition-colors group-hover:text-main md:text-[14px]">
-                    <p data-single-line title={`日期：${date || ''}`}>
-                        <I18N>日期：</I18N><time dateTime={date}>{date}</time>
-                    </p>
-                    <p data-single-line title={`講師：${lecturer || ''}`}><I18N>講師：</I18N>{lecturer}</p>
+                    {date && (
+                        <IconRow icon="calendar" className="gap-2" singleLine title={`${translateText('日期')}：${date}`}>
+                            <span className="sr-only"><I18N>日期：</I18N></span>
+                            <time dateTime={date}>{date}</time>
+                        </IconRow>
+                    )}
+                    {lecturer && (
+                        <IconRow icon="avatar" className="gap-2" singleLine title={`${translateText('講師')}：${lecturer}`}>
+                            <span className="sr-only"><I18N>講師：</I18N></span>
+                            {lecturer}
+                        </IconRow>
+                    )}
                 </div>
             )}
         </AutoSwitchLink>

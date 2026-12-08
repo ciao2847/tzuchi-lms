@@ -1,16 +1,3 @@
-import ReactGA_4 from 'react-ga4'
-
-const isDev = process.env.NODE_ENV === 'development'
-export const sendGA = ({ path, title, isListPage = false }) => {
-    if (isDev) {
-        console.info(`${isListPage ? 'list-page ' : ''}${title} ${path}`)
-    }
-    ReactGA_4.send({
-        hitType: 'pageview',
-        page: path,
-        page_title: title
-    })
-}
 export const formatTime = (date) => {
     return `${date.getFullYear().toString()}-${(date.getMonth() + 1)
         .toString()

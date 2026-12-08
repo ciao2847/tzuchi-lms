@@ -1,7 +1,7 @@
-import I18N from 'components/I18N'
-import React from 'react'
 import AutoSwitchLink from 'components/AutoSwitchLink'
+import I18N from 'components/I18N'
 import useLocale from 'hooks/useLocale'
+import React from 'react'
 
 const CONFIG = [
     {
@@ -40,8 +40,8 @@ const CONFIG = [
     {
         icon: '/images/index/entrance-06.png',
         size: 'w-[48px] md:w-[60px]',
-        title: '問題反映',
-        link: 'https://www.surveycake.com/s/z9Agx',
+        title: '問題反饋',
+        link: 'https://forms.gle/y4CGn2Vb73kqKKNbA',
         isLinkOut: true
     }
 ]

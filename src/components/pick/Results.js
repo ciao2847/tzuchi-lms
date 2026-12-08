@@ -1,7 +1,10 @@
 import React from 'react'
 import { useLocalizedNavigate } from 'hooks/useLocale'
 import I18N, { useTranslate } from 'components/I18N'
+import IconRow from 'components/IconRow'
 import AutoSwitchLink from 'components/AutoSwitchLink'
+
+const tagClassName = 'inline-flex h-5 items-center rounded-full px-2 text-[10px] font-bold leading-none xl:h-6 xl:text-[12px]'
 
 const Tag = ({ children, tone = 'blue' }) => {
     const colorClass =
@@ -13,21 +16,12 @@ const Tag = ({ children, tone = 'blue' }) => {
 
     return (
         <li
-            className={`inline-flex h-5 items-center rounded-full px-2 text-[10px] font-bold leading-none xl:h-6 xl:text-[12px] ${colorClass}`}
+            className={`${tagClassName} ${colorClass}`}
         >
             <I18N>{children}</I18N>
         </li>
     )
 }
-
-const Meta = ({ icon, children }) => (
-    <div className="flex min-w-0 items-start gap-2 text-[11px] leading-[17px] text-default md:text-[12px] xl:text-[14px] xl:leading-5">
-        <span className="flex h-[1lh] w-3 shrink-0 items-center justify-center" aria-hidden="true">
-            <i className={`icon icon-${icon} text-[11px] text-blue-light`} />
-        </span>
-        <span className="min-w-0 break-words">{children}</span>
-    </div>
-)
 
 const Programs = ({ programs, showLabel = true, largeText = false }) => {
     const visiblePrograms = programs.slice(0, 2)
@@ -64,7 +58,7 @@ const Programs = ({ programs, showLabel = true, largeText = false }) => {
                                     +{hiddenCount}筆…
                                 </span> */}
                                 <i
-                                    className={`icon icon-info shrink-0 text-[15px] ${showLabel ? 'text-blue-light' : 'text-success'}`}
+                                    className="icon icon-info shrink-0 text-[15px] text-blue-light"
                                     aria-hidden="true"
                                 />
                             </>
@@ -76,6 +70,16 @@ const Programs = ({ programs, showLabel = true, largeText = false }) => {
     )
 }
 
+const CourseStatus = ({ course, compact = false }) => {
+    const { isApplied, isSelected, isRegistrationOpen } = course
+    const label = isApplied ? '已報名' : isSelected ? '已選課' : isRegistrationOpen ? '可報名' : ''
+    if (!label) return null
+    const size = compact ? `${tagClassName} shrink-0 whitespace-nowrap` : 'mt-1 inline-flex items-center rounded px-2 py-1 text-xs font-bold'
+    return <span className={`${size} text-white ${isApplied || isSelected ? 'bg-[#68747c]' : 'bg-[#198754]'}`}>
+        <I18N>{label}</I18N>
+    </span>
+}
+
 const Card = ({ course }) => {
     const {
         campus,
@@ -83,6 +87,7 @@ const Card = ({ course }) => {
         isToday = false,
         title,
         date,
+        isDigital,
         lecturer,
         enrollment,
         programs
@@ -90,23 +95,26 @@ const Card = ({ course }) => {
 
     return (
         <article className="flex h-full min-h-[124px] flex-col rounded-[7px] border border-solid border-[#dce5f0] bg-white px-4 py-3 transition-transform duration-300 group-hover:-translate-y-0.5 xl:min-h-[135px] xl:px-5">
-            <ul className="mb-1.5 flex flex-wrap items-center gap-2">
-                <Tag>{campus}</Tag>
-                <Tag tone="gray">{type}</Tag>
-                {isToday && <Tag tone="red"><I18N>今天</I18N></Tag>}
-            </ul>
+            <div className="mb-1.5 flex items-start justify-between gap-2">
+                <ul className="flex min-w-0 flex-wrap items-center gap-2">
+                    <Tag>{campus}</Tag>
+                    <Tag tone="gray">{type}</Tag>
+                    {isToday && <Tag tone="red"><I18N>今天</I18N></Tag>}
+                </ul>
+                <CourseStatus course={course} compact />
+            </div>
             <h3 className="mb-1.5 overflow-hidden break-words text-[12px] font-bold leading-[17px] text-default [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:2] md:text-[13px] md:leading-[19px] xl:text-[16px] xl:leading-[22px]">
                 {title}
             </h3>
             <div className="space-y-0.5">
-                <Meta icon="calendar">{date}</Meta>
-                <Meta icon="avatar">
+                {date && <IconRow icon="calendar"><I18N>{isDigital ? "開課日期" : "上課時間"}</I18N>：{date}</IconRow>}
+                <IconRow icon="avatar">
                     <I18N>講師</I18N>：{lecturer}
-                </Meta>
+                </IconRow>
                 {enrollment && (
-                    <Meta icon="avatar">
+                    <IconRow icon="avatar">
                         <I18N>報名人數</I18N>：{enrollment}
-                    </Meta>
+                    </IconRow>
                 )}
             </div>
             <div className="mt-auto pt-3">
@@ -166,7 +174,7 @@ const Table = ({ data }) => {
                             scope="col"
                             className="px-3 pb-2 pt-4 font-semibold"
                         >
-                            <I18N>上課時間</I18N>
+                            <I18N>日期／時間</I18N>
                         </th>
                         <th
                             scope="col"
@@ -197,6 +205,8 @@ const Table = ({ data }) => {
                             isToday,
                             title,
                             date,
+                            isDigital,
+                            isApplied, isSelected, isRegistrationOpen,
                             lecturer,
                             enrollment,
                             programs
@@ -204,7 +214,7 @@ const Table = ({ data }) => {
                             <tr
                                 key={id}
                                 tabIndex={0}
-                                aria-label={`院區：${campus}；類型：${type}${isToday ? '；今天' : ''}；課程名稱：${title}；上課時間：${date}；講師：${lecturer}；報名人數：${enrollment || '—'}；認列學程：${programs.join('；') || '無'}。按 Enter 查看課程`}
+                                aria-label={`院區：${campus}；類型：${type}${isToday ? '；今天' : ''}；課程名稱：${title}；${isDigital ? '開課日期' : '上課時間'}：${date}；講師：${lecturer}；報名人數：${enrollment || '—'}；認列學程：${programs.join('；') || '無'}。按 Enter 查看課程`}
                                 onKeyDown={(event) => {
                                     if (event.key === 'Enter' && event.target === event.currentTarget) {
                                         event.preventDefault()
@@ -238,9 +248,10 @@ const Table = ({ data }) => {
                                     >
                                         <CellText>{title}</CellText>
                                     </AutoSwitchLink>
+                                    <CourseStatus course={{ isApplied, isSelected, isRegistrationOpen }} />
                                 </td>
                                 <td className="px-3 py-3 text-default">
-                                    <CellText>{date}</CellText>
+                                    {date && <><span className="block text-xs"><I18N>{isDigital ? '開課日期' : '上課時間'}</I18N></span><CellText>{date}</CellText></>}
                                 </td>
                                 <td className="px-3 py-3">
                                     <CellText>{lecturer}</CellText>

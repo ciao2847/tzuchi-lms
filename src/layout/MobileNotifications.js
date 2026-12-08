@@ -11,7 +11,7 @@ import Spinner from 'components/Spinner'
 export const NoticeSection = ({ items, onSelect, title, tone, status }) => (
     <section className="overflow-hidden rounded-[8px] border border-solid border-[#dfe7f1] bg-white [box-shadow:0_2px_10px_rgba(9,58,123,0.06)]">
         <header className="flex h-12 items-center justify-between border-b border-solid border-[#e6ecf4] px-4">
-            <h2 className="text-[16px] font-bold text-primary">
+            <h2 className="text-[16px] font-bold text-default">
                 <I18N>{title}</I18N>
             </h2>
             {/* <button
@@ -44,7 +44,7 @@ export const NoticeSection = ({ items, onSelect, title, tone, status }) => (
                             aria-hidden="true"
                         />
                         <span className="min-w-0 flex-1">
-                            <span title={item.title} className="block truncate text-[13px] font-medium leading-5 text-primary">
+                            <span title={item.title} className="block truncate text-[13px] font-medium leading-5 text-default">
                                 {item.title}
                             </span>
                             <time className="mt-1 block text-[11px] leading-4 text-[#7d8fa5]">

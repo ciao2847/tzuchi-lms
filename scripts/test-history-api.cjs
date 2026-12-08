@@ -10,6 +10,7 @@ function load(file, mocks = {}) {
     mod._compile(babel.transformFileSync(file).code, mod.filename)
     return mod.exports
 }
+const annualAdapter = load('src/adapters/learningHistoryAdapter.js')
 const client = load('src/lib/apiClient.js')
 const { getLearningHistory } = load('src/api/learningHistory.js', {
     'lib/apiClient': client, 'constants': { AUTH_API_BASE: '/api', AUTH_API_KEY: 'test-key' }
@@ -33,6 +34,16 @@ async function main() {
     assert.deepEqual(courses[0], { id: '35844', title: '數位課程', type: '數位', status: 'yet', start: '2026-09-18 13:51', signedAt: '2026-09-18 13:51', passedAt: '' })
     assert.equal(courses[1].status, 'pass')
     assert.equal(courses[1].type, '實體')
+    const annualGroups = annualAdapter.groupAnnualCourses([
+        ...courses,
+        { ...courses[0], id: 'not-started', signedAt: '0000-00-00 00:00:00' },
+        { ...courses[0], id: courses[1].id },
+        { ...courses[1], id: 'cross-year', start: '2025-12-01', passedAt: '2025-12-31T16:30:00Z' },
+        { ...courses[1], id: 'old-completion', passedAt: '2025-12-31T15:30:00Z' },
+        { ...courses[0], id: 'old-completion' }
+    ], 2026)
+    assert.deepEqual(annualGroups['in-progress'].map(course => [course.id, course.status]), [['35844', 'inProgress'], ['old-completion', 'inProgress']])
+    assert.deepEqual(annualGroups.completed.map(course => course.id), ['81769', 'cross-year'])
     for (const year of [0, NaN, 2026.5, '2026']) await assert.rejects(getLearningHistory(year, undefined, 'session-key'))
     global.fetch = async () => ({ ok: true, json: async () => ({ success: true, data: [] }) })
     assert.deepEqual(await getLearningHistory(2025, undefined, 'session-key'), [])
@@ -67,6 +78,7 @@ async function main() {
         }
     }
     const Annual = load('src/views/dashboard/AnnualLearningHistory.js', {
+        'adapters/learningHistoryAdapter': annualAdapter,
         react: fakeReact, 'contexts/LoginProvider': { LoginContext: {} },
         './useDashboardPreference': load('src/views/dashboard/useDashboardPreference.js', { react: fakeReact }).default,
         'components/Spinner': () => null, 'components/EmptyState': () => null, './LearningHistory': () => null,

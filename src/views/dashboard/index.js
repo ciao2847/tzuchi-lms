@@ -1,18 +1,20 @@
-import React, { useContext, useEffect, useRef, useState } from 'react'
+import React, { useContext, useEffect, useMemo, useRef, useState } from 'react'
 import useLocale, { localizedHref, useLocalizedNavigate } from 'hooks/useLocale'
-import { useHref } from 'react-router-dom'
+import { useHref, useSearchParams } from 'react-router-dom'
 import { DashboardContext } from 'contexts/DashboardProvider'
 import DashboardStatus from 'components/DashboardStatus'
+import { ANNUAL_COURSE_STATUSES, getTaipeiYear } from 'adapters/learningHistoryAdapter'
 import { getCalendarEvents } from 'adapters/dashboardAdapter'
 import LearningHistory from './AnnualLearningHistory'
 import ExternalHistory from './ExternalHistory'
+import ProgramSummary from './ProgramSummary'
 import SearchableProgramSelector from './SearchableProgramSelector'
 import useDashboardPreference from './useDashboardPreference'
 import FullCalendar from '@fullcalendar/react'
 import dayGridPlugin from '@fullcalendar/react/daygrid'
 import classicThemePlugin from '@fullcalendar/react/themes/classic'
 import I18N, { useTranslate } from 'components/I18N'
-import AutoSwitchLink from 'components/AutoSwitchLink'
+import AutoSwitchLink, { textLinkClassName } from 'components/AutoSwitchLink'
 import NotificationDetailDialog from 'components/NotificationDetailDialog'
 import Select from 'components/Select'
 import TitleBlk from 'components/TitleBlk'
@@ -90,28 +92,26 @@ const LineIcon = ({ name, className = '' }) => (
     />
 )
 
-const CalendarLegend = () => {
-    const legends = [
-        { id: 'pending', color: 'bg-main', title: '未完成' },
-        { id: 'registered', color: 'bg-primary', title: '已報名' },
-        { id: 'complete', color: 'bg-success', title: '已完成' }
-    ]
+const CALENDAR_STATUSES = [
+    { id: 'pending', title: '未完成', color: 'border-main bg-main text-white' },
+    { id: 'registered', title: '已報名', color: 'border-primary bg-primary text-white' },
+    { id: 'complete', title: '已完成', color: 'border-success bg-success text-white' }
+]
 
+const CalendarStatusFilters = ({ selected, onToggle }) => {
+    const translateText = useTranslate()
     return (
-        <ul className="flex flex-col gap-1.5 md:flex-row md:items-center md:gap-5">
-            {legends.map(({ color, id, title }) => (
-                <li
-                    key={id}
-                    className="flex items-center gap-1.5 whitespace-nowrap text-[12px] font-bold leading-4 text-[#536b87] md:text-[12px] xl:text-[14px] xl:leading-5"
-                >
-                    <span
-                        className={`h-2.5 w-2.5 rounded-[2px] md:h-3 md:w-3 ${color}`}
-                        aria-hidden="true"
-                    />
-                    <I18N>{title}</I18N>
-                </li>
-            ))}
-        </ul>
+        <div role="group" aria-label={translateText('行事曆課程狀態篩選')} className="flex flex-wrap items-center gap-1.5 md:gap-2">
+            {CALENDAR_STATUSES.map(({ id, title, color }) => {
+                const pressed = selected.includes(id)
+                return (
+                    <button key={id} type="button" aria-pressed={pressed} onClick={() => onToggle(id)}
+                        className={`inline-flex min-h-8 items-center whitespace-nowrap rounded-full border border-solid px-2.5 py-1 text-[12px] font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary md:min-h-9 md:px-3 xl:text-[14px] ${pressed ? 'border-[#68747c] bg-[#68747c] text-white hover:border-[#55616a] hover:bg-[#55616a]' : color}`}>
+                        <I18N>{title}</I18N>
+                    </button>
+                )
+            })}
+        </div>
     )
 }
 
@@ -164,7 +164,7 @@ const HistoryTabs = ({ activeTab, onChange }) => (
                         className={`relative flex h-[52px] w-full items-center justify-center gap-1 px-1 text-[13px] font-bold leading-4 transition-colors md:h-[66px] md:gap-2 md:text-[15px] xl:text-[17px] xl:leading-6 ${
                             isActive
                                 ? 'text-main after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:rounded-full after:bg-main'
-                                : 'text-[#3d5572] hover:text-secondary'
+                                : 'text-primary hover:text-secondary'
                         }`}
                         aria-pressed={isActive}
                         onClick={() => onChange(id)}
@@ -225,7 +225,7 @@ const ProgramSelector = ({ programs, selectedProgram, onChange, status }) => {
                                 className={`block h-10 w-full min-w-0 max-w-full overflow-hidden rounded-full border border-solid px-4 py-2 text-[13px] font-normal leading-5 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary xl:text-[14px] ${
                                     isSelected
                                         ? 'border-blue bg-[#eaf3ff] text-blue ring-2 ring-blue/15'
-                                        : 'border-[#dce5f0] bg-white text-[#708399] hover:border-secondary hover:bg-[#f3f7fd]'
+                                        : 'border-[#dce5f0] bg-white text-default hover:border-secondary hover:bg-[#f3f7fd]'
                                 }`}
                                 aria-pressed={isSelected}
                                 onClick={() => onChange(id)}
@@ -276,9 +276,9 @@ export const ProgressCourseList = ({ courses, emptyText, showStatus = false }) =
                         </>
                     )}
                     {type && <span className="mr-1">【{type}】</span>}
-                    {!id || ["morning", "other", "[morning]", "[other]"].includes(status.trim().toLowerCase()) ? <span>{title}</span> : <AutoSwitchLink
+                    {!id || ["morning", "other", "[morning]", "[other]"].includes(status.trim().toLowerCase()) ? <span className="text-primary">{title}</span> : <AutoSwitchLink
                         href={`/course/${encodeURIComponent(id)}`}
-                        className="font-semibold text-secondary underline decoration-transparent underline-offset-2 hover:decoration-current focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary"
+                        className={textLinkClassName}
                     >
                         {title}
                     </AutoSwitchLink>}
@@ -286,7 +286,7 @@ export const ProgressCourseList = ({ courses, emptyText, showStatus = false }) =
             ))}
         </ul>
     ) : (
-        <p className="text-[#778ba3]">{emptyText}</p>
+        <p>{emptyText}</p>
     )
 
 const CourseProgressDetails = ({
@@ -301,9 +301,9 @@ const CourseProgressDetails = ({
         aria-live="polite"
         aria-atomic="true"
     >
-        <p className="font-bold text-primary">{title}</p>
+        <p className="font-bold">{title}</p>
         <section>
-            <h3 className="mb-1 font-bold text-primary"><I18N>◎已上課程資訊</I18N></h3>
+            <h3 className="mb-1 font-bold"><I18N>◎已上課程資訊</I18N></h3>
             <ProgressCourseList
                 courses={completedCourses}
                 emptyText={translateText("暫無資料")}
@@ -311,7 +311,7 @@ const CourseProgressDetails = ({
             />
         </section>
         <section>
-            <h3 className="mb-1 font-bold text-primary"><I18N>◎其他可選之課程</I18N></h3>
+            <h3 className="mb-1 font-bold"><I18N>◎其他可選之課程</I18N></h3>
             <ProgressCourseList
                 courses={availableCourses}
                 emptyText={translateText("暫無資料")}
@@ -328,7 +328,7 @@ export const CourseProgressTable = ({ categories, preferenceOwner, programId }) 
         preferenceOwner, `program-category:${encodeURIComponent(programId || '')}`, ''
     )
     const selectedCategory = categories.find(({ id }) => id === selectedCategoryId) || categories[0]
-    if (!selectedCategory) return <p role="status" className="min-h-[340px] p-4 md:min-h-[480px]"><I18N>暫無資料</I18N></p>
+    if (!selectedCategory) return <p role="status" className="min-h-[340px] p-4 text-default md:min-h-[480px]"><I18N>暫無資料</I18N></p>
     const rowCount = Math.max(categories.length, 11)
     const emptyRowCount = rowCount - categories.length
     const { title, courses } = selectedCategory
@@ -344,7 +344,7 @@ export const CourseProgressTable = ({ categories, preferenceOwner, programId }) 
 
     return (
         <div className="overflow-x-auto border-t border-solid border-[#dfe7f1]">
-            <table className="h-[340px] w-full table-fixed border-collapse text-left text-[11px] leading-4 text-[#49617e] md:h-[480px] md:text-[12px] xl:text-[15px] xl:leading-6">
+            <table className="h-[340px] w-full table-fixed border-collapse text-left text-[11px] leading-4 text-default md:h-[480px] md:text-[12px] xl:text-[15px] xl:leading-6">
                 <thead>
                     <tr className="bg-[#f3f7fd]">
                         <th
@@ -423,7 +423,7 @@ export const CourseProgressTable = ({ categories, preferenceOwner, programId }) 
                                             role="region"
                                             aria-label={translateText("詳細說明")}
                                             tabIndex={0}
-                                            className="h-[300px] overflow-y-auto break-words pr-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-secondary md:h-[430px]"
+                                            className="h-[300px] overflow-y-auto break-words p-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-secondary md:h-[430px]"
                                         >
                                             <CourseProgressDetails
                                                 title={title}
@@ -461,11 +461,11 @@ const CollapsiblePanel = ({ children, icon, isDefaultOpen = false, title }) => {
         <section className="overflow-hidden rounded-[6px] border border-solid border-[#e0e8f2] bg-white">
             <button
                 type="button"
-                className="flex min-h-[42px] w-full items-center gap-2 bg-[#f3f7fd] px-3 py-2 text-left text-[14px] font-bold text-primary transition-colors hover:bg-[#eaf1fb] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-secondary md:min-h-[48px] md:px-5 md:text-[16px] xl:text-[18px]"
+                className="flex min-h-[42px] w-full items-center gap-2 bg-[#f3f7fd] px-3 py-2 text-left text-[14px] font-bold text-default transition-colors hover:bg-[#eaf1fb] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-secondary md:min-h-[48px] md:px-5 md:text-[16px] xl:text-[18px]"
                 aria-expanded={isOpen}
                 onClick={() => setIsOpen((currentValue) => !currentValue)}
             >
-                {icon && <LineIcon name={icon} className="text-blue" />}
+                {icon && <LineIcon name={icon} className="text-blue-light" />}
                 <span className="min-w-0 flex-1">
                     <I18N>{title}</I18N>
                 </span>
@@ -507,7 +507,7 @@ export const NoticeCard = ({ items, onSelect, title, tone, emptyText, status }) 
                                 } ${item.isUnread ? '' : 'opacity-45'}`}
                                 aria-hidden="true"
                             />
-                            <span title={item.title} className="min-w-0 flex-1 truncate text-[11px] font-semibold text-[#405a78] xl:text-[13px]">
+                            <span title={item.title} className="min-w-0 flex-1 truncate text-[11px] font-semibold text-default xl:text-[13px]">
                                 {item.title}
                             </span>
                             <time className="shrink-0 text-[10px] text-[#8292a7] xl:text-[12px]">
@@ -521,7 +521,7 @@ export const NoticeCard = ({ items, onSelect, title, tone, emptyText, status }) 
     )
 }
 
-export const ProgramDetails = ({ programId }) => {
+export const ProgramDetails = ({ programId, renderSummary }) => {
     const translateText = useTranslate()
     const { expireSession, user } = useContext(LoginContext)
     const [result, setResult] = useState({ status: 'loading' })
@@ -549,12 +549,13 @@ export const ProgramDetails = ({ programId }) => {
         <p><I18N>暫無資料</I18N></p>
     </div>
     return <>
+        {renderSummary?.(result.data.summary)}
         <div className="mt-3 space-y-2">
             <CollapsiblePanel title={translateText("修課列表")} isDefaultOpen={true}>
                 <CourseProgressTable categories={result.data.categories} preferenceOwner={user.id} programId={programId} />
             </CollapsiblePanel>
             <CollapsiblePanel title={translateText("修課說明")} icon="help">
-                <ul className="grid xl:gap-3 border-t border-solid border-[#e1e8f1] p-2 xl:p-4 text-[13px] leading-5 text-[#49617e] md:grid-cols-2 md:px-5 xl:grid-cols-3 xl:text-[15px] xl:leading-6">
+                <ul className="grid xl:gap-3 border-t border-solid border-[#e1e8f1] p-2 xl:p-4 text-[13px] leading-5 text-default md:grid-cols-2 md:px-5 xl:grid-cols-3 xl:text-[15px] xl:leading-6">
                     {COURSE_STATUS_LEGEND.map((status) => (
                         <li key={status} className="flex items-center gap-2">
                             <CourseStatusIcon
@@ -584,14 +585,55 @@ const Page = () => {
     const preferenceOwner = isLogin ? user.id : null
     const locale = useLocale()
     const courseBasePath = useHref(localizedHref('/course', locale))
-    const calendarEvents = getCalendarEvents(data, courseBasePath)
+    const [calendarStatuses, setCalendarStatuses] = useState([])
+    const toggleCalendarStatus = id => setCalendarStatuses(current =>
+        current.includes(id) ? current.filter(status => status !== id) : [...current, id])
+    const calendarEvents = useMemo(() => {
+        const events = getCalendarEvents(data, courseBasePath)
+        return calendarStatuses.length
+            ? events.filter(event => calendarStatuses.includes(event.extendedProps.tone)) : events
+    }, [data, courseBasePath, calendarStatuses])
     const calendarRef = useRef(null)
     const [calendarMonthTime, setCalendarMonthTime] = useState(Date.now)
     const calendarMonth = new Date(calendarMonthTime)
     const calendarTitle = locale !== 'zh-tw'
         ? new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(calendarMonth)
         : `${calendarMonth.getFullYear()}年${calendarMonth.getMonth() + 1}月`
-    const [activeTab, setActiveTab] = useDashboardPreference(preferenceOwner, 'tab', 'program', isHistoryTab)
+    const [preferredTab, setPreferredTab] = useDashboardPreference(preferenceOwner, 'tab', 'program', isHistoryTab)
+    const [search, setSearch] = useSearchParams()
+    const requestedStatus = search.get('courseStatus')
+    const courseStatus = ANNUAL_COURSE_STATUSES.some(({ id }) => id === requestedStatus) ? requestedStatus : null
+    const showAnnualCourses = Boolean(courseStatus)
+    const showPrograms = search.get('programs') === '1'
+    const focusHistory = showAnnualCourses || showPrograms
+    const activeTab = showAnnualCourses ? 'learning' : showPrograms ? 'program' : preferredTab
+    const requestedYear = search.get('year')
+    const year = /^[1-9]\d{3}$/.test(requestedYear || '') ? Number(requestedYear) : getTaipeiYear()
+    const historyRef = useRef(null)
+    useEffect(() => {
+        if (!focusHistory) return undefined
+        const frame = requestAnimationFrame(() => {
+            historyRef.current?.scrollIntoView({ block: 'start' })
+        })
+        return () => cancelAnimationFrame(frame)
+    }, [focusHistory])
+
+    const changeTab = tab => {
+        setPreferredTab(tab)
+        if (!focusHistory) return
+        const next = new URLSearchParams(search)
+        next.delete('programs')
+        next.delete('courseStatus')
+        next.delete('year')
+        setSearch(next)
+    }
+
+    const changeAnnualFilter = (nextStatus, nextYear) => {
+        const next = new URLSearchParams(search)
+        next.set('courseStatus', nextStatus)
+        next.set('year', String(nextYear))
+        setSearch(next)
+    }
     const [inProgressProgram, setInProgressProgram] = useDashboardPreference(preferenceOwner, 'in-progress-program', '')
     const [finishedProgram, setFinishedProgram] = useDashboardPreference(preferenceOwner, 'finished-program', '')
     const isFinishedTab = activeTab === 'finished'
@@ -599,6 +641,7 @@ const Page = () => {
     const selectedProgram = isFinishedTab ? finishedProgram : inProgressProgram
     const selectedProgramId = programs.some(program => program.id === selectedProgram)
         ? selectedProgram : programs[0]?.id || ''
+    const selectedProgramSummary = programs.find(program => program.id === selectedProgramId)
     const [selectedNotice, setSelectedNotice] = useState(null)
     useEffect(() => setSelectedNotice(null), [status])
     const selectNotice = notice => { setSelectedNotice(notice); markRead?.(notice) }
@@ -642,8 +685,8 @@ const Page = () => {
                     <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_330px] xl:items-start xl:gap-3">
                         <div className="min-w-0">
                             <section className="overflow-visible rounded-[8px] border border-solid border-[#dce5f0] bg-white px-2 pb-3 pt-2 [box-shadow:0_2px_14px_rgba(9,58,123,0.035)] md:px-4 md:pb-5 md:pt-4">
-                                <div className="flex items-start gap-2 px-1 md:flex-wrap md:items-center md:px-2">
-                                    <CalendarLegend />
+                                <div className="flex flex-col items-center gap-2 px-1 md:flex-row md:flex-wrap md:px-2">
+                                    <CalendarStatusFilters selected={calendarStatuses} onToggle={toggleCalendarStatus} />
                                     <CalendarControls
                                         calendarTitle={calendarTitle}
                                         onMove={moveCalendar}
@@ -697,7 +740,7 @@ const Page = () => {
                                         eventOrderStrict={true}
                                         dayMaxEvents={isMobile ? 0 : 1}
                                         moreLinkText={(count) => `${count}+`}
-                                        moreLinkContent={({ num }) => `${num}+`}
+                                        moreLinkContent={({ num }) => <span className="text-primary">{num}+</span>}
                                         moreLinkHint={(count) => `另有 ${count} 筆課程`}
                                         moreLinkClick="popover"
                                         popoverClass="learning-calendar-popover"
@@ -712,12 +755,26 @@ const Page = () => {
                                     />
                                 </div>
 
-                                <div className="mt-1 md:mt-3">
+                                <div ref={historyRef} id="learning-history" className="mt-1 scroll-mt-[calc(var(--header-height)+1rem)] md:mt-3">
                                     <HistoryTabs
                                         activeTab={activeTab}
-                                        onChange={setActiveTab}
+                                        onChange={changeTab}
                                     />
-                                    {activeTab === 'learning' ? <LearningHistory /> : activeTab === 'external' ? <ExternalHistory /> : <>
+                                    {activeTab === 'learning' ? <>
+                                        {courseStatus && (
+                                            <div role="group" aria-label={translateText('課程狀態')} className="mt-3 flex flex-wrap gap-2">
+                                                {ANNUAL_COURSE_STATUSES.map(({ id, label }) => (
+                                                    <button key={id} type="button" aria-pressed={courseStatus === id}
+                                                        onClick={() => changeAnnualFilter(id, year)}
+                                                        className={`rounded-full border border-secondary px-4 py-2 text-sm font-bold ${courseStatus === id ? 'bg-secondary text-white' : 'bg-white text-secondary'}`}>
+                                                        <I18N>{label}</I18N>
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        )}
+                                        <LearningHistory courseStatus={courseStatus} selectedYear={courseStatus ? year : undefined}
+                                            onYearChange={courseStatus ? nextYear => changeAnnualFilter(courseStatus, nextYear) : undefined} />
+                                    </> : activeTab === 'external' ? <ExternalHistory /> : <>
                                     {isFinishedTab ? <SearchableProgramSelector
                                         searchWithButtons
                                         preferenceOwner={preferenceOwner}
@@ -731,7 +788,8 @@ const Page = () => {
                                         selectedProgram={selectedProgramId}
                                         onChange={setInProgressProgram}
                                     />}
-                                    {selectedProgramId && <ProgramDetails key={selectedProgramId} programId={selectedProgramId} />}
+                                    {selectedProgramId && <ProgramDetails key={selectedProgramId} programId={selectedProgramId}
+                                        renderSummary={summary => <ProgramSummary summary={summary} listed={selectedProgramSummary} />} />}
                                     </>}
                                 </div>
                             </section>

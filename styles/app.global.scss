@@ -305,7 +305,7 @@ button.gm-ui-hover-effect {
         content: iconfont-char('arrow-right');
         margin: 0 4px;
         font-size: pxToRem(11px);
-        @extend %iconfont-base;
+        @include iconfont-base;
     }
 }
 

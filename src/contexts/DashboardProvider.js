@@ -20,12 +20,14 @@ const applyReadNotices = (data, read) => ({
     announcements: data.announcements.map(item => read.has(noticeKey(item)) ? { ...item, isUnread: false } : item)
 })
 export const DashboardContext = React.createContext({
-    data: EMPTY, status: 'idle', markRead: () => undefined
+    data: EMPTY, status: 'idle', markRead: () => undefined, refresh: () => undefined
 })
 
 const DashboardProvider = ({ children }) => {
     const { isLogin, user, expireSession } = useContext(LoginContext)
     const [result, setResult] = useState({ data: EMPTY, status: 'idle' })
+    const [revision, setRevision] = useState(0)
+    const refresh = useCallback(() => setRevision(value => value + 1), [])
     const markRead = useCallback(notice => {
         if (!isLogin || !user.id || !notice?.id || !['message', 'announcement'].includes(notice.type)) return
         const read = readNotices(user.id)
@@ -54,11 +56,11 @@ const DashboardProvider = ({ children }) => {
             setResult({ data: EMPTY, status: 'error', owner: user.id })
         })
         return () => controller.abort()
-    }, [isLogin, user.id, user.userkey, expireSession])
+    }, [isLogin, user.id, user.userkey, expireSession, revision])
 
     const current = !isLogin ? { data: EMPTY, status: 'idle' } :
         result.owner !== user.id && result.status !== 'loading' ?
             { data: EMPTY, status: 'loading' } : result
-    return <DashboardContext.Provider value={{ ...current, markRead }}>{children}</DashboardContext.Provider>
+    return <DashboardContext.Provider value={{ ...current, markRead, refresh }}>{children}</DashboardContext.Provider>
 }
 export default DashboardProvider

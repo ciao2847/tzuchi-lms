@@ -148,14 +148,15 @@ const PaginatedList = ({
                         </button>
                     </nav>
                 )}
-                <div className="flex items-center justify-self-center gap-2 text-[12px] font-medium text-primary md:col-start-3 md:justify-self-end md:text-[14px]">
+                <div className="page-size-control flex items-center justify-self-center gap-2 text-[12px] font-medium text-primary md:col-start-3 md:justify-self-end md:text-[14px]">
                     <label htmlFor={pageSizeId}>
                         <I18N>每頁顯示</I18N>：
                     </label>
                     <Select
                         id={pageSizeId}
                         value={String(normalizedPageSize)}
-                        wrapperClassName="page-size-select w-[88px]"
+                        wrapperClassName="w-[88px]"
+                        menuClassName="page-size-menu"
                         className="h-9 px-2 text-[12px] md:h-10 md:text-[14px]"
                         onChange={({ target: { value } }) => {
                             if (pagination) { pagination.onPageSizeChange(Number(value)); return }

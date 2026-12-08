@@ -11,7 +11,6 @@ import useBodyScrollLock from 'hooks/useBodyScrollLock'
 import { MENU_CONFIG } from 'constants'
 import swal from 'sweetalert'
 import SiteLogo from './SiteLogo'
-import LanguageSelector from './LanguageSelector'
 import { readTextSize, TEXT_SIZE_KEY } from 'lib/textSize'
 
 const IS_STAGING = process.env.IS_STAGING === 'true'
@@ -36,13 +35,13 @@ const isMenuVisible = ({ stagOnly, start }) => {
     return Date.now() > new Date(`${start}.000+08:00`).getTime()
 }
 
-const NavIndicator = ({ direction = 'right', isOpen = false }) => (
+const NavIndicator = ({ direction = 'right', isOpen = false, className = '' }) => (
     <svg
         className={`size-4 shrink-0 transition-transform xl:size-5 ${
             direction === 'up' && !isOpen || direction === 'down' && isOpen
                 ? '-rotate-90'
                 : direction === 'right' ? '' : 'rotate-90'
-        }`}
+        } ${className}`}
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
@@ -57,7 +56,7 @@ const NavIndicator = ({ direction = 'right', isOpen = false }) => (
 
 const MobileMenuIcon = ({ name }) => (
     <i
-        className={`icon icon-${name} size-4 shrink-0 text-[14px] text-secondary`}
+        className={`icon icon-${name} size-4 shrink-0 text-[14px] text-blue-light`}
         aria-hidden="true"
     />
 )
@@ -96,10 +95,12 @@ const DesktopMenuItem = ({ item, shortLabel, pathname, openMenuId, setOpenMenuId
         return () => window.removeEventListener('resize', fitSubmenu)
     }, [isOpen])
     const closeMenu = () => setOpenMenuId(current => current === id ? null : current)
-    const isCurrent = url !== '/edu-service-country' && stripLocalePrefix(pathname) === url
+    const currentPath = stripLocalePrefix(pathname).replace(/\/+$/, '')
+    const isCurrent = (url !== '/edu-service-country' && currentPath === url)
+        || (id !== 'other-platforms' && childCount > 0 && currentPath.startsWith(`${url}/`))
     const indicatorDirection =
         desktopIndicator || (indicator === 'down' ? indicator : null)
-    const triggerClassName = `desktop-nav-trigger flex h-full items-center gap-1 whitespace-nowrap border-b-2 border-transparent text-[16px] font-medium transition-colors hover:border-main hover:text-main focus-visible:border-main focus-visible:text-main focus-visible:outline-none ${
+    const triggerClassName = `desktop-nav-trigger flex h-full items-center gap-1 whitespace-nowrap border-b-2 border-transparent text-[16px] font-bold transition-colors hover:border-main hover:text-main focus-visible:border-main focus-visible:text-main focus-visible:outline-none ${
         isCurrent ? 'text-main' : 'text-primary'
     }`
     const triggerContent = (
@@ -220,7 +221,7 @@ const TextSizeItem = ({ textSize, onCycle, mobile = false }) => (
     </button>
 )
 
-const DesktopMemberMenu = ({ onLogout, isLoggingOut, user = {}, textSize, onCycleTextSize, isHome }) => {
+const DesktopMemberMenu = ({ onLogout, isLoggingOut, user = {}, textSize, onCycleTextSize }) => {
     const translateText = useTranslate()
     const [isOpen, setIsOpen] = useState(false)
     const { name = '' } = user
@@ -244,7 +245,7 @@ const DesktopMemberMenu = ({ onLogout, isLoggingOut, user = {}, textSize, onCycl
                 className="inline-flex min-h-8 items-center justify-center gap-1 rounded-full bg-secondary px-4 text-[13px] font-bold text-white transition-colors hover:bg-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 aria-haspopup="menu"
                 aria-expanded={isOpen}
-                data-preserve-radius={isHome || undefined}
+                data-preserve-radius
                 aria-controls="desktop-member-menu"
                 onClick={() => setIsOpen((currentValue) => !currentValue)}
             >
@@ -301,6 +302,7 @@ const MobileMenuItem = ({ item, isActive, onClose, onToggle }) => {
                 <NavIndicator
                     direction={hasChildren ? 'down' : indicator}
                     isOpen={hasChildren && isActive}
+                    className="text-blue-light"
                 />
             )}
         </>
@@ -363,7 +365,7 @@ const MobileMenuItem = ({ item, isActive, onClose, onToggle }) => {
                                         <span className="mobile-nav-label min-w-0 flex-1">
                                             <I18N>{title}</I18N>
                                         </span>
-                                        <NavIndicator />
+                                        <NavIndicator className="text-blue-light" />
                                     </AutoSwitchLink>
                                 )}
                             </li>
@@ -379,7 +381,6 @@ const MainNav = () => {
     const translateText = useTranslate()
     const isEnglish = useLocale() === 'en'
     const { pathname, search } = useLocation()
-    const isHome = stripLocalePrefix(pathname) === '/'
     const { isLogin, logout, user, isLoggingOut } = useContext(LoginContext)
     const [textSize, setTextSize] = useState(readTextSize)
     const isWideViewport = useMedia('(min-width: 1200px)')
@@ -417,7 +418,9 @@ const MainNav = () => {
         const row = nav.parentElement.parentElement
         const logo = row.firstElementChild
         const header = row.parentElement
+        let animationFrameId = null
         const fitNavigation = () => {
+            animationFrameId = null
             const { paddingLeft, paddingRight } = getComputedStyle(row)
             const availableWidth = row.clientWidth - parseFloat(paddingLeft) -
                 parseFloat(paddingRight) - logo.offsetWidth
@@ -430,11 +433,18 @@ const MainNav = () => {
             }
         }
         fitNavigation()
-        const observer = new ResizeObserver(fitNavigation)
+        const observer = new ResizeObserver(() => {
+            if (animationFrameId === null) {
+                animationFrameId = window.requestAnimationFrame(fitNavigation)
+            }
+        })
         observer.observe(row)
         observer.observe(logo)
         observer.observe(nav)
-        return () => observer.disconnect()
+        return () => {
+            observer.disconnect()
+            if (animationFrameId !== null) window.cancelAnimationFrame(animationFrameId)
+        }
     }, [isEnglish, isWideViewport, textSize])
 
     useEffect(() => {
@@ -550,18 +560,17 @@ const MainNav = () => {
                             user={user}
                             onLogout={handleLogout}
                             isLoggingOut={isLoggingOut}
-                            isHome={isHome}
                         />
                     ) : (
                         <AutoSwitchLink
                             href="/login"
-                            className="inline-flex h-8 items-center justify-center rounded-full bg-secondary px-4 text-[13px] font-bold text-white transition-colors hover:bg-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                            data-preserve-radius
+                            className="inline-flex h-8 items-center justify-center rounded-full bg-secondary px-4 text-[13px] font-bold text-white transition-colors hover:bg-primary hover:!text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                         >
                             <I18N>登入</I18N>
                         </AutoSwitchLink>
                     )}
                 </div>
-                <LanguageSelector className="ml-1" />
             </nav>
 
             <div
@@ -598,7 +607,7 @@ const MainNav = () => {
                                         textSize === 150 ? 'min-h-11' : textSize === 125 ? 'min-h-9' : 'min-h-7'
                                     }`}
                                     aria-expanded={isMobileMemberOpen}
-                                    data-preserve-radius={isHome || undefined}
+                                    data-preserve-radius
                                     aria-controls="mobile-member-menu"
                                     aria-label={translateText('{0}，會員選單', [name])}
                                     onClick={() => setIsMobileMemberOpen(current => !current)}
@@ -637,7 +646,8 @@ const MainNav = () => {
                         <div className="shrink-0 border-b border-solid border-gray-200 px-3 py-2 max-md:px-[var(--header-inline-padding)]">
                             <AutoSwitchLink
                                 href="/login"
-                                className="inline-flex h-7 items-center justify-center rounded-full bg-main px-4 text-[11px] font-bold text-white transition-colors hover:bg-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+                                data-preserve-radius
+                                className="inline-flex h-7 items-center justify-center rounded-full bg-main px-4 text-[11px] font-bold text-white transition-colors hover:bg-primary hover:!text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
                                 onClick={closeMenu}
                             >
                                 <I18N>登入</I18N>
@@ -661,9 +671,6 @@ const MainNav = () => {
                                 />
                             ))}
                         </ul>
-                        <div className="mt-auto flex shrink-0 justify-center pt-4">
-                            <LanguageSelector showOptions />
-                        </div>
                     </nav>
                 </div>
             </div>

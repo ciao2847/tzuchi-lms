@@ -5,11 +5,13 @@ import I18N, { useTranslate } from 'components/I18N'
 import TitleBlk from 'components/TitleBlk'
 import Seo from 'components/Seo'
 import { cancelCourseRegistration, getCourseInfo } from 'api/courseInfo'
+import { DashboardContext } from 'contexts/DashboardProvider'
 import { LoginContext } from 'contexts/LoginProvider'
 import Spinner from 'components/Spinner'
 import DashboardStatus from 'components/DashboardStatus'
-import CourseHtml from 'components/CourseHtml'
+import CourseHtml, { hasCourseHtmlText, resolveCourseAsset } from 'components/CourseHtml'
 import { CourseRegistrationDialog } from 'views/course-registration'
+import { getRegistrationDeadline } from 'lib/courseRegistration'
 
 const DetailBlock = ({ title, children, className = '' }) => (
     <section
@@ -26,6 +28,8 @@ const courseInfoValue = value => {
     const text = String(value ?? '').trim()
     return /^[-–—]+$/.test(text) ? '' : text
 }
+
+const textItems = items => Array.isArray(items) ? items.map(courseInfoValue).filter(Boolean) : []
 
 const CourseInfoItem = ({ icon, title, children }) => (
     <div className="flex items-start gap-3">
@@ -77,6 +81,7 @@ export const RegistrationDetail = ({ course, userkey, confirmedRegistration, onR
     const cancellationRef = useRef(null)
     const [registrationOpen, setRegistrationOpen] = useState(false)
     const [cancelling, setCancelling] = useState(false)
+    const [expiredDeadline, setExpiredDeadline] = useState(null)
     useEffect(() => () => cancellationRef.current?.abort(), [course.id, userkey])
     const {
         moodle_courseid: moodleCourseId, coursename: title, category, program, teacher, student, length,
@@ -84,10 +89,18 @@ export const RegistrationDetail = ({ course, userkey, confirmedRegistration, onR
         completion, contacter, signUpCheck, registerdate, outline, introduction, purpose, ps,
         year, type, limit
     } = course
-    const attribute = Object.values(category || {}).filter(item => typeof item === 'string')
-    const programs = Array.isArray(program) ? program : []
-    const teachers = Array.isArray(teacher) ? teacher : []
-    const audiences = Array.isArray(student) ? student : []
+    const attribute = textItems(Object.values(category || {}).filter(item => typeof item === 'string'))
+    const programs = (Array.isArray(program) ? program : []).filter(Boolean).map(item => ({
+        id: item.id,
+        name: [courseInfoValue(item.program), courseInfoValue(item.name)].filter(Boolean).join(' / '),
+        credit: courseInfoValue(item.credit)
+    })).filter(item => item.name || item.credit)
+    const teachers = (Array.isArray(teacher) ? teacher : []).filter(Boolean).map(item => ({
+        id: item.id,
+        name: courseInfoValue(item.name),
+        affiliation: [courseInfoValue(item.company), courseInfoValue(item.jobname)].filter(Boolean).join(' / ')
+    })).filter(item => item.name || item.affiliation)
+    const audiences = textItems(student)
     const duration = courseInfoValue(length)
     const time = (value, hh, mm) => {
         const date = courseInfoValue(value)
@@ -95,8 +108,14 @@ export const RegistrationDetail = ({ course, userkey, confirmedRegistration, onR
         return hh != null && mm != null ? `${date} ${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}` : date
     }
     const date = [time(startdate, starthh, startmm), time(enddate, endhh, endmm)].filter(Boolean).join(' ～ ')
-    const rule = Array.isArray(completion) ? completion.join('、') || '—' : '—'
-    const contact = contacter || '—'
+    const rule = textItems(completion).join('、')
+    const contact = courseInfoValue(contacter)
+    const descriptions = [
+        ['課程大綱', outline],
+        ['課程簡介', introduction],
+        ['課程目的', purpose],
+        ['備註', ps]
+    ].filter(([, html]) => hasCourseHtmlText(html))
     const check = signUpCheck || {}
     const registered = confirmedRegistration || check.typeMes?.registered === true
     const currentRegistrations = courseInfoValue(check.typeMes?.currentRegistrations)
@@ -116,7 +135,20 @@ export const RegistrationDetail = ({ course, userkey, confirmedRegistration, onR
                 (check.typeMes?.waiting === true ? translateText('（候補）') : '')
         }
     ].filter(({ value }) => value)
-    const canCancel = Boolean(onCancelled) && String(type) === '2' && registered
+    const cancellationDeadline = getRegistrationDeadline(registerdate)
+    const isCancellableRegistration = Boolean(onCancelled) && String(type) === '2' && registered
+    const canCancel = isCancellableRegistration && expiredDeadline !== cancellationDeadline && Date.now() < cancellationDeadline
+    useEffect(() => {
+        if (!isCancellableRegistration || !Number.isFinite(cancellationDeadline)) return undefined
+        let timer
+        const scheduleDeadline = () => {
+            const remaining = cancellationDeadline - Date.now()
+            if (remaining <= 0) setExpiredDeadline(cancellationDeadline)
+            else timer = window.setTimeout(scheduleDeadline, Math.min(remaining, 2_147_483_647))
+        }
+        scheduleDeadline()
+        return () => window.clearTimeout(timer)
+    }, [isCancellableRegistration, cancellationDeadline])
     const showRegistered = registered && check.enterCourse !== true
     const familySummary = registered && typeof check.typeMes?.familyString === 'string'
         ? check.typeMes.familyString.trim()
@@ -131,7 +163,7 @@ export const RegistrationDetail = ({ course, userkey, confirmedRegistration, onR
     const registerUrl = check.enterCourse === true
         ? (/^[1-9][0-9]*$/.test(courseId) ? `http://10.2.10.236:8064/tzuchi/lms2/course/view.php?id=${courseId}` : null)
         : check.canRegister === true && /^https?:\/\//i.test(moodleUrl) ? moodleUrl : null
-    const registrationMessage = typeof check.message?.register === 'string' ? check.message.register : ''
+    const registrationMessage = courseInfoValue(check.message?.regmessage) || courseInfoValue(check.message?.register)
     const registrationKind = !showRegistered && check.enterCourse !== true && check.canRegister === true
         ? check.setFamily === true && check.setSuit === true ? 'both'
             : check.setFamily === true ? 'dependents'
@@ -142,7 +174,12 @@ export const RegistrationDetail = ({ course, userkey, confirmedRegistration, onR
         ? { onClick: () => setRegistrationOpen(true) }
         : { href: registerUrl }
     const cancelRegistration = async () => {
-        if (cancellationRef.current || !window.confirm(translateText('確定要取消報名嗎？取消後，眷屬報名與制服申請資料也會一併刪除。'))) return
+        if (!canCancel || Date.now() >= cancellationDeadline || cancellationRef.current) return
+        if (!window.confirm(translateText('確定要取消報名嗎？取消後，眷屬報名與制服申請資料也會一併刪除。'))) return
+        if (Date.now() >= cancellationDeadline) {
+            setExpiredDeadline(cancellationDeadline)
+            return
+        }
         const controller = new AbortController()
         cancellationRef.current = controller
         setCancelling(true)
@@ -217,13 +254,10 @@ export const RegistrationDetail = ({ course, userkey, confirmedRegistration, onR
             }`}
         >
             <TitleBlk
-                title={translateText("報名選課")}
+                title={title}
                 icon="doc"
                 contentWidthClassName="page-content-width-inset"
-                breadcrumbs={[
-                    { title: '快速選課', url: '/course' },
-                    { title: '報名選課' }
-                ]}
+                breadcrumbs={[{ title: '快速選課', url: '/course' }]}
             />
             <section className="page-content-width-inset py-4 md:py-5 xl:py-10">
                 <div className="xl:grid xl:grid-cols-[minmax(0,2fr)_360px] xl:items-start xl:gap-8">
@@ -237,13 +271,7 @@ export const RegistrationDetail = ({ course, userkey, confirmedRegistration, onR
                         </div>
 
                         <div className="mt-1">
-                            <DetailBlock title={translateText("課程名稱")}>
-                                <p className="break-words text-[12px] font-semibold leading-5 text-default md:text-[13px] md:leading-6 xl:text-[15px] xl:leading-7">
-                                    {title}
-                                </p>
-                            </DetailBlock>
-
-                            <DetailBlock title={translateText("屬性")}>
+                            {attribute.length > 0 && <DetailBlock title={translateText("屬性")}>
                                 <ol className="flex flex-wrap items-center gap-2 text-[11px] font-medium leading-5 text-default md:text-[12px] xl:text-[14px] xl:leading-6">
                                     {attribute.map((item, index) => (
                                         <React.Fragment key={item}>
@@ -256,49 +284,49 @@ export const RegistrationDetail = ({ course, userkey, confirmedRegistration, onR
                                         </React.Fragment>
                                     ))}
                                 </ol>
-                            </DetailBlock>
+                            </DetailBlock>}
 
-                            <DetailBlock title={translateText("認列學程")}>
+                            {programs.length > 0 && <DetailBlock title={translateText("認列學程")}>
                                 <div className="space-y-1 text-[11px] font-medium leading-5 text-default md:text-[12px] md:leading-6 xl:text-[14px] xl:leading-7">
-                                    {programs.length ? (
-                                        programs.map((program) => (
-                                            <p key={`${program.id}-${program.name}`}>{program.program} / {program.name}：{program.credit ?? '—'} <I18N>學分</I18N></p>
-                                        ))
-                                    ) : (
-                                        <p>—</p>
-                                    )}
+                                    {programs.map(({ id, name, credit }) => (
+                                        <p key={`${id}-${name}`}>
+                                            {name}{credit && <>{name && '：'}{credit} <I18N>學分</I18N></>}
+                                        </p>
+                                    ))}
                                 </div>
-                            </DetailBlock>
+                            </DetailBlock>}
 
-                            <DetailBlock title={translateText("講師")}>
+                            {teachers.length > 0 && <DetailBlock title={translateText("講師")}>
                                 <div className="space-y-3">
-                                    {teachers.length ? teachers.map((teacher, index) => (
+                                    {teachers.map((teacher, index) => (
                                         <div key={`${teacher.id}-${index}`} className="min-w-0">
-                                            <p className="text-[14px] font-bold leading-5 text-default md:text-[15px] xl:text-[17px] xl:leading-6">
-                                                {teacher.name || '—'}
-                                            </p>
-                                            {[teacher.company, teacher.jobname].filter(Boolean).join(' / ') && (
+                                            {teacher.name && (
+                                                <p className="text-[14px] font-bold leading-5 text-default md:text-[15px] xl:text-[17px] xl:leading-6">
+                                                    {teacher.name}
+                                                </p>
+                                            )}
+                                            {teacher.affiliation && (
                                                 <p className="mt-0.5 text-[10px] leading-4 text-default md:text-[11px] xl:text-[13px] xl:leading-5">
-                                                    {[teacher.company, teacher.jobname].filter(Boolean).join(' / ')}
+                                                    {teacher.affiliation}
                                                 </p>
                                             )}
                                         </div>
-                                    )) : <p>—</p>}
+                                    ))}
                                 </div>
-                            </DetailBlock>
+                            </DetailBlock>}
 
-                            <DetailBlock title={translateText("課程大綱")}><CourseHtml textClassName="text-default" title={translateText("課程大綱")} html={outline} /></DetailBlock>
-                            <DetailBlock title={translateText("課程簡介")}><CourseHtml textClassName="text-default" title={translateText("課程簡介")} html={introduction} /></DetailBlock>
-                            <DetailBlock title={translateText("課程目的")}><CourseHtml textClassName="text-default" title={translateText("課程目的")} html={purpose} /></DetailBlock>
-                            {ps && <DetailBlock title={translateText("備註")}><CourseHtml textClassName="text-default" title={translateText("備註")} html={ps} /></DetailBlock>}
+                            {descriptions.map(([label, html]) => (
+                                <DetailBlock key={label} title={translateText(label)}>
+                                    <CourseHtml textClassName="text-default" html={html} resolveImageUrl={resolveCourseAsset} rich />
+                                </DetailBlock>
+                            ))}
 
-                            <DetailBlock
+                            {audiences.length > 0 && <DetailBlock
                                 title={translateText("適用對象")}
                                 className="border-b-0"
                             >
                                 <ul className="flex flex-wrap gap-2">
-                                    {audiences.length ? (
-                                        audiences.map((audience, index) => (
+                                    {audiences.map((audience, index) => (
                                             <li
                                                 key={audience}
                                                 className={`inline-flex h-6 items-center rounded-full px-3 text-[11px] font-bold xl:h-7 xl:text-[13px] ${
@@ -309,12 +337,9 @@ export const RegistrationDetail = ({ course, userkey, confirmedRegistration, onR
                                             >
                                                 {audience}
                                             </li>
-                                        ))
-                                    ) : (
-                                        <li>—</li>
-                                    )}
+                                    ))}
                                 </ul>
-                            </DetailBlock>
+                            </DetailBlock>}
                         </div>
 
 
@@ -334,16 +359,16 @@ export const RegistrationDetail = ({ course, userkey, confirmedRegistration, onR
                             </section>
                         )}
 
-                        <section className="rounded-[8px] border border-solid border-[#ffdfe4] bg-[#fff2f4] p-4 text-danger">
+                        {rule && <section className="rounded-[8px] border border-solid border-[#ffdfe4] bg-[#fff2f4] p-4 text-danger">
                             <h2 className="text-[12px] font-bold leading-5 md:text-[13px] xl:text-[15px] xl:leading-6">
                                 <I18N>課程規範</I18N>
                             </h2>
                             <p className="mt-1 text-[11px] font-bold leading-5 md:text-[12px] xl:text-[14px] xl:leading-6">
                                 {rule}
                             </p>
-                        </section>
+                        </section>}
 
-                        <section className="flex items-center gap-3 rounded-[8px] border border-solid border-[#dfe7f1] bg-content p-4 [box-shadow:0_2px_9px_rgba(9,58,123,0.04)]">
+                        {contact && <section className="flex items-center gap-3 rounded-[8px] border border-solid border-[#dfe7f1] bg-content p-4 [box-shadow:0_2px_9px_rgba(9,58,123,0.04)]">
                             <div className="min-w-0 flex-1">
                                 <h2 className="text-[12px] font-bold leading-5 text-blue-light md:text-[13px] xl:text-[15px] xl:leading-6">
                                     <I18N>課程連絡人</I18N>
@@ -352,7 +377,7 @@ export const RegistrationDetail = ({ course, userkey, confirmedRegistration, onR
                                     {contact}
                                 </p>
                             </div>
-                        </section>
+                        </section>}
 
                         {(familySummary || suitSummary) && (
                             <div className="space-y-2 rounded-[8px] border border-solid border-[#dfe7f1] bg-content p-4 [box-shadow:0_2px_9px_rgba(9,58,123,0.04)] xl:hidden">
@@ -360,7 +385,7 @@ export const RegistrationDetail = ({ course, userkey, confirmedRegistration, onR
                                     className="whitespace-pre-wrap break-words text-[13px] not-italic text-default" />
                             </div>
                         )}
-                        {registrationMessage && <p role="status" className="text-[14px] text-default">{registrationMessage}</p>}
+                        {canRegister && registrationMessage && <p role="status" className="text-[14px] text-default">{registrationMessage}</p>}
                         {canRegister ? (
                             <div className="hidden xl:block">
                                 <RegisterButton {...registerAction} label={actionLabel} />
@@ -369,7 +394,7 @@ export const RegistrationDetail = ({ course, userkey, confirmedRegistration, onR
                                     className="mt-2 whitespace-pre-wrap break-words text-[14px] not-italic text-default" />
                             </div>
                         ) :
-                            <button type="button" disabled className="h-11 w-full rounded-[6px] bg-gray-200 text-[14px] text-gray-500">{registrationMessage || translateText("目前不開放報名或進入課程")}</button>}
+                            <p role="status" className="w-full rounded-[6px] bg-gray-200 p-3 text-[14px] text-gray-600">{registrationMessage || translateText("目前不開放報名或進入課程")}</p>}
 
                     </aside>
 
@@ -408,6 +433,7 @@ export const RegistrationDetail = ({ course, userkey, confirmedRegistration, onR
 
 const Page = () => {
     const { id } = useParams()
+    const { refresh } = useContext(DashboardContext)
     const { isLogin, user, expireSession } = useContext(LoginContext)
     const [result, setResult] = useState({ status: 'loading' })
     const [confirmation, setConfirmation] = useState(null)
@@ -440,15 +466,17 @@ const Page = () => {
             confirmedRegistration={confirmation?.id === id && confirmation?.owner === user.id}
             onCancelled={() => {
                 setConfirmation(null)
+                refresh()
                 setRevision(value => value + 1)
             }}
             onRegistered={() => {
                 setConfirmation({ id, owner: user.id })
+                refresh()
                 setRevision(value => value + 1)
             }} />
     }
 
-    return <><Seo title={course?.coursename || '報名選課'} gaNope />{content}</>
+    return <><Seo title={course?.coursename || '報名選課'} />{content}</>
 }
 
 export default React.memo(Page)

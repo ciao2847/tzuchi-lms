@@ -1,3 +1,5 @@
+import { adaptProgramSummary } from './programAdapter'
+
 const list = (value) => Array.isArray(value) ? value : []
 const object = (value) => value && typeof value === 'object' && !Array.isArray(value)
 
@@ -38,7 +40,7 @@ export const adaptDashboard = (data) => {
     // History contains every past course, regardless of its completion status.
     const historyCourses = Array.isArray(history) ? history.map(course => adaptCourse(course, 'yet')) :
         Object.entries(history).flatMap(([status, courses]) => list(courses).map(course => adaptCourse(course, status)))
-    const program = ({ id, title, name }) => ({ id: String(id), title: title || name || '' })
+    const program = item => ({ id: String(item.id), ...adaptProgramSummary(item) })
     const announcements = data.announcement.map(({ id, title, date, read, branch, content, file }) => ({
         id: String(id), type: 'announcement', title: title || '',
         date: date || '', publishedAt: date || '', isUnread: String(read ?? '0') === '0',

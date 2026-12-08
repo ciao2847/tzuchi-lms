@@ -4,7 +4,6 @@ import LoadingProvider from 'contexts/LoadingProvider'
 import PhotoSwipeProvider from 'contexts/PhotoSwipeProvider'
 import React, { Suspense, useEffect } from 'react'
 import Spinner from 'components/Spinner'
-import ReactGA_4 from 'react-ga4'
 import { Navigate, useSearchParams } from 'react-router-dom'
 import useLocale, { SUPPORTED_LOCALES } from 'hooks/useLocale'
 import BtnBackTop from './BtnBackTop'
@@ -24,16 +23,6 @@ const Layout = ({ children }) => {
     useEffect(() => {
         document.documentElement.lang = lang === 'zh-tw' ? 'zh-Hant-TW' : lang
     }, [lang])
-    useEffect(() => {
-        if (!isProd) return
-        if (process.env.GOOGLE_ANALYTICS_4_KEY) {
-            ReactGA_4.initialize(process.env.GOOGLE_ANALYTICS_4_KEY, {
-                gaOptions: {
-                    cookieFlags: 'secure;samesite=lax'
-                }
-            })
-        }
-    }, [])
 
     if (!SUPPORTED_LOCALES.includes(lang)) {
         return <Navigate to="/" />

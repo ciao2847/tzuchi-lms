@@ -22,6 +22,30 @@ const dateLabel = timestamp => {
     return Number.isNaN(date.getTime()) ? '' : new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Taipei' }).format(date)
 }
 
+export const applyQuickCourseRegistration = (courses, { coming = [], history = [] }) => {
+    const upcomingIds = new Set(coming.map(course => course.id))
+    const historyIds = new Set(history.map(course => course.id))
+    return courses.map(course => {
+        const registered = course.isApplied || upcomingIds.has(course.id)
+        if (!registered) return course
+        return {
+            ...course,
+            isApplied: !course.hasStarted && !historyIds.has(course.id),
+            isRegistrationOpen: false
+        }
+    })
+}
+
+const hasPhysicalCourseStarted = (courseDate, courseTime, today, now) => {
+    if (!courseDate) return false
+    const startTime = typeof courseTime === 'string' && /^\s*(\d{1,2})[:：]([0-5]\d)/.exec(courseTime)
+    if (startTime && Number(startTime[1]) < 24) {
+        const hours = startTime[1].padStart(2, '0')
+        return Date.parse(`${courseDate}T${hours}:${startTime[2]}:00+08:00`) <= now
+    }
+    return courseDate < today
+}
+
 export const getQuickCourses = async (filters = {}, signal, userkey) => {
     const params = {
         oldcourse: 0, branch: '', category: '', type: 'all', program: 'all', keyword: '',
@@ -43,21 +67,30 @@ export const getQuickCourses = async (filters = {}, signal, userkey) => {
     if (!Array.isArray(data?.courselist) || !Number.isFinite(Number(data.total)) || Number(data.total) < 0) {
         throw new Error('快速選課回應格式異常。')
     }
+    const now = Date.now()
+    const today = dateLabel(now / 1000)
     return {
         branch: typeof data.branch === 'string' ? data.branch.trim() : '',
         total: Number(data.total),
         courses: data.courselist.map(({
             id, branchname, typename, coursename, teacher, coursedate, coursetime,
             applynum, applylimit, programlist, isapply, isselect, isreg
-        }) => ({
-            id: String(id), campus: branchname || '', type: typename || '',
-            title: coursename || '', lecturer: teacher || '',
-            date: [dateLabel(coursedate), coursetime].filter(Boolean).join(' '),
-            isToday: dateLabel(coursedate) === new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Taipei' }).format(new Date()),
-            enrollment: `${applynum || '0'}/${applylimit || '0'}`,
-            programs: Array.isArray(programlist) ? programlist : [],
-            isApplied: String(isapply) === '1', isSelected: String(isselect) === '1',
-            isRegistrationOpen: String(isreg) === '1'
-        }))
+        }) => {
+            const isDigital = String(typename || '').trim() === '數位'
+            const courseDate = dateLabel(coursedate)
+            return {
+                id: String(id), campus: branchname || '', type: typename || '',
+                title: coursename || '', lecturer: teacher || '',
+                date: isDigital ? courseDate : [courseDate, coursetime].filter(Boolean).join(' '),
+                isDigital, isToday: courseDate === today,
+                hasStarted: !isDigital && hasPhysicalCourseStarted(courseDate, coursetime, today, now),
+                enrollment: isDigital
+                    ? null
+                    : `${applynum || '0'}/${applylimit || '0'}`,
+                programs: Array.isArray(programlist) ? programlist : [],
+                isApplied: [true, 1, '1', 'Y'].includes(isapply), isSelected: [true, 1, '1', 'Y'].includes(isselect),
+                isRegistrationOpen: [true, 1, '1', 'Y'].includes(isreg)
+            }
+        })
     }
 }

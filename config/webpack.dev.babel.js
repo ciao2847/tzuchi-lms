@@ -69,8 +69,24 @@ export default merge(common, {
         proxy: [
             {
                 context: [
+                    '/tzuchi/edurd/cfd_hire/',
+                    '/tzuchi/edurd/training/',
+                    '/tzuchi/edurd/reports/',
+                    '/tzuchi/edurd/lmsmgt2/',
+                    '/tzuchi/edurd/management/',
+                    '/tzuchi/edurd/announcement/',
+                    '/tzuchi/edurd/apply/bonus/',
+                    '/tzuchi/ajax/',
+                    '/tzuchi/index/login.php',
+                    '/tzuchi/index/login_check.php'
+                ],
+                target: 'http://10.2.10.236:8064',
+                changeOrigin: true,
+                autoRewrite: true
+            },
+            {
+                context: [
                     '/tzuchi/sdm.json',
-                    '/tzuchi/edurd/announcement/files/',
                     '/tzuchi/edurd/program_manage/fileuploads/image/'
                 ],
                 target: 'http://10.2.10.236:8064',
