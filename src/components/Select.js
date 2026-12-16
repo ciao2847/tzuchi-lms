@@ -226,7 +226,7 @@ const Select = forwardRef(
                     onKeyDown={handleKeyDown}
                     className={`flex h-10 w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-[6px] border border-solid border-[#d8e1ee] bg-white px-3 text-left text-[14px] text-primary transition-colors hover:border-secondary focus:border-secondary focus:outline-none focus:ring-2 focus:ring-secondary/20 disabled:cursor-not-allowed disabled:bg-[#f3f7fd] disabled:text-[#8190a2] ${className}`}
                 >
-                    <span className="min-w-0 flex-1 truncate">
+                    <span className="min-w-0 flex-1 truncate" data-single-line={truncateOptions || undefined}>
                         {selectedOption?.label}
                     </span>
                     <svg

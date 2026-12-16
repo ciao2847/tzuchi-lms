@@ -4,8 +4,9 @@ import I18N from 'components/I18N'
 
 export const TitleIcon = ({ icon }) => (
     <span
-        className="flex size-10 shrink-0 items-center justify-center border border-solid border-[#d8e7fa] bg-white text-secondary md:size-11"
+        className="flex size-10 shrink-0 items-center justify-center rounded-full border border-solid border-[#d8e7fa] bg-white text-secondary md:size-11"
         aria-hidden="true"
+        data-preserve-radius=""
     >
         <i className={`icon icon-${icon} text-[18px] md:text-[20px]`} />
     </span>

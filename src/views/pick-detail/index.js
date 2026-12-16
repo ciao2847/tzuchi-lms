@@ -48,8 +48,10 @@ const CourseInfoItem = ({ icon, title, children }) => (
     </div>
 )
 
+const registrationActionClass = 'inline-flex w-full items-center justify-center rounded-[6px] px-6 text-[14px] font-bold md:text-[15px] xl:text-[17px]'
+
 const RegisterButton = ({ className = '', href, label, onClick, registered }) => {
-    const buttonClass = `${className} inline-flex h-11 w-full items-center justify-center rounded-[6px] px-6 text-[14px] font-bold md:h-12 md:text-[15px] xl:text-[17px] ${registered ? 'cursor-not-allowed bg-gray-200 text-gray-500' : 'bg-main text-white transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary'}`
+    const buttonClass = `${className} ${registrationActionClass} h-11 md:h-12 ${registered ? 'cursor-not-allowed bg-gray-200 text-gray-500' : 'bg-main text-white transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary'}`
 
     return href ? (
         <AutoSwitchLink
@@ -394,7 +396,7 @@ export const RegistrationDetail = ({ course, userkey, confirmedRegistration, onR
                                     className="mt-2 whitespace-pre-wrap break-words text-[14px] not-italic text-default" />
                             </div>
                         ) :
-                            <p role="status" className="w-full rounded-[6px] bg-gray-200 p-3 text-[14px] text-gray-600">{registrationMessage || translateText("目前不開放報名或進入課程")}</p>}
+                            <p role="status" className={`${registrationActionClass} min-h-11 bg-gray-200 py-2 text-center text-gray-600 md:min-h-12`}>{registrationMessage || translateText("目前不開放報名或進入課程")}</p>}
 
                     </aside>
 

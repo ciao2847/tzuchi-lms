@@ -37,7 +37,7 @@ API 尚未提供報名操作端點與進入課程網址，按鈕沿用原 NLMS `
 - 歷程 `usrhistroy` 或 `usrhistory` 包含所有歷史課程，不因是否通過而排除。
   `pass` 為已完成、`yet` 為未完成；舊的 `yat` 欄位與狀態會正規化為 `yet`。
 
-首頁摘要顯示待上課、進行中學程與已完成課程。已完成以通過課程 ID 去重，總課程數合併待上課與歷程後按 ID 去重。
+首頁摘要顯示待上課與進行中學程。
 待上課使用 Dashboard API 的 `coming` 筆數，進行中學程連到我的學程。學習行事曆頁面保留原版版面，僅將側欄兩個區塊接上
 `mail`（通知信）與 `announcement`（系統公告）。學程按鈕與手機下拉選單已接上
 `programs.inProgress`，已結束學程使用 `programs.past`；以 `name` 或 `title` 顯示名稱、

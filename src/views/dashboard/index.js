@@ -3,6 +3,7 @@ import useLocale, { localizedHref, useLocalizedNavigate } from 'hooks/useLocale'
 import { useHref, useSearchParams } from 'react-router-dom'
 import { DashboardContext } from 'contexts/DashboardProvider'
 import DashboardStatus from 'components/DashboardStatus'
+import AnchorFix from 'components/AnchorFix'
 import { ANNUAL_COURSE_STATUSES, getTaipeiYear } from 'adapters/learningHistoryAdapter'
 import { getCalendarEvents } from 'adapters/dashboardAdapter'
 import LearningHistory from './AnnualLearningHistory'
@@ -101,12 +102,12 @@ const CALENDAR_STATUSES = [
 const CalendarStatusFilters = ({ selected, onToggle }) => {
     const translateText = useTranslate()
     return (
-        <div role="group" aria-label={translateText('行事曆課程狀態篩選')} className="flex flex-wrap items-center gap-1.5 md:gap-2">
+        <div role="group" aria-label={translateText('行事曆課程狀態篩選')} className="flex shrink-0 flex-col gap-1 md:flex-row md:items-center md:gap-2">
             {CALENDAR_STATUSES.map(({ id, title, color }) => {
                 const pressed = selected.includes(id)
                 return (
-                    <button key={id} type="button" aria-pressed={pressed} onClick={() => onToggle(id)}
-                        className={`inline-flex min-h-8 items-center whitespace-nowrap rounded-full border border-solid px-2.5 py-1 text-[12px] font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary md:min-h-9 md:px-3 xl:text-[14px] ${pressed ? 'border-[#68747c] bg-[#68747c] text-white hover:border-[#55616a] hover:bg-[#55616a]' : color}`}>
+                    <button key={id} type="button" data-single-line aria-pressed={pressed} onClick={() => onToggle(id)}
+                        className={`inline-flex min-h-8 items-center justify-center whitespace-nowrap rounded-full border border-solid px-2.5 py-1 text-[12px] font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary md:min-h-9 md:px-3 xl:text-[14px] ${pressed ? 'border-[#68747c] bg-[#68747c] text-white hover:border-[#55616a] hover:bg-[#55616a]' : color}`}>
                         <I18N>{title}</I18N>
                     </button>
                 )
@@ -118,14 +119,14 @@ const CalendarStatusFilters = ({ selected, onToggle }) => {
 const CalendarControls = ({ calendarTitle, onMove }) => {
     const translateText = useTranslate()
     return (
-        <div className="flex min-w-0 flex-1 flex-col items-center gap-1.5 md:flex-[1_1_auto] md:flex-row md:flex-wrap md:justify-end md:gap-3">
-        <h2 className="whitespace-nowrap text-[20px] font-bold leading-6 md:text-[23px] xl:text-[27px] xl:leading-8">
+        <div className="ml-auto flex max-w-full flex-col items-end gap-1.5 md:flex-row md:flex-wrap md:items-center md:justify-end md:gap-3">
+        <h2 className="text-right text-[23px] font-bold leading-6 xl:text-[27px] xl:leading-8">
             {calendarTitle}
         </h2>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex min-h-8 shrink-0 items-end gap-1 md:min-h-9 md:items-stretch md:gap-2">
             <button
                 type="button"
-                className="inline-flex h-7 w-11 items-center justify-center rounded-[4px] bg-primary text-white transition-colors hover:bg-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary md:h-9 md:w-14"
+                className="inline-flex size-8 shrink-0 items-center justify-center rounded-[4px] bg-primary max-md:!min-h-8 md:h-auto text-white transition-colors hover:bg-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary md:w-14"
                 aria-label={translateText("上一個月")}
                 onClick={() => onMove('prev')}
             >
@@ -133,7 +134,7 @@ const CalendarControls = ({ calendarTitle, onMove }) => {
             </button>
             <button
                 type="button"
-                className="inline-flex h-7 w-11 items-center justify-center rounded-[4px] bg-primary text-white transition-colors hover:bg-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary md:h-9 md:w-14"
+                className="inline-flex size-8 shrink-0 items-center justify-center rounded-[4px] bg-primary max-md:!min-h-8 md:h-auto text-white transition-colors hover:bg-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary md:w-14"
                 aria-label={translateText("下一個月")}
                 onClick={() => onMove('next')}
             >
@@ -142,7 +143,7 @@ const CalendarControls = ({ calendarTitle, onMove }) => {
             <button
                 type="button"
                 data-single-line
-                className="inline-flex min-h-7 items-center justify-center rounded-[4px] bg-[#8995aa] px-3 py-1 text-[12px] font-bold text-white transition-colors hover:bg-[#6e7d95] focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary md:min-h-9 md:px-4 md:text-[12px] xl:text-[14px]"
+                className="inline-flex min-h-8 items-center justify-center rounded-[4px] bg-[#8995aa] px-2 py-1 text-[12px] font-bold text-white transition-colors hover:bg-[#6e7d95] focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary md:px-4 xl:text-[14px]"
                 onClick={() => onMove('today')}
             >
                 <I18N>回到今天</I18N>
@@ -609,14 +610,13 @@ const Page = () => {
     const activeTab = showAnnualCourses ? 'learning' : showPrograms ? 'program' : preferredTab
     const requestedYear = search.get('year')
     const year = /^[1-9]\d{3}$/.test(requestedYear || '') ? Number(requestedYear) : getTaipeiYear()
-    const historyRef = useRef(null)
     useEffect(() => {
         if (!focusHistory) return undefined
         const frame = requestAnimationFrame(() => {
-            historyRef.current?.scrollIntoView({ block: 'start' })
+            document.getElementById('learning-history')?.scrollIntoView({ block: 'start' })
         })
         return () => cancelAnimationFrame(frame)
-    }, [focusHistory])
+    }, [focusHistory, showPrograms])
 
     const changeTab = tab => {
         setPreferredTab(tab)
@@ -685,7 +685,7 @@ const Page = () => {
                     <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_330px] xl:items-start xl:gap-3">
                         <div className="min-w-0">
                             <section className="overflow-visible rounded-[8px] border border-solid border-[#dce5f0] bg-white px-2 pb-3 pt-2 [box-shadow:0_2px_14px_rgba(9,58,123,0.035)] md:px-4 md:pb-5 md:pt-4">
-                                <div className="flex flex-col items-center gap-2 px-1 md:flex-row md:flex-wrap md:px-2">
+                                <div className="flex items-end gap-x-1.5 px-1 md:flex-wrap md:items-center md:gap-2 md:px-2">
                                     <CalendarStatusFilters selected={calendarStatuses} onToggle={toggleCalendarStatus} />
                                     <CalendarControls
                                         calendarTitle={calendarTitle}
@@ -755,7 +755,9 @@ const Page = () => {
                                     />
                                 </div>
 
-                                <div ref={historyRef} id="learning-history" className="mt-1 scroll-mt-[calc(var(--header-height)+1rem)] md:mt-3">
+                                <div className={`relative mt-1 md:mt-3 ${showPrograms ? 'min-h-[calc(100dvh-var(--header-height))]' : ''}`}>
+                                    <AnchorFix id="learning-history" offset={0} mdOffset={0} xlOffset={0}
+                                        className={showPrograms ? undefined : 'scroll-mt-4'} />
                                     <HistoryTabs
                                         activeTab={activeTab}
                                         onChange={changeTab}

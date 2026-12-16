@@ -7,11 +7,11 @@ import useBodyScrollLock from 'hooks/useBodyScrollLock'
 import useLocale, { localizedHref, stripLocalePrefix } from 'hooks/useLocale'
 import React, { useCallback, useContext, useId, useLayoutEffect, useRef, useState } from 'react'
 import { Navigate, useLocation, useParams, useSearchParams } from 'react-router-dom'
-import TeachingHistory from './TeachingHistory'
 
 const LEGACY_ORIGIN = process.env.NODE_ENV === 'development' ? '' : 'http://10.2.10.236:8064'
 const TRAINING_LIST_ROUTE = '/learning-service/external-training-data'
 const TRAINING_FORM_PATH = 'training/#addOuter'
+const APPLICATION_PATH = 'extjs/app/ui/usr/'
 
 const LegacyContent = ({ path, title, onClose }) => {
     const translateText = useTranslate()
@@ -19,6 +19,7 @@ const LegacyContent = ({ path, title, onClose }) => {
     const frameRef = useRef(null)
     const url = `${LEGACY_ORIGIN}/tzuchi/edurd/${path}`
     const inlineTrainingForm = path === TRAINING_FORM_PATH
+    const inlineApplication = path === APPLICATION_PATH
 
     useLayoutEffect(() => {
         if (!legacyDocument) return undefined
@@ -38,15 +39,52 @@ const LegacyContent = ({ path, title, onClose }) => {
             if (frame.style.height !== nextHeight) frame.style.height = nextHeight
         }
 
-        const observer = new ResizeObserver(() => {
+        const scheduleResize = () => {
             if (animationFrameId === null) {
                 animationFrameId = window.requestAnimationFrame(resizeFrame)
             }
-        })
+        }
+        const observer = new ResizeObserver(scheduleResize)
         observer.observe(body)
         if (main) observer.observe(main)
         resizeFrame()
 
+        let layoutObserver
+        let maximizeFrameId = null
+        let expandedApplication = false
+        if (inlineApplication) {
+            const placeApplicationWindow = () => {
+                const backTop = legacyDocument.getElementById('back-top')
+                const container = backTop?.closest('.div-center')
+                if (!container) return
+
+                const title = [...body.querySelectorAll('.x-window-header')]
+                    .find(header => /我的申請[紀記]錄/.test(header.textContent))
+                const applicationWindow = title?.closest('.x-window')
+                if (!applicationWindow) return
+
+                container.setAttribute('data-lms-application-container', '')
+                applicationWindow.setAttribute('data-lms-application-window', '')
+                if (applicationWindow.parentElement !== container) {
+                    container.insertBefore(applicationWindow, backTop.parentElement === container ? backTop : null)
+                }
+
+                const maximize = applicationWindow.querySelector('.x-tool-maximize')
+                if (!maximize || expandedApplication || maximizeFrameId !== null) return
+
+                resizeFrame()
+                maximizeFrameId = window.requestAnimationFrame(() => {
+                    maximizeFrameId = null
+                    if (!maximize.isConnected) return
+                    expandedApplication = true
+                    if (!applicationWindow.classList.contains('x-window-maximized')) maximize.click()
+                    scheduleResize()
+                })
+            }
+            layoutObserver = new MutationObserver(placeApplicationWindow)
+            layoutObserver.observe(body, { childList: true, subtree: true, characterData: true })
+            placeApplicationWindow()
+        }
         const closeTrainingForm = event => {
             if (!event.target.closest?.('[data-lms-inline-training-form] .modalCancel')) return
             event.preventDefault()
@@ -64,6 +102,8 @@ const LegacyContent = ({ path, title, onClose }) => {
         }
 
         return () => {
+            layoutObserver?.disconnect()
+            if (maximizeFrameId !== null) window.cancelAnimationFrame(maximizeFrameId)
             observer.disconnect()
             if (animationFrameId !== null) window.cancelAnimationFrame(animationFrameId)
             if (onClose) {
@@ -71,7 +111,7 @@ const LegacyContent = ({ path, title, onClose }) => {
                 legacyDocument.removeEventListener('keydown', closeOnEscape)
             }
         }
-    }, [legacyDocument, onClose])
+    }, [legacyDocument, inlineApplication, onClose])
 
     const handleLoad = ({ currentTarget }) => {
         const document = currentTarget.contentDocument
@@ -114,6 +154,16 @@ const LegacyContent = ({ path, title, onClose }) => {
                 min-width: 0 !important;
                 max-width: none !important;
                 margin-inline: 0 !important;
+            }
+            [data-lms-application-container] {
+                height: auto !important;
+                min-height: 640px !important;
+                overflow: auto !important;
+            }
+            [data-lms-application-window] {
+                position: relative !important;
+                inset: auto !important;
+                margin-inline: auto !important;
             }
             body[data-lms-inline-training-path] [data-lms-inline-training-path] {
                 display: block !important;
@@ -298,7 +348,8 @@ const MENU_PAGES = {
             section: '教學服務',
             group: '課程管理',
             title: '學程規劃',
-            icon: 'pencil'
+            icon: 'pencil',
+            legacyPath: 'program_manage/'
         }),
         'course-opening': createPage({
             section: '教學服務',
@@ -311,19 +362,28 @@ const MENU_PAGES = {
             group: '課程管理',
             title: '教學歷程',
             icon: 'pencil',
-            Content: TeachingHistory
+            legacyPath: 'teach_history/'
+        }),
+        'cfd-teacher-review': createPage({
+            section: '教學服務',
+            group: '課程管理',
+            title: 'CFD教師評核',
+            icon: 'pencil',
+            legacyPath: 'program_manage/'
         }),
         'digital-course-application': createPage({
             section: '教學服務',
             group: '申請服務',
             title: '數位課程申請',
-            icon: 'pencil'
+            icon: 'pencil',
+            legacyPath: APPLICATION_PATH
         }),
         'colleague-teaching-reward-review': createPage({
             section: '教學服務',
             group: '申請服務',
             title: '同仁教學獎勵審核 - 大林',
-            icon: 'gift'
+            icon: 'gift',
+            legacyPath: APPLICATION_PATH
         }),
         'equipment-reservation': createPage({
             section: '教學服務',

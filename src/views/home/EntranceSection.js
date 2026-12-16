@@ -41,7 +41,7 @@ const CONFIG = [
         icon: '/images/index/entrance-06.png',
         size: 'w-[48px] md:w-[60px]',
         title: '問題反饋',
-        link: 'https://forms.gle/y4CGn2Vb73kqKKNbA',
+        link: 'https://www.surveycake.com/s/z9Agx',
         isLinkOut: true
     }
 ]

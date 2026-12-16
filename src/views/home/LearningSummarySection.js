@@ -12,19 +12,16 @@ const LearningSummarySection = ({
     const translateText = useTranslate()
     const { name = '' } = user
     const { data, status } = useContext(DashboardContext)
-    const completed = new Set(data.passed.map(course => course.id))
-    const total = new Set([...completed, ...data.history.map(course => course.id), ...data.coming.map(course => course.id)]).size
     const stats = [
         { id: 'upcoming', label: '待上課', count: data.coming.length, color: 'text-[#d96d21]' },
-        { id: 'programs', label: '進行中學程', count: data.programs.inProgress.length, color: 'text-primary', href: '/dashboard?programs=1#learning-history' },
-        { id: 'completed', label: '已完成課程', count: `${completed.size} / ${total}`, color: 'text-success' }
+        { id: 'programs', label: '進行中學程', count: data.programs.inProgress.length, color: 'text-primary', href: '/dashboard?programs=1#learning-history' }
     ]
     const cardColors = 'border border-solid border-[#dfe7f1] bg-[#f8fbff]'
     const recent = [...data.coming].filter(course => course.start).sort((a, b) => a.start.localeCompare(b.start))[0]
     const title = recent?.title || '暫無資料'
     const dateTime = recent?.start || ''
     const displayTime = dateTime.replace('T', ' ') + (recent?.end ? ` ～ ${recent.end.replace('T', ' ')}` : '')
-    const sectionClass = `flex min-h-[480px] min-w-0 flex-col justify-center rounded-[20px] border border-solid border-gray-200 bg-white/95 p-5 shadow-sm sm:min-h-[440px] sm:p-6 lg:min-h-[480px] xl:min-h-[440px] ${className}`
+    const sectionClass = `flex min-w-0 flex-col justify-center rounded-[20px] border border-solid border-gray-200 bg-white/95 p-5 shadow-sm sm:p-6 ${className}`
 
     if (status === 'loading' || status === 'idle') return <section
         className={sectionClass} aria-label={translateText("我的學習摘要")} aria-busy="true"
@@ -58,7 +55,7 @@ const LearningSummarySection = ({
             </header>
 
             {status !== 'loading' && status !== 'success' && <DashboardStatus />}
-            <ul className="mb-4 grid grid-cols-3 gap-2" aria-label={translateText('學習狀態')}>
+            <ul className="mb-4 grid grid-cols-2 gap-2" aria-label={translateText('學習狀態')}>
                 {stats.map(({ id, label, count, color, href }) => {
                     const className = `flex h-full min-w-0 flex-col items-center justify-center rounded-[8px] px-2 py-3 text-center ${cardColors} ${color}`
                     const content = <>
@@ -92,10 +89,10 @@ const LearningSummarySection = ({
             </article>
 
             <AutoSwitchLink
-                href="/forgot-password"
+                href="/change-password"
                 className="inline-flex min-h-10 items-center justify-center rounded-[6px] bg-main px-3 py-2 text-center text-[13px] font-bold leading-5 text-white transition-colors hover:bg-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
-                <I18N>忘記密碼</I18N>
+                <I18N>修改密碼</I18N>
             </AutoSwitchLink>
         </section>
     )

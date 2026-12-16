@@ -10,6 +10,8 @@ import FeaturedVideoSection from './FeaturedVideoSection'
 import CategoryVideoSection from './CategoryVideoSection'
 import useSdmVideos from 'api/useSdmVideos'
 
+const accountPanelClass = 'min-h-[404px] lg:order-2'
+
 const Page = () => {
     const locale = useLocale()
     const { pathname, search, state } = useLocation()
@@ -35,10 +37,10 @@ const Page = () => {
                     {isLogin ? (
                         <LearningSummarySection
                             user={user}
-                            className="lg:order-2"
+                            className={accountPanelClass}
                         />
                     ) : (
-                        <LoginSection className="lg:order-2" onLogin={login} autoFocusAccount={isLoginPage} />
+                        <LoginSection className={accountPanelClass} onLogin={login} autoFocusAccount={isLoginPage} />
                     )}
                     <AnnouncementSection
                         className="h-full lg:order-1"

@@ -100,8 +100,7 @@ export const MENU_CONFIG = [
             {
                 id: 'program-planning',
                 title: '學程規劃',
-                url: 'http://10.2.10.236:8064/tzuchi/edurd/program_manage/',
-                isLinkOut: true
+                url: '/edu-service/program-planning'
             },
             {
                 id: 'course-opening',
@@ -112,14 +111,12 @@ export const MENU_CONFIG = [
             {
                 id: 'teaching-history',
                 title: '教學歷程',
-                url: 'http://10.2.10.236:8064/tzuchi/edurd/teach_history/',
-                isLinkOut: true
+                url: '/edu-service/teaching-history'
             },
             {
                 id: 'cfd-teacher-review',
                 title: 'CFD教師評核',
-                url: 'http://10.2.10.236:8064/tzuchi/edurd/teacher_judge/',
-                isLinkOut: true
+                url: '/edu-service/cfd-teacher-review'
             },
             {
                 id: 'application-service-group',
@@ -129,14 +126,12 @@ export const MENU_CONFIG = [
             {
                 id: 'digital-course-application',
                 title: '數位課程申請',
-                url: 'http://10.2.10.236:8064/tzuchi/edurd/extjs/app/ui/usr/',
-                isLinkOut: true
+                url: '/edu-service/digital-course-application'
             },
             {
                 id: 'colleague-teaching-reward-review',
                 title: '同仁教學獎勵審核 - 大林',
-                url: 'http://10.2.10.236:8064/tzuchi/edurd/extjs/app/ui/usr/',
-                isLinkOut: true
+                url: '/edu-service/colleague-teaching-reward-review'
             },
             {
                 id: 'equipment-reservation',
@@ -258,7 +253,7 @@ export const MENU_CONFIG = [
             {
                 id: 'feedback',
                 title: '問題反饋',
-                url: 'https://forms.gle/y4CGn2Vb73kqKKNbA',
+                url: 'https://www.surveycake.com/s/z9Agx',
                 isLinkOut: true
             },
             {

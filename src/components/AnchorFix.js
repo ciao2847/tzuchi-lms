@@ -10,8 +10,7 @@ const AnchorFix = ({
 }) => {
     const isTabletLayout = useMedia('(min-width: 768px)')
     const isDesktopLayout = useMedia('(min-width: 1200px)')
-    const topOffset =
-        (isDesktopLayout && xlOffset) || (isTabletLayout && mdOffset) || offset
+    const topOffset = isDesktopLayout ? xlOffset : isTabletLayout ? mdOffset : offset
 
     return (
         <a

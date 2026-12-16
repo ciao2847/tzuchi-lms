@@ -22,7 +22,8 @@ const SearchableProgramSelector = ({ programs, selectedProgram, onChange, status
         {useMobileSearch ? <Select
             aria-label={translateText("選擇學程")}
             value={matches.some(program => program.id === selectedProgram) ? selectedProgram : ''}
-            className="!h-[42px] !rounded-full !border-[#1769d2] !bg-[#edf3fc] !px-5 !text-[13px] !text-[#0755cf]"
+            className="!h-[42px] !rounded-none !border-[#1769d2] !bg-[#edf3fc] !px-5 !text-[13px] !text-[#0755cf]"
+            menuClassName="!rounded-none"
             onChange={event => onChange(event.target.value)}
         >
             <option value="">{translateText("請選擇學程")}</option>

@@ -71,6 +71,9 @@ export default merge(common, {
                 context: [
                     '/tzuchi/edurd/cfd_hire/',
                     '/tzuchi/edurd/training/',
+                    '/tzuchi/edurd/program_manage/',
+                    '/tzuchi/edurd/teach_history/',
+                    '/tzuchi/edurd/extjs/',
                     '/tzuchi/edurd/reports/',
                     '/tzuchi/edurd/lmsmgt2/',
                     '/tzuchi/edurd/management/',
@@ -86,8 +89,7 @@ export default merge(common, {
             },
             {
                 context: [
-                    '/tzuchi/sdm.json',
-                    '/tzuchi/edurd/program_manage/fileuploads/image/'
+                    '/tzuchi/sdm.json'
                 ],
                 target: 'http://10.2.10.236:8064',
                 changeOrigin: true

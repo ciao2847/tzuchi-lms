@@ -60,7 +60,7 @@ const LoginSection = ({ onLogin, className = '', autoFocusAccount = false }) => 
 
     return (
         <div
-            className={`flex min-w-0 scroll-mt-[calc(var(--header-height)+16px)] flex-col justify-center rounded-[20px] border border-solid border-gray-200 bg-white/95 p-6 shadow-sm lg:min-h-[404px] ${className}`}
+            className={`flex min-w-0 scroll-mt-[calc(var(--header-height)+16px)] flex-col justify-center rounded-[20px] border border-solid border-gray-200 bg-white/95 p-6 shadow-sm ${className}`}
         >
             <div className="mb-6 text-center text-primary">
                 <h2

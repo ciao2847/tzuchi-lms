@@ -109,7 +109,8 @@ const LearningHistory = ({ courses, status, year, onYearChange, viewMode: prefer
             aria-label={`${label}年份`}
             value={activeYear ?? ''}
             onChange={event => changeYear(Number(event.target.value))}
-            className="!h-[42px] !rounded-full !border-[#1769d2] !bg-[#edf3fc] !px-5 !text-[13px] !text-[#0755cf]"
+            className="!h-[42px] !rounded-none !border-[#1769d2] !bg-[#edf3fc] !px-5 !text-[13px] !text-[#0755cf]"
+            menuClassName="!rounded-none"
         >
             {years.map(year => <option key={year} value={year}>{translateText('{0}年', [year])}</option>)}
         </Select>
