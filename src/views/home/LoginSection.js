@@ -4,12 +4,16 @@ import AutoSwitchLink from 'components/AutoSwitchLink'
 import I18N, { useTranslate } from 'components/I18N'
 import Spinner from 'components/Spinner'
 import { LoginContext } from 'contexts/LoginProvider'
+import { stripLocalePrefix } from 'hooks/useLocale'
 import React, { useContext, useEffect, useId, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 
-const LoginSection = ({ onLogin, className = '', autoFocusAccount = false }) => {
+const LoginSection = () => {
     const translateText = useTranslate()
     const sectionId = useId()
-    const { sessionExpired, sessionStatus, sessionError, retrySession } = useContext(LoginContext)
+    const { login, sessionExpired, sessionStatus, sessionError, retrySession } = useContext(LoginContext)
+    const { pathname } = useLocation()
+    const autoFocusAccount = stripLocalePrefix(pathname).replace(/\/$/, '') === '/login'
     const [showPassword, setShowPassword] = useState(false)
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [errorMessage, setErrorMessage] = useState('')
@@ -34,7 +38,7 @@ const LoginSection = ({ onLogin, className = '', autoFocusAccount = false }) => 
         const { account = null, password = null } = Object.fromEntries(values)
         const remember = values.has('remember')
 
-        if (!onLogin || isSubmitting || sessionStatus === 'checking') return
+        if (!login || isSubmitting || sessionStatus === 'checking') return
 
         setErrorMessage('')
         setIsSubmitting(true)
@@ -45,7 +49,7 @@ const LoginSection = ({ onLogin, className = '', autoFocusAccount = false }) => 
 
             const result = await requestLogin({ uid, pwd: password, keeplogin: remember ? 1 : 0 })
 
-            await onLogin({
+            await login({
                 user: adaptLoginUser(result.data, uid),
                 remember
             })
@@ -60,7 +64,7 @@ const LoginSection = ({ onLogin, className = '', autoFocusAccount = false }) => 
 
     return (
         <div
-            className={`flex min-w-0 scroll-mt-[calc(var(--header-height)+16px)] flex-col justify-center rounded-[20px] border border-solid border-gray-200 bg-white/95 p-6 shadow-sm ${className}`}
+            className="flex min-h-[404px] min-w-0 scroll-mt-[calc(var(--header-height)+16px)] flex-col justify-center rounded-[20px] border border-solid border-gray-200 bg-white/95 p-6 shadow-sm"
         >
             <div className="mb-6 text-center text-primary">
                 <h2

@@ -38,7 +38,7 @@ const AnnualLearningHistory = ({ fetchHistory = getLearningHistory, label = '學
     return <LearningHistory label={label} resultsComponent={resultsComponent} courses={visibleCourses} year={year} onYearChange={onYearChange || setYear} resetKey={courseStatus}
         viewMode={viewMode} onViewModeChange={setViewMode} status={status}
         statusContent={status === 'error'
-            ? <EmptyState />
+            ? <EmptyState>無法取得歷程資料。</EmptyState>
             : <Spinner block className="py-6" />} />
 }
 

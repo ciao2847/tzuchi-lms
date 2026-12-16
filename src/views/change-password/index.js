@@ -79,11 +79,11 @@ const ChangePassword = () => {
                 </div>
                 <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5" aria-labelledby={`${sectionId}-title`}>
                     <input type="text" name="username" value={user.account || ''} autoComplete="username" readOnly hidden />
-                    {FIELDS.map(field => <div key={field.name}>
-                        <label htmlFor={`${sectionId}-${field.name}`} className="mb-2 block text-[16px] font-medium leading-5 text-primary"><I18N>{field.label}</I18N></label>
+                    {FIELDS.map(({ name, label, autoComplete }) => <div key={name}>
+                        <label htmlFor={`${sectionId}-${name}`} className="mb-2 block text-[16px] font-medium leading-5 text-primary"><I18N>{label}</I18N></label>
                         <div className="relative">
                             <i className="icon icon-lock pointer-events-none absolute inset-y-0 left-3 text-[16px] leading-6 text-gray-400" aria-hidden="true" />
-                            <input id={`${sectionId}-${field.name}`} name={field.name} type="password" autoComplete={field.autoComplete} placeholder={translateText(field.label)} required
+                            <input id={`${sectionId}-${name}`} name={name} type="password" autoComplete={autoComplete} placeholder={translateText(label)} required
                                 aria-invalid={Boolean(error)} aria-describedby={error ? `${sectionId}-error` : undefined}
                                 className="block h-10 w-full min-w-0 rounded border border-gray-200 bg-transparent py-2 pl-9 pr-3 text-[14px] leading-5 text-primary outline-none placeholder:text-gray-400 focus:border-secondary focus:ring-2 focus:ring-secondary/20" />
                         </div>

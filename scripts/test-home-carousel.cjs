@@ -23,9 +23,15 @@ const fakeReact = {
 }
 const mocks = {
     react: fakeReact,
-    'components/Spinner': () => null,
+    'components/Spinner': ({ className }) => React.createElement('span', { className, 'aria-busy': 'true' }),
     'components/AutoSwitchLink': ({ children }) => React.createElement('a', null, children),
-    'components/ThumbFrame': () => null
+    'components/ThumbFrame': () => null,
+    'components/I18N': Object.assign(({ children }) => children, { useTranslate: () => value => value }),
+    'components/DashboardStatus': () => null,
+    'components/NotificationDetailDialog': () => null,
+    'constants': { HOME_ANNOUNCEMENTS: [] },
+    'contexts/DashboardProvider': { DashboardContext: React.createContext() },
+    'contexts/LoginProvider': { LoginContext: React.createContext() }
 }
 const mod = new Module(path.resolve('src/views/home/AnnouncementSection.js'), module)
 mod.filename = path.resolve('src/views/home/AnnouncementSection.js')
@@ -33,7 +39,7 @@ mod.paths = module.paths
 const original = mod.require.bind(mod)
 mod.require = id => mocks[id] || original(id)
 mod._compile(babel.transformFileSync(mod.filename).code, mod.filename)
-const Component = mod.exports.default
+const { AnnouncementCarousel: Component } = mod.exports
 const announcements = [{ id: '1', title: 'First notice' }, { id: '2', title: 'Second notice' }]
 const render = props => renderToStaticMarkup(Component({ announcements, ...props }))
 assert(render().includes('First notice'))
@@ -47,7 +53,7 @@ timer.callback()
 assert(render().includes('First notice'))
 const loadingMarkup = render({ loading: true })
 assert(loadingMarkup.includes('h-[224px]') && !loadingMarkup.includes('載入中'))
-assert(loadingMarkup.includes('animate-pulse') && loadingMarkup.includes('motion-reduce:animate-none'))
+assert(loadingMarkup.includes('aria-busy="true"'))
 assert.equal(timers.size, 0)
 render({ announcements: announcements.slice(0, 1) })
 assert.equal(timers.size, 0)

@@ -53,7 +53,7 @@ const DashboardProvider = ({ children }) => {
                 expireSession()
                 return
             }
-            setResult({ data: EMPTY, status: 'error', owner: user.id })
+            setResult({ data: EMPTY, status: 'error', error, owner: user.id })
         })
         return () => controller.abort()
     }, [isLogin, user.id, user.userkey, expireSession, revision])

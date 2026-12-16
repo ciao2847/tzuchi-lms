@@ -94,7 +94,7 @@ const Page = () => {
     const isLoadingCategories = sessionStatus === 'checking' ||
         (isVerified && (categoryStatus === 'idle' || categoryStatus === 'loading'))
     const categoryPlaceholder = isLoadingCategories ? translateText("讀取資料") :
-        categoryStatus === 'error' ? translateText("暫無資料") : translateText("全部")
+        categoryStatus === 'error' ? translateText("無法取得課程屬性") : translateText("全部")
     const visibleCategories = categories.owner === user.id
         ? categories.items.filter(item => campus === 'all' || item.branch === campus) : []
     useEffect(() => {
@@ -267,7 +267,7 @@ const Page = () => {
                                     }
                                 >
                                     <option value="">{categoryPlaceholder}</option>
-                                    {visibleCategories.map(item => <option key={`${item.branch}-${item.id}`} value={item.id}>{item.name}</option>)}
+                                    {visibleCategories.map(({ branch, id, name }) => <option key={`${branch}-${id}`} value={id}>{name}</option>)}
                                 </Select>
                                 {isVerified && categoryStatus === 'error' && <div role="status" className="sr-only">
                                     <I18N>暫無資料</I18N>
@@ -310,7 +310,7 @@ const Page = () => {
 
                 <div className="mb-3 mt-4 flex flex-wrap items-center justify-between gap-3 md:mb-4 md:mt-5">
                     <h2 className="text-[13px] font-bold leading-5 text-primary md:text-[15px] xl:text-[17px] xl:leading-6">
-                        <I18N>課程數</I18N>：{result.total}{' '}
+                        <I18N>課程數</I18N>：{isVerified && !isLoadingCourses && result.status === 'success' ? result.total : '—'}{' '}
                         <I18N>筆</I18N>
                     </h2>
                     <ViewModeToggle
@@ -322,7 +322,9 @@ const Page = () => {
 
                 {!isVerified && sessionStatus !== 'checking' && <DashboardStatus />}
                 {isLoadingCourses && <Spinner block />}
-                {isVerified && !isLoadingCourses && <PaginatedList
+                {isVerified && !isLoadingCourses && result.status === 'error' &&
+                    <p role="alert" className="py-8 text-center text-[14px] text-danger"><I18N>無法取得快速選課清單。</I18N></p>}
+                {isVerified && !isLoadingCourses && result.status === 'success' && <PaginatedList
                     data={courses}
                     component={Results}
                     componentProps={{ viewMode }}

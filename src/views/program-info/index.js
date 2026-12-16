@@ -8,9 +8,11 @@ import { ProgramDetails } from 'views/dashboard'
 
 const ProgramInfo = () => {
     const { id } = useParams()
-    const { data } = useContext(DashboardContext)
-    const programs = [...(data?.programs?.inProgress || []), ...(data?.programs?.past || [])]
-    const listed = programs.find(program => program.id === id)
+    const { data, status } = useContext(DashboardContext)
+    const { inProgress, past } = data.programs
+    const listed = status === 'success'
+        ? [...inProgress, ...past].find(program => program.id === id)
+        : undefined
     return (
         <div className="mx-auto w-full max-w-[1200px] px-4 pb-8 pt-[calc(var(--header-height)+1rem)]">
             <AutoSwitchLink href="/dashboard" className="mb-4 inline-block text-secondary underline"><I18N>我的學習行事曆</I18N></AutoSwitchLink>

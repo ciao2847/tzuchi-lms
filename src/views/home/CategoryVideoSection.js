@@ -1,77 +1,22 @@
 import I18N, { useTranslate } from 'components/I18N'
-import React, { useId, useRef, useState } from 'react'
 import useAcademicVideos from 'api/useAcademicVideos'
+import { getHomeVideoCategories } from 'constants'
+import React, { useId, useRef, useState } from 'react'
 import VideoCard from './VideoCard'
 import Spinner from 'components/Spinner'
 
-const ACADEMIC_CATEGORY_ID = 'academic'
-
-const CATEGORY_VIDEO_CONFIG = [
-    {
-        id: ACADEMIC_CATEGORY_ID,
-        title: '學術演講',
-        videos: []
-    },
-    {
-        id: 'one-minute',
-        hidden: true,
-        title: '一分鐘知識',
-        videos: [
-            {
-                id: 'one-minute-1',
-                title: '用藥安全一分鐘',
-                image: `${process.env.BASE_PATH}/images/index/video-medicine-placeholder.svg`,
-                date: '2026-08-12',
-                lecturer: '衛教團隊',
-                link: '#'
-            },
-            {
-                id: 'one-minute-2',
-                title: '關節保健小知識',
-                image: `${process.env.BASE_PATH}/images/index/video-knee-placeholder.svg`,
-                date: '2026-08-12',
-                lecturer: '衛教團隊',
-                link: '#'
-            },
-            {
-                id: 'one-minute-3',
-                title: '病人安全小提醒',
-                image: `${process.env.BASE_PATH}/images/index/video-lecture-placeholder.svg`,
-                date: '2026-08-12',
-                lecturer: '衛教團隊',
-                link: '#'
-            },
-            {
-                id: 'one-minute-4',
-                title: '兒童糖漿配製教學',
-                image: `${process.env.BASE_PATH}/images/index/video-medicine-placeholder.svg`,
-                date: '2026-08-12',
-                lecturer: '衛教團隊',
-                link: '#'
-            }
-        ]
-    }
-]
-
-const CategoryVideoSection = ({ categories }) => {
+const CategoryVideoSection = () => {
+    const { videos: academicVideos, status: academicStatus } = useAcademicVideos()
+    const categories = getHomeVideoCategories(academicVideos, academicStatus)
     const translateText = useTranslate()
     const sectionId = useId()
     const tabRefs = useRef([])
-    const { videos: academicVideos, status: academicStatus } =
-        useAcademicVideos({ enabled: !categories })
-    const resolvedCategories =
-        categories ||
-        CATEGORY_VIDEO_CONFIG.filter(({ hidden }) => !hidden).map((category) =>
-            category.id === ACADEMIC_CATEGORY_ID
-                ? { ...category, videos: academicVideos }
-                : category
-        )
-    const [firstCategory = {}] = resolvedCategories
+    const [firstCategory = {}] = categories
     const { id: firstCategoryId } = firstCategory
-    const { length: categoryCount } = resolvedCategories
+    const { length: categoryCount } = categories
     const [activeId, setActiveId] = useState(firstCategoryId)
-    const { id: selectedId, videos = [] } =
-        resolvedCategories.find(({ id }) => id === activeId) || firstCategory
+    const { id: selectedId, videos = [], status } =
+        categories.find(({ id }) => id === activeId) || firstCategory
 
     const handleTabKeyDown = (event, index) => {
         const { key } = event
@@ -88,7 +33,7 @@ const CategoryVideoSection = ({ categories }) => {
             return
         }
         event.preventDefault()
-        const { id } = resolvedCategories[nextIndex]
+        const { id } = categories[nextIndex]
         const { current } = tabRefs
         setActiveId(id)
         current[nextIndex]?.focus()
@@ -105,7 +50,7 @@ const CategoryVideoSection = ({ categories }) => {
                     aria-label={translateText("影片類別")}
                     className="relative z-[1] -mb-px flex gap-3 pl-4 md:pl-6"
                 >
-                    {resolvedCategories.map(({ id, title }, index) => (
+                    {categories.map(({ id, title }, index) => (
                         <li key={id} role="presentation">
                             <button
                                 id={`${sectionId}-tab-${id}`}
@@ -167,10 +112,9 @@ const CategoryVideoSection = ({ categories }) => {
                             className="py-8 pr-4 text-center text-[14px] text-secondary md:pr-6 md:text-[16px] xl:pr-0"
                             role="status"
                         >
-                            {!categories && selectedId === ACADEMIC_CATEGORY_ID &&
-                            academicStatus === 'loading'
+                            {status === 'loading'
                                 ? <Spinner block className="" />
-                                : translateText("暫無資料")}
+                                : translateText(status === 'error' ? '無法取得類別影片。' : '暫無資料')}
                         </p>
                     )}
                 </div>

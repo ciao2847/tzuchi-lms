@@ -28,7 +28,7 @@ const CONFIG = [
         icon: '/images/index/entrance-04.png',
         size: 'w-[44px] md:w-[68px]',
         title: '素材圖庫',
-        link: 'http://10.2.10.236:8064/tzuchi/lmsresource/index.php?type=ppts'
+        link: '/other-platforms/material-library'
     },
     {
         icon: '/images/index/entrance-05.png',

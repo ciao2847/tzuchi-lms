@@ -28,7 +28,7 @@ const BtnBackTop = () => {
                         : 'opacity-100 pointer-events-auto'
                 } ${
                     isPickDetailPage ? 'max-xl:hidden' : ''
-                } fixed bottom-5 right-2 btn flex flex-col items-center justify-center w-12 h-12 z-[99999] rounded-full transition-all duration-300 shadow border-0`}
+                } fixed bottom-5 right-2 btn flex flex-col items-center justify-center w-12 h-12 z-[99999] !rounded-full transition-all duration-300 shadow border-0`}
                 onClick={() => {
                     document
                         .querySelector('#top')

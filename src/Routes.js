@@ -74,7 +74,8 @@ const localizedRoutes = [
                     { path: 'edu-service/:pageId?', element: <MenuPage /> },
                     { path: 'learning-service/:pageId?', element: <MenuPage /> },
                     { path: 'tree/:pageId?', element: <MenuPage /> },
-                    { path: 'edu-service-country/:pageId?', element: <MenuPage /> }
+                    { path: 'edu-service-country/:pageId?', element: <MenuPage /> },
+                    { path: 'other-platforms/:pageId', element: <MenuPage /> }
                 ]
             },
             {

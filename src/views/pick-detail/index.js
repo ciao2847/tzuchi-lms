@@ -92,16 +92,16 @@ export const RegistrationDetail = ({ course, userkey, confirmedRegistration, onR
         year, type, limit
     } = course
     const attribute = textItems(Object.values(category || {}).filter(item => typeof item === 'string'))
-    const programs = (Array.isArray(program) ? program : []).filter(Boolean).map(item => ({
-        id: item.id,
-        name: [courseInfoValue(item.program), courseInfoValue(item.name)].filter(Boolean).join(' / '),
-        credit: courseInfoValue(item.credit)
-    })).filter(item => item.name || item.credit)
-    const teachers = (Array.isArray(teacher) ? teacher : []).filter(Boolean).map(item => ({
-        id: item.id,
-        name: courseInfoValue(item.name),
-        affiliation: [courseInfoValue(item.company), courseInfoValue(item.jobname)].filter(Boolean).join(' / ')
-    })).filter(item => item.name || item.affiliation)
+    const programs = (Array.isArray(program) ? program : []).filter(Boolean).map(({ id, program: programTitle, name, credit }) => ({
+        id,
+        name: [courseInfoValue(programTitle), courseInfoValue(name)].filter(Boolean).join(' / '),
+        credit: courseInfoValue(credit)
+    })).filter(({ name, credit }) => name || credit)
+    const teachers = (Array.isArray(teacher) ? teacher : []).filter(Boolean).map(({ id, name, company, jobname }) => ({
+        id,
+        name: courseInfoValue(name),
+        affiliation: [courseInfoValue(company), courseInfoValue(jobname)].filter(Boolean).join(' / ')
+    })).filter(({ name, affiliation }) => name || affiliation)
     const audiences = textItems(student)
     const duration = courseInfoValue(length)
     const time = (value, hh, mm) => {
@@ -300,16 +300,16 @@ export const RegistrationDetail = ({ course, userkey, confirmedRegistration, onR
 
                             {teachers.length > 0 && <DetailBlock title={translateText("講師")}>
                                 <div className="space-y-3">
-                                    {teachers.map((teacher, index) => (
-                                        <div key={`${teacher.id}-${index}`} className="min-w-0">
-                                            {teacher.name && (
+                                    {teachers.map(({ id, name, affiliation }, index) => (
+                                        <div key={`${id}-${index}`} className="min-w-0">
+                                            {name && (
                                                 <p className="text-[14px] font-bold leading-5 text-default md:text-[15px] xl:text-[17px] xl:leading-6">
-                                                    {teacher.name}
+                                                    {name}
                                                 </p>
                                             )}
-                                            {teacher.affiliation && (
+                                            {affiliation && (
                                                 <p className="mt-0.5 text-[10px] leading-4 text-default md:text-[11px] xl:text-[13px] xl:leading-5">
-                                                    {teacher.affiliation}
+                                                    {affiliation}
                                                 </p>
                                             )}
                                         </div>

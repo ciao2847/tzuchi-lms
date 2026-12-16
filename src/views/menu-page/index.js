@@ -7,29 +7,107 @@ import useBodyScrollLock from 'hooks/useBodyScrollLock'
 import useLocale, { localizedHref, stripLocalePrefix } from 'hooks/useLocale'
 import React, { useCallback, useContext, useId, useLayoutEffect, useRef, useState } from 'react'
 import { Navigate, useLocation, useParams, useSearchParams } from 'react-router-dom'
+import iconFontUrl from '../../../styles/fonts/iconfont.woff2'
 
 const LEGACY_ORIGIN = process.env.NODE_ENV === 'development' ? '' : 'http://10.2.10.236:8064'
 const TRAINING_LIST_ROUTE = '/learning-service/external-training-data'
 const TRAINING_FORM_PATH = 'training/#addOuter'
 const APPLICATION_PATH = 'extjs/app/ui/usr/'
+const PERMISSIONS_PATH = 'management/authsetting.php'
+const TEACHING_HISTORY_PATH = 'teach_history/'
+const MATERIAL_LIBRARY_BASE_PATH = '/tzuchi/lmsresource/'
 
-const LegacyContent = ({ path, title, onClose }) => {
+const LegacyPage = ({ children }) => (
+    <section className="page-content-width py-4 md:py-5 xl:py-10">
+        <div className="legacy-page-card">
+            {children}
+        </div>
+    </section>
+)
+
+const LegacyContent = ({ path, title, onClose, basePath = '/tzuchi/edurd/', backgroundClass = 'bg-white' }) => {
     const translateText = useTranslate()
     const [legacyDocument, setLegacyDocument] = useState(undefined)
+    const [permissionsOverlay, setPermissionsOverlay] = useState(null)
     const frameRef = useRef(null)
-    const url = `${LEGACY_ORIGIN}/tzuchi/edurd/${path}`
+    const frameId = useId()
+    const url = `${LEGACY_ORIGIN}${basePath}${path}`
     const inlineTrainingForm = path === TRAINING_FORM_PATH
     const inlineApplication = path === APPLICATION_PATH
+    const isMaterialLibrary = basePath === MATERIAL_LIBRARY_BASE_PATH
+    useBodyScrollLock(permissionsOverlay !== null, frameId)
+
+    useLayoutEffect(() => {
+        if (!legacyDocument || path !== PERMISSIONS_PATH) return undefined
+
+        const frame = frameRef.current
+        const syncModal = () => {
+            const modal = legacyDocument.querySelector('.modal:has(input[name="role[]"])')
+            const isOpen = Boolean(modal?.getClientRects().length)
+            modal?.toggleAttribute('data-lms-permissions-open', isOpen)
+            const close = modal?.querySelector('.modal-header .modalClose')
+            if (close) close.setAttribute('aria-label', translateText('關閉'))
+            setPermissionsOverlay(previous => isOpen ? previous ?? frame.offsetHeight : null)
+        }
+        const observer = new MutationObserver(syncModal)
+        observer.observe(legacyDocument.body, {
+            childList: true,
+            subtree: true,
+            attributes: true,
+            attributeFilter: ['class', 'style', 'hidden']
+        })
+        syncModal()
+        return () => observer.disconnect()
+    }, [legacyDocument, path, translateText])
+
+    useLayoutEffect(() => {
+        if (!legacyDocument || permissionsOverlay === null) return undefined
+
+        const { style } = legacyDocument.documentElement
+        const content = frameRef.current.parentElement
+        const positionList = () => {
+            const { top, left, width } = content.getBoundingClientRect()
+            style.setProperty('--lms-permissions-list-top', `${top}px`)
+            style.setProperty('--lms-permissions-list-left', `${left}px`)
+            style.setProperty('--lms-permissions-list-width', `${width}px`)
+        }
+        positionList()
+        window.addEventListener('resize', positionList)
+        window.addEventListener('scroll', positionList, { passive: true })
+        return () => {
+            window.removeEventListener('resize', positionList)
+            window.removeEventListener('scroll', positionList)
+            style.removeProperty('--lms-permissions-list-top')
+            style.removeProperty('--lms-permissions-list-left')
+            style.removeProperty('--lms-permissions-list-width')
+        }
+    }, [legacyDocument, permissionsOverlay])
+
+    useLayoutEffect(() => {
+        if (!legacyDocument || !isMaterialLibrary) return undefined
+
+        const frame = frameRef.current
+        const { defaultView } = legacyDocument
+        const hideFrame = () => { frame.style.visibility = 'hidden' }
+        const showFrame = () => { frame.style.removeProperty('visibility') }
+        defaultView.addEventListener('pagehide', hideFrame)
+        defaultView.addEventListener('pageshow', showFrame)
+
+        return () => {
+            defaultView.removeEventListener('pagehide', hideFrame)
+            defaultView.removeEventListener('pageshow', showFrame)
+        }
+    }, [legacyDocument, isMaterialLibrary])
 
     useLayoutEffect(() => {
         if (!legacyDocument) return undefined
 
         const frame = frameRef.current
         const { body, compatMode, defaultView } = legacyDocument
-        const main = body.querySelector('main.main')
         let animationFrameId = null
         const resizeFrame = () => {
             animationFrameId = null
+            if (frame.hasAttribute('data-permissions-overlay')) return
             const height = Math.ceil(Math.max(
                 320,
                 body.getBoundingClientRect().bottom + (defaultView?.scrollY || 0),
@@ -44,10 +122,14 @@ const LegacyContent = ({ path, title, onClose }) => {
                 animationFrameId = window.requestAnimationFrame(resizeFrame)
             }
         }
-        const observer = new ResizeObserver(scheduleResize)
-        observer.observe(body)
-        if (main) observer.observe(main)
-        resizeFrame()
+        const observer = new MutationObserver(scheduleResize)
+        observer.observe(body, { attributes: true, characterData: true, childList: true, subtree: true })
+        legacyDocument.addEventListener('load', scheduleResize, true)
+        legacyDocument.addEventListener('transitionend', scheduleResize)
+        legacyDocument.addEventListener('animationend', scheduleResize)
+        legacyDocument.fonts?.addEventListener('loadingdone', scheduleResize)
+        window.addEventListener('resize', scheduleResize)
+        scheduleResize()
 
         let layoutObserver
         let maximizeFrameId = null
@@ -72,7 +154,7 @@ const LegacyContent = ({ path, title, onClose }) => {
                 const maximize = applicationWindow.querySelector('.x-tool-maximize')
                 if (!maximize || expandedApplication || maximizeFrameId !== null) return
 
-                resizeFrame()
+                scheduleResize()
                 maximizeFrameId = window.requestAnimationFrame(() => {
                     maximizeFrameId = null
                     if (!maximize.isConnected) return
@@ -106,6 +188,11 @@ const LegacyContent = ({ path, title, onClose }) => {
             if (maximizeFrameId !== null) window.cancelAnimationFrame(maximizeFrameId)
             observer.disconnect()
             if (animationFrameId !== null) window.cancelAnimationFrame(animationFrameId)
+            legacyDocument.removeEventListener('load', scheduleResize, true)
+            legacyDocument.removeEventListener('transitionend', scheduleResize)
+            legacyDocument.removeEventListener('animationend', scheduleResize)
+            legacyDocument.fonts?.removeEventListener('loadingdone', scheduleResize)
+            window.removeEventListener('resize', scheduleResize)
             if (onClose) {
                 legacyDocument.removeEventListener('click', closeTrainingForm, true)
                 legacyDocument.removeEventListener('keydown', closeOnEscape)
@@ -114,8 +201,9 @@ const LegacyContent = ({ path, title, onClose }) => {
     }, [legacyDocument, inlineApplication, onClose])
 
     const handleLoad = ({ currentTarget }) => {
+        if (path === PERMISSIONS_PATH) setPermissionsOverlay(null)
         const document = currentTarget.contentDocument
-        if (!document?.body || !document.location?.pathname.startsWith('/tzuchi/edurd/')) {
+        if (!document?.body || !document.location?.pathname.startsWith(basePath)) {
             setLegacyDocument(null)
             return
         }
@@ -133,7 +221,8 @@ const LegacyContent = ({ path, title, onClose }) => {
             }
         }
 
-        const background = window.getComputedStyle(currentTarget).backgroundColor
+        const frameStyle = window.getComputedStyle(currentTarget)
+        const background = frameStyle.backgroundColor
         const styles = document.createElement('style')
         styles.textContent = `
             .top-navbar, .footer-tzu, #back-top, .back-top,
@@ -155,6 +244,139 @@ const LegacyContent = ({ path, title, onClose }) => {
                 max-width: none !important;
                 margin-inline: 0 !important;
             }
+            main.main, main.main > .div-center {
+                margin-block: 0 !important;
+                padding-block: 0 !important;
+            }
+            main.main > .div-center {
+                border: 0 !important;
+                border-radius: 0 !important;
+            }
+            ${path === TEACHING_HISTORY_PATH ? `
+                .contentHeader {
+                    display: none !important;
+                }
+                img:has(+ #downloadCourse) {
+                    display: none !important;
+                }
+                #downloadCourse {
+                    display: inline-block;
+                    padding: 8px 16px;
+                    background: rgb(${frameStyle.getPropertyValue('--color-main')});
+                    color: #fff !important;
+                    font-size: 14px;
+                    font-weight: 700;
+                    line-height: 20px;
+                    text-decoration: none !important;
+                }
+                #downloadCourse:hover {
+                    opacity: .9;
+                }
+                #downloadCourse:focus-visible {
+                    outline: 2px solid #fff;
+                    outline-offset: -4px;
+                }
+            ` : ''}
+            ${path === PERMISSIONS_PATH ? `
+                @font-face {
+                    font-family: lms-close-icon;
+                    src: url("${new URL(iconFontUrl, window.location.href).href}") format("woff2");
+                }
+                html:has([data-lms-permissions-open]),
+                body:has([data-lms-permissions-open]) {
+                    background: transparent !important;
+                }
+                body:has([data-lms-permissions-open]) {
+                    position: absolute !important;
+                    top: var(--lms-permissions-list-top, 0px);
+                    left: var(--lms-permissions-list-left, 0px);
+                    width: var(--lms-permissions-list-width, 100%) !important;
+                }
+                .modal[data-lms-permissions-open] {
+                    position: fixed !important;
+                    inset: 0 !important;
+                    overflow-y: auto !important;
+                    visibility: visible;
+                }
+                .modal:has(input[name="role[]"]) {
+                    background: rgb(6 31 66 / 65%) !important;
+                }
+                .modal:has(input[name="role[]"]) .modal-dialog {
+                    width: calc(100% - 2rem) !important;
+                    max-width: 980px !important;
+                    min-height: calc(100dvh - 2rem);
+                    display: flex;
+                    align-items: center;
+                    margin: 1rem auto !important;
+                }
+                .modal-content:has(input[name="role[]"]) {
+                    width: 100%;
+                    background: #fff !important;
+                    border: 1px solid #dce5f0 !important;
+                    border-radius: 0 !important;
+                    padding: 0 !important;
+                    box-shadow: 0 20px 25px -5px rgb(0 0 0 / 10%), 0 8px 10px -6px rgb(0 0 0 / 10%);
+                }
+                .modal-content:has(input[name="role[]"]) > form {
+                    margin: 0 !important;
+                    padding: 0 !important;
+                }
+                .modal-content:has(input[name="role[]"]) .modal-header {
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    gap: 1rem;
+                    margin: 0 !important;
+                    padding: .75rem 1rem !important;
+                    background: #f6f9fe !important;
+                    border-radius: 0 !important;
+                    border-bottom: 1px solid #dce5f0 !important;
+                }
+                .modal-content:has(input[name="role[]"]) .modal-title {
+                    margin: 0;
+                    color: #093a7b;
+                    font-size: 18px;
+                    font-weight: 700;
+                    line-height: 1.5;
+                }
+                .modal-content:has(input[name="role[]"]) .modalClose {
+                    position: relative !important;
+                    inset: auto !important;
+                    display: grid;
+                    box-sizing: border-box;
+                    flex: 0 0 36px !important;
+                    width: 36px !important;
+                    min-width: 36px !important;
+                    height: 36px !important;
+                    margin: 0 !important;
+                    padding: 0 !important;
+                    place-items: center;
+                    color: #093a7b;
+                    background: transparent;
+                    font-size: 0 !important;
+                    text-decoration: none;
+                }
+                .modal-content:has(input[name="role[]"]) .modalClose::before {
+                    content: '\\556c';
+                    position: absolute;
+                    inset: 0;
+                    display: grid;
+                    place-items: center;
+                    font: 16px / 1 lms-close-icon;
+                }
+                .modal-content:has(input[name="role[]"]) .modalClose:hover {
+                    background: #e5edf8;
+                }
+                .modal-content:has(input[name="role[]"]) .modalClose:focus-visible {
+                    outline: 2px solid #093a7b;
+                    outline-offset: -2px;
+                }
+                @media (min-width: 768px) {
+                    .modal-content:has(input[name="role[]"]) .modal-header {
+                        padding-inline: 1.5rem !important;
+                    }
+                }
+            ` : ''}
             [data-lms-application-container] {
                 height: auto !important;
                 min-height: 640px !important;
@@ -202,11 +424,12 @@ const LegacyContent = ({ path, title, onClose }) => {
             }
         `
         document.head.append(styles)
+        if (isMaterialLibrary) currentTarget.style.removeProperty('visibility')
         setLegacyDocument(document)
     }
 
     return (
-        <div className={inlineTrainingForm ? 'min-w-0' : 'page-content-width'}>
+        <div className="min-w-0" data-legacy-content style={permissionsOverlay === null ? undefined : { minHeight: permissionsOverlay }}>
             {legacyDocument === undefined && <Spinner block className="min-h-[320px]" />}
             <iframe
                 ref={frameRef}
@@ -214,10 +437,13 @@ const LegacyContent = ({ path, title, onClose }) => {
                 title={translateText(title)}
                 onLoad={handleLoad}
                 hidden={!legacyDocument}
-                className="min-h-[320px] w-full border-0 bg-content"
+                data-permissions-overlay={permissionsOverlay === null ? undefined : ''}
+                className={permissionsOverlay === null
+                    ? `min-h-[320px] w-full border-0 ${backgroundClass}`
+                    : 'fixed inset-0 z-[100000] !h-[100dvh] w-full border-0 bg-transparent'}
             />
             {legacyDocument === null && (
-                <div role="status" className="my-4 rounded-[8px] border border-solid border-[#ffdfe4] bg-[#fff2f4] px-4 py-8 text-center text-danger">
+                <div role="status" data-legacy-access-error className="my-4 rounded-[8px] border border-solid border-[#ffdfe4] bg-[#fff2f4] px-4 py-8 text-center text-danger">
                     <h2 className="mb-2 text-[22px] font-bold leading-8 md:text-[24px]">
                         <I18N>權限錯誤</I18N>
                     </h2>
@@ -290,12 +516,12 @@ const ExternalTrainingList = () => {
     }, [setSearchParams])
 
     return (
-        <>
-            <div className="page-content-width flex justify-end pt-3 pb-0">
+        <LegacyPage>
+            <div className="mb-3 flex justify-end">
                 <button
                     type="button"
                     aria-haspopup="dialog"
-                    className="bg-main px-4 p-2 text-[14px] font-bold text-white hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                    className="bg-main px-4 p-2 text-[14px] font-bold text-white hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-white"
                     onClick={() => {
                         const next = new URLSearchParams(searchParams)
                         next.set('addOuter', '1')
@@ -307,9 +533,20 @@ const ExternalTrainingList = () => {
             </div>
             <LegacyContent key={revision} path="training/" title="外訓資料" />
             {formOpen && <TrainingFormDialog onClose={closeForm} />}
-        </>
+        </LegacyPage>
     )
 }
+
+const MaterialLibrary = () => (
+    <LegacyPage>
+        <LegacyContent
+            basePath={MATERIAL_LIBRARY_BASE_PATH}
+            path="index.php?type=ppts"
+            title="素材圖庫"
+            backgroundClass="bg-[#f5f5f5]"
+        />
+    </LegacyPage>
+)
 
 const createPage = ({ group, icon, section, title, Content, legacyPath }) => ({
     breadcrumbs: [
@@ -362,14 +599,14 @@ const MENU_PAGES = {
             group: '課程管理',
             title: '教學歷程',
             icon: 'pencil',
-            legacyPath: 'teach_history/'
+            legacyPath: TEACHING_HISTORY_PATH
         }),
         'cfd-teacher-review': createPage({
             section: '教學服務',
             group: '課程管理',
             title: 'CFD教師評核',
             icon: 'pencil',
-            legacyPath: 'program_manage/'
+            legacyPath: 'teacher_judge/'
         }),
         'digital-course-application': createPage({
             section: '教學服務',
@@ -405,6 +642,14 @@ const MENU_PAGES = {
             legacyPath: 'cfd_hire/'
         })
     },
+    '/other-platforms': {
+        'material-library': createPage({
+            section: '其他平台',
+            title: '素材圖庫',
+            icon: 'grid',
+            Content: MaterialLibrary
+        })
+    },
     '/edu-service-country': {
         default: createPage({
             section: '知識管理',
@@ -430,7 +675,7 @@ const MENU_PAGES = {
             group: '管理功能',
             title: '權限設定',
             icon: 'lock',
-            legacyPath: 'management/authsetting.php'
+            legacyPath: PERMISSIONS_PATH
         }),
         'other-reports': createPage({
             section: '管理服務',
@@ -486,11 +731,15 @@ const Page = () => {
 
     const { breadcrumbs, icon, title, Content, legacyPath } = pageId ? pageGroup[pageId] : pageGroup.default
     const content = legacyPath
-        ? <LegacyContent key={pageId} path={legacyPath} title={title} />
+        ? (
+            <LegacyPage>
+                <LegacyContent key={pageId} path={legacyPath} title={title} />
+            </LegacyPage>
+        )
         : Content && <Content />
 
     return (
-        <div className="min-h-[calc(100dvh-48px)] pt-[var(--header-height)]">
+        <div className={`min-h-[calc(100dvh-48px)] pt-[var(--header-height)] ${group === 'other-platforms' ? 'bg-[#f5f5f5]' : ''}`}>
             <Seo title={title} />
             <TitleBlk title={title} icon={icon} breadcrumbs={breadcrumbs} />
             {content && (sessionStatus === 'checking'

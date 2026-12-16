@@ -1,4 +1,5 @@
 import I18N, { useTranslate } from 'components/I18N'
+import useSdmVideos from 'api/useSdmVideos'
 import React, { useId, useRef, useState } from 'react'
 import { Swiper, SwiperSlide } from 'swiper/react'
 import 'swiper/css'
@@ -11,7 +12,8 @@ const SLIDER_BREAKPOINTS = {
     1200: { slidesPerView: 3, spaceBetween: 24 }
 }
 
-const FeaturedVideoSection = ({ videos, status }) => {
+const FeaturedVideoSection = () => {
+    const { videos, status } = useSdmVideos()
     const translateText = useTranslate()
     const sectionId = useId()
     const swiperRef = useRef(null)
@@ -46,7 +48,7 @@ const FeaturedVideoSection = ({ videos, status }) => {
                 >
                     <I18N>精選影片</I18N>
                 </h2>
-                {status === 'loading' ? <Spinner block /> : status === 'error' || !videos.length ? <EmptyState /> : <div className="relative">
+                {status === 'loading' ? <Spinner block /> : status === 'error' ? <EmptyState>無法取得精選影片。</EmptyState> : !videos.length ? <EmptyState /> : <div className="relative">
                     <Swiper
                         id={`${sectionId}-slider`}
                         className="!-m-2 !p-2"

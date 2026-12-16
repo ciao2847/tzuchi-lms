@@ -62,10 +62,10 @@ const ForgotPassword = () => {
                         <table className="w-full table-fixed border-collapse text-center text-[12px] leading-5 text-primary sm:text-[13px]">
                             <caption className="sr-only"><I18N>各院區教學部聯絡分機</I18N></caption>
                             <thead><tr className="bg-white/70"><th scope="col" className="px-1 py-2 font-medium"><I18N>院區</I18N></th>
-                                {CONTACTS.map(item => <th scope="col" key={item.campus} className="px-1 py-2 font-medium"><I18N>{item.campus}</I18N></th>)}
+                                {CONTACTS.map(({ campus }) => <th scope="col" key={campus} className="px-1 py-2 font-medium"><I18N>{campus}</I18N></th>)}
                             </tr></thead>
                             <tbody><tr className="border-t border-solid border-gray-200 bg-white/40"><th scope="row" className="px-1 py-2 font-medium"><I18N>分機</I18N></th>
-                                {CONTACTS.map(item => <td key={item.campus} className="px-1 py-2 tabular-nums">{item.extension}</td>)}
+                                {CONTACTS.map(({ campus, extension }) => <td key={campus} className="px-1 py-2 tabular-nums">{extension}</td>)}
                             </tr></tbody>
                         </table>
                     </div>

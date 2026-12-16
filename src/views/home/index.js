@@ -8,16 +8,12 @@ import LearningSummarySection from './LearningSummarySection'
 import AnnouncementSection from './AnnouncementSection'
 import FeaturedVideoSection from './FeaturedVideoSection'
 import CategoryVideoSection from './CategoryVideoSection'
-import useSdmVideos from 'api/useSdmVideos'
-
-const accountPanelClass = 'min-h-[404px] lg:order-2'
 
 const Page = () => {
     const locale = useLocale()
     const { pathname, search, state } = useLocation()
     const isLoginPage = stripLocalePrefix(pathname).replace(/\/$/, '') === '/login'
-    const { isLogin, login, user } = useContext(LoginContext)
-    const { videos, status: sdmStatus } = useSdmVideos()
+    const { isLogin } = useContext(LoginContext)
 
     const returnTo = state?.returnTo
     const destination = typeof returnTo === 'string' && /^\/(?![\\/])/.test(returnTo)
@@ -33,22 +29,13 @@ const Page = () => {
                     alt=""
                     aria-hidden="true"
                 />
-                <div className="relative z-[1] mx-auto grid w-full gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,3fr)] xl:max-w-[1200px] xl:gap-8 2xl:max-w-[1400px]">
-                    {isLogin ? (
-                        <LearningSummarySection
-                            user={user}
-                            className={accountPanelClass}
-                        />
-                    ) : (
-                        <LoginSection className={accountPanelClass} onLogin={login} autoFocusAccount={isLoginPage} />
-                    )}
-                    <AnnouncementSection
-                        className="h-full lg:order-1"
-                    />
+                <div className="relative z-[1] mx-auto grid w-full gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,3fr)] lg:[&>*:first-child]:order-2 xl:max-w-[1200px] xl:gap-8 2xl:max-w-[1400px]">
+                    {isLogin ? <LearningSummarySection /> : <LoginSection />}
+                    <AnnouncementSection />
                 </div>
             </section>
             <EntranceSection />
-            <FeaturedVideoSection videos={videos} status={sdmStatus} />
+            <FeaturedVideoSection />
             <CategoryVideoSection />
         </div>
     )

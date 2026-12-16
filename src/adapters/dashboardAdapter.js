@@ -3,6 +3,18 @@ import { adaptProgramSummary } from './programAdapter'
 const list = (value) => Array.isArray(value) ? value : []
 const object = (value) => value && typeof value === 'object' && !Array.isArray(value)
 
+class DashboardFormatError extends Error {
+    constructor(field, expected) {
+        super(`Dashboard API: ${field} 必須是${expected}`)
+        this.name = 'DashboardFormatError'
+    }
+}
+
+const requireArray = (value, field) => {
+    if (!Array.isArray(value)) throw new DashboardFormatError(field, '陣列')
+    return value
+}
+
 const adaptCourse = (course, fallbackStatus) => {
     const { id, title, name, start, end, classroom, status: courseStatus } = course
     const rawStatus = fallbackStatus === 'coming' ? 'coming' : courseStatus || fallbackStatus
@@ -30,24 +42,32 @@ export const getCalendarEvents = ({ coming, history }, courseBasePath = `${proce
     }))
 
 export const adaptDashboard = (data) => {
-    if (!object(data) || !Array.isArray(data.announcement) ||
-        !Array.isArray(data.mail) || !object(data.programs) ||
-        !object(data.courses || data.calendarInfo)) {
-        throw new Error('學習歷程回應格式異常，請稍後再試。')
+    if (!object(data)) throw new DashboardFormatError('data', '物件')
+    const { announcement, mail, programs, courses, calendarInfo } = data
+    const { inProgress, past } = programs ?? {}
+    const program = item => ({ id: String(item.id), ...adaptProgramSummary(item) })
+    const programLists = {
+        inProgress: requireArray(inProgress, 'programs.inProgress').map(program),
+        past: requireArray(past, 'programs.past').map(program)
     }
-    const calendar = data.courses || data.calendarInfo
-    const history = calendar.usrhistory || calendar.usrhistroy || {}
+    const calendar = courses ?? calendarInfo
+    if (!object(calendar)) throw new DashboardFormatError('courses / calendarInfo', '物件')
+    const coming = requireArray(calendar.coming, 'calendar.coming')
+    const history = calendar.usrhistory ?? calendar.usrhistroy
+    if (!Array.isArray(history) && !object(history)) {
+        throw new DashboardFormatError('calendar.usrhistory / calendar.usrhistroy', '陣列或依狀態分組的物件')
+    }
     // History contains every past course, regardless of its completion status.
     const historyCourses = Array.isArray(history) ? history.map(course => adaptCourse(course, 'yet')) :
-        Object.entries(history).flatMap(([status, courses]) => list(courses).map(course => adaptCourse(course, status)))
-    const program = item => ({ id: String(item.id), ...adaptProgramSummary(item) })
-    const announcements = data.announcement.map(({ id, title, date, read, branch, content, file }) => ({
+        Object.entries(history).flatMap(([status, courses]) => requireArray(courses, `calendar.usrhistory.${status}`)
+            .map(course => adaptCourse(course, status)))
+    const announcements = requireArray(announcement, 'announcement').map(({ id, title, date, read, branch, content, file }) => ({
         id: String(id), type: 'announcement', title: title || '',
         date: date || '', publishedAt: date || '', isUnread: String(read ?? '0') === '0',
         announcementHtml: typeof content === 'string' ? content : '',
         files: list(file), branch
     }))
-    const messages = data.mail.map(({ id, subject, created, read, body }) => ({
+    const messages = requireArray(mail, 'mail').map(({ id, subject, created, read, body }) => ({
         id: String(id), type: 'message', title: subject || '',
         date: created || '', publishedAt: created || '',
         isUnread: String(read) === '0', htmlBody: String(body || ''), content: []
@@ -55,11 +75,8 @@ export const adaptDashboard = (data) => {
     return {
         announcements,
         messages,
-        programs: {
-            inProgress: list(data.programs.inProgress).map(program),
-            past: list(data.programs.past).map(program)
-        },
-        coming: list(calendar.coming).map((item) => adaptCourse(item, 'coming')),
+        programs: programLists,
+        coming: coming.map(item => adaptCourse(item, 'coming')),
         history: historyCourses,
         passed: historyCourses.filter(course => course.status === 'pass'),
         yet: historyCourses.filter(course => course.status === 'yet')

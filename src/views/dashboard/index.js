@@ -188,9 +188,9 @@ const HistoryTabs = ({ activeTab, onChange }) => (
 
 const ProgramSelector = ({ programs, selectedProgram, onChange, status }) => {
     const translateText = useTranslate()
-    if (status === 'loading') return <Spinner block />
+    if (status !== 'success') return <DashboardStatus />
     if (!programs.length) return <p className="py-3 text-[14px] text-[#8292a7]">
-        {status === 'idle' ? translateText("請先登入以查看學程") : translateText("暫無資料")}
+        {translateText("暫無資料")}
     </p>
     return (
         <div className="py-2 md:px-1 md:py-3">
@@ -369,8 +369,8 @@ export const CourseProgressTable = ({ categories, preferenceOwner, programId }) 
                     </tr>
                 </thead>
                 <tbody>
-                    {categories.map((category, index) => {
-                        const isSelected = category.id === selectedCategory.id
+                    {categories.map(({ id, title: categoryTitle, credit, states }, index) => {
+                        const isSelected = id === selectedCategory.id
                         const isLastRow = index === rowCount - 1
                         const cellClass = `${
                             isLastRow ? '' : 'border-b'
@@ -379,12 +379,12 @@ export const CourseProgressTable = ({ categories, preferenceOwner, programId }) 
                         }`
 
                         return (
-                            <tr key={category.id}>
+                            <tr key={id}>
                                 <td
                                     colSpan={2}
                                     className={cellClass}
                                     onMouseEnter={() =>
-                                        selectCategory(category.id)
+                                        selectCategory(id)
                                     }
                                 >
                                     <button
@@ -392,21 +392,21 @@ export const CourseProgressTable = ({ categories, preferenceOwner, programId }) 
                                         className="grid min-h-7 w-full grid-cols-[32fr_23fr] items-stretch text-left font-medium hover:text-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-secondary md:min-h-10 md:grid-cols-[35fr_23fr]"
                                         aria-pressed={isSelected}
                                         onFocus={() =>
-                                            selectCategory(category.id)
+                                            selectCategory(id)
                                         }
                                         onClick={() =>
-                                            selectCategory(category.id)
+                                            selectCategory(id)
                                         }
                                     >
                                         <span className="flex items-center border-r border-solid border-[#dfe7f1] px-2 py-1 md:px-4 md:py-2">
-                                            <I18N params={[category.title, category.credit]}>{'{0}（{1} 學分）'}</I18N>
+                                            <I18N params={[categoryTitle, credit]}>{'{0}（{1} 學分）'}</I18N>
                                         </span>
                                         <span className="flex flex-wrap content-center items-center gap-1 px-1 py-1 md:gap-2 md:px-4 md:py-2">
                                         <span className="sr-only"><I18N>修課情況：</I18N></span>
-                                        {category.states.map(
+                                        {states.map(
                                             (status, stateIndex) => (
                                                 <CourseStatusIcon
-                                                    key={`${category.id}-${status}-${stateIndex}`}
+                                                    key={`${id}-${status}-${stateIndex}`}
                                                     status={status}
                                                 />
                                             )
@@ -491,8 +491,9 @@ export const NoticeCard = ({ items, onSelect, title, tone, emptyText, status }) 
                     <I18N>{title}</I18N>
                 </h2>
             </header>
-            {status === 'loading' || status === 'idle' ? <Spinner block className="h-[256px]" /> : <ul className="max-h-[256px] overflow-y-auto overscroll-contain px-5 py-2">
-                {!items.length && <li role="status" className="py-3 text-[13px] text-[#8292a7]"><I18N>暫無資料</I18N></li>}
+            {status === 'loading' || status === 'idle' ? <Spinner block className="h-[256px]" /> :
+                status !== 'success' ? null : <ul className="max-h-[256px] overflow-y-auto overscroll-contain px-5 py-2">
+                {!items.length && <li role="status" className="py-3 text-[13px] text-[#8292a7]">{emptyText || translateText('暫無資料')}</li>}
                 {items.map((item) => (
                     <li key={item.id}>
                         <button
@@ -546,8 +547,8 @@ export const ProgramDetails = ({ programId, renderSummary }) => {
         <Spinner block className="h-[480px] p-4 md:h-[640px]" />
     )
     if (result.status === 'expired') return <p role="alert" className="min-h-[480px] p-4 md:min-h-[640px]"><AutoSwitchLink href="/login"><I18N>登入時效已過期或尚未登入，請重新登入。</I18N></AutoSwitchLink></p>
-    if (result.status === 'error') return <div role="status" className="min-h-[480px] p-4 md:min-h-[640px]">
-        <p><I18N>暫無資料</I18N></p>
+    if (result.status === 'error') return <div role="alert" className="min-h-[480px] p-4 md:min-h-[640px]">
+        <p><I18N>無法取得學程明細。</I18N></p>
     </div>
     return <>
         {renderSummary?.(result.data.summary)}
@@ -694,6 +695,7 @@ const Page = () => {
                                 </div>
 
                                 <div className="learning-calendar__fullcalendar mt-2 md:mt-3">
+                                    {status !== 'success' && <DashboardStatus />}
                                     <FullCalendar
                                         ref={calendarRef}
                                         plugins={[
@@ -798,7 +800,6 @@ const Page = () => {
                         </div>
 
                         <aside className="mt-3 hidden space-y-3 xl:mt-0 xl:block">
-                            {status !== 'loading' && status !== 'idle' && <DashboardStatus />}
                             <NoticeCard
                                 status={status}
                                 title={translateText("通知信")}

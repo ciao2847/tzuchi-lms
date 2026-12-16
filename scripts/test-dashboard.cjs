@@ -64,11 +64,18 @@ async function main() {
     assert.equal(adapter.getCalendarEvents(renamed)[0].extendedProps.tone, 'pending')
     const alternate = { ...fixture, calendarInfo: undefined, courses: { coming: [], usrhistory: fixture.calendarInfo.usrhistroy } }
     assert.equal(adapter.adaptDashboard(alternate).passed.length, 1)
-    const empty = adapter.adaptDashboard({ announcement: [], mail: [], programs: {}, calendarInfo: {} })
+    const empty = adapter.adaptDashboard({
+        announcement: [], mail: [], programs: { inProgress: [], past: [] },
+        calendarInfo: { coming: [], usrhistory: {} }
+    })
     assert.equal(empty.coming.length, 0)
     assert.equal(empty.messages.length, 0)
     assert.equal(adapter.getCalendarEvents(empty).length, 0)
     assert.equal(empty.programs.inProgress.length, 0)
+    assert.throws(() => adapter.adaptDashboard({ ...fixture, programs: { past: [] } }), /programs\.inProgress/)
+    assert.throws(() => adapter.adaptDashboard({ ...fixture, programs: { inProgress: [], past: {} } }), /programs\.past/)
+    assert.throws(() => adapter.adaptDashboard({ ...fixture, calendarInfo: { usrhistory: [] } }), /calendar\.coming/)
+    assert.throws(() => adapter.adaptDashboard({ ...fixture, calendarInfo: { coming: [], usrhistory: { pass: null } } }), /calendar\.usrhistory\.pass/)
     assert.throws(() => adapter.adaptDashboard(null))
     assert.throws(() => adapter.adaptDashboard({}))
 

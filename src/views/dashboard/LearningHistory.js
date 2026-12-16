@@ -42,15 +42,15 @@ const HistoryTable = ({ data }) => {
             <thead><tr className="border-b border-solid border-[#e6ecf4] bg-slate-100 text-primary">
                 {HEADINGS.map(title => <th key={title} scope="col" className="px-3 pb-2 pt-4 font-semibold"><I18N>{title}</I18N></th>)}
             </tr></thead>
-            <tbody>{data.map(course => <tr key={`${course.status}-${course.id}-${course.start}`}
-                onClick={event => { if (!event.target.closest('a') && !window.getSelection()?.toString()) navigate(`/course/${encodeURIComponent(course.id)}`) }}
+            <tbody>{data.map(({ id, title, start, signedAt, passedAt, type, status }) => <tr key={`${status}-${id}-${start}`}
+                onClick={event => { if (!event.target.closest('a') && !window.getSelection()?.toString()) navigate(`/course/${encodeURIComponent(id)}`) }}
                 className="cursor-pointer border-b border-solid border-[#e5ebf3] transition-colors last:border-b-0 hover:bg-[#eaf3ff] focus-within:bg-[#eaf3ff]">
-                <td className="px-3 py-3"><CourseType value={course.type} /></td>
-                <td className="px-3 py-3 font-semibold"><AutoSwitchLink href={`/course/${encodeURIComponent(course.id)}`} title={course.title} className="break-words text-default hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary xl:overflow-hidden xl:[display:-webkit-box] xl:[-webkit-box-orient:vertical] xl:[-webkit-line-clamp:2]">{course.title}</AutoSwitchLink></td>
-                <td className="px-3 py-3"><CourseStatus value={course.status} /></td>
-                <td className="whitespace-nowrap px-3 py-3 text-default"><time dateTime={course.start || undefined}>{formatTime(course.start)}</time></td>
-                <td className="whitespace-nowrap px-3 py-3 text-default"><time dateTime={course.signedAt || undefined}>{formatTime(course.signedAt)}</time></td>
-                <td className="whitespace-nowrap px-3 py-3 text-default"><time dateTime={course.passedAt || undefined}>{formatTime(course.passedAt)}</time></td>
+                <td className="px-3 py-3"><CourseType value={type} /></td>
+                <td className="px-3 py-3 font-semibold"><AutoSwitchLink href={`/course/${encodeURIComponent(id)}`} title={title} className="break-words text-default hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary xl:overflow-hidden xl:[display:-webkit-box] xl:[-webkit-box-orient:vertical] xl:[-webkit-line-clamp:2]">{title}</AutoSwitchLink></td>
+                <td className="px-3 py-3"><CourseStatus value={status} /></td>
+                <td className="whitespace-nowrap px-3 py-3 text-default"><time dateTime={start || undefined}>{formatTime(start)}</time></td>
+                <td className="whitespace-nowrap px-3 py-3 text-default"><time dateTime={signedAt || undefined}>{formatTime(signedAt)}</time></td>
+                <td className="whitespace-nowrap px-3 py-3 text-default"><time dateTime={passedAt || undefined}>{formatTime(passedAt)}</time></td>
             </tr>)}</tbody>
         </table>
     </div>
@@ -65,17 +65,17 @@ const HistoryCards = ({ data }) => {
     const translateText = useTranslate()
     return (
         <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
-        {data.map(course => <li key={`${course.status}-${course.id}-${course.start}`}>
-            <AutoSwitchLink href={`/course/${encodeURIComponent(course.id)}`} aria-label={course.title} className="block h-full rounded-[7px] transition-shadow hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+        {data.map(({ id, title, start, signedAt, passedAt, type, status }) => <li key={`${status}-${id}-${start}`}>
+            <AutoSwitchLink href={`/course/${encodeURIComponent(id)}`} aria-label={title} className="block h-full rounded-[7px] transition-shadow hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
             <article className="flex h-full min-h-[124px] flex-col rounded-[7px] border border-solid border-[#dce5f0] bg-white px-4 py-3 xl:min-h-[135px] xl:px-5">
                 <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
-                    <CourseType value={course.type} /><CourseStatus value={course.status} />
+                    <CourseType value={type} /><CourseStatus value={status} />
                 </div>
-                <h3 title={course.title} className="mb-1.5 overflow-hidden break-words text-[12px] font-bold leading-[17px] text-default [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:2] md:text-[13px] md:leading-[19px] xl:text-[16px] xl:leading-[22px]">{course.title}</h3>
+                <h3 title={title} className="mb-1.5 overflow-hidden break-words text-[12px] font-bold leading-[17px] text-default [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:2] md:text-[13px] md:leading-[19px] xl:text-[16px] xl:leading-[22px]">{title}</h3>
                 <div className="mt-auto space-y-0.5 pt-1">
-                    <HistoryMeta title={translateText("上課日期")} value={course.start} />
-                    <HistoryMeta title={translateText("簽到時間")} value={course.signedAt} />
-                    <HistoryMeta title={translateText("通過時間")} value={course.passedAt} />
+                    <HistoryMeta title={translateText("上課日期")} value={start} />
+                    <HistoryMeta title={translateText("簽到時間")} value={signedAt} />
+                    <HistoryMeta title={translateText("通過時間")} value={passedAt} />
                 </div>
             </article>
             </AutoSwitchLink>

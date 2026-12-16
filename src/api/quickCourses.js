@@ -76,6 +76,9 @@ export const getQuickCourses = async (filters = {}, signal, userkey) => {
             id, branchname, typename, coursename, teacher, coursedate, coursetime,
             applynum, applylimit, programlist, isapply, isselect, isreg
         }) => {
+            if (programlist != null && !Array.isArray(programlist)) {
+                throw new Error('快速選課回應格式異常：courselist[].programlist 必須是陣列。')
+            }
             const isDigital = String(typename || '').trim() === '數位'
             const courseDate = dateLabel(coursedate)
             return {
@@ -87,7 +90,7 @@ export const getQuickCourses = async (filters = {}, signal, userkey) => {
                 enrollment: isDigital
                     ? null
                     : `${applynum || '0'}/${applylimit || '0'}`,
-                programs: Array.isArray(programlist) ? programlist : [],
+                programs: programlist ?? [],
                 isApplied: [true, 1, '1', 'Y'].includes(isapply), isSelected: [true, 1, '1', 'Y'].includes(isselect),
                 isRegistrationOpen: [true, 1, '1', 'Y'].includes(isreg)
             }

@@ -1,27 +1,23 @@
 import React, { useContext } from 'react'
 import Spinner from 'components/Spinner'
-import { DashboardContext } from 'contexts/DashboardProvider'
 import DashboardStatus from 'components/DashboardStatus'
 import I18N, { useTranslate } from 'components/I18N'
 import AutoSwitchLink from 'components/AutoSwitchLink'
+import { getHomeLearningSummary } from 'constants'
+import { DashboardContext } from 'contexts/DashboardProvider'
+import { LoginContext } from 'contexts/LoginProvider'
 
-const LearningSummarySection = ({
-    user = {},
-    className = ''
-}) => {
+const LearningSummarySection = () => {
     const translateText = useTranslate()
-    const { name = '' } = user
+    const { user: { name = '' } } = useContext(LoginContext)
     const { data, status } = useContext(DashboardContext)
+    const { upcomingCount, inProgressProgramCount, nextCourse: { title, dateTime, displayTime } } = getHomeLearningSummary(data)
     const stats = [
-        { id: 'upcoming', label: '待上課', count: data.coming.length, color: 'text-[#d96d21]' },
-        { id: 'programs', label: '進行中學程', count: data.programs.inProgress.length, color: 'text-primary', href: '/dashboard?programs=1#learning-history' }
+        { id: 'upcoming', label: '待上課', count: upcomingCount, color: 'text-[#d96d21]' },
+        { id: 'programs', label: '進行中學程', count: inProgressProgramCount, color: 'text-primary', href: '/dashboard?programs=1#learning-history' }
     ]
     const cardColors = 'border border-solid border-[#dfe7f1] bg-[#f8fbff]'
-    const recent = [...data.coming].filter(course => course.start).sort((a, b) => a.start.localeCompare(b.start))[0]
-    const title = recent?.title || '暫無資料'
-    const dateTime = recent?.start || ''
-    const displayTime = dateTime.replace('T', ' ') + (recent?.end ? ` ～ ${recent.end.replace('T', ' ')}` : '')
-    const sectionClass = `flex min-w-0 flex-col justify-center rounded-[20px] border border-solid border-gray-200 bg-white/95 p-5 shadow-sm sm:p-6 ${className}`
+    const sectionClass = 'flex min-h-[404px] min-w-0 flex-col justify-center rounded-[20px] border border-solid border-gray-200 bg-white/95 p-5 shadow-sm sm:p-6'
 
     if (status === 'loading' || status === 'idle') return <section
         className={sectionClass} aria-label={translateText("我的學習摘要")} aria-busy="true"

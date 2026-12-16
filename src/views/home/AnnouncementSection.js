@@ -1,38 +1,19 @@
 import AutoSwitchLink from 'components/AutoSwitchLink'
 import I18N, { useTranslate } from 'components/I18N'
+import DashboardStatus from 'components/DashboardStatus'
+import NotificationDetailDialog from 'components/NotificationDetailDialog'
 import Spinner from 'components/Spinner'
 import ThumbFrame from 'components/ThumbFrame'
-import React, { useEffect, useState } from 'react'
+import { HOME_ANNOUNCEMENTS } from 'constants'
+import { DashboardContext } from 'contexts/DashboardProvider'
+import { LoginContext } from 'contexts/LoginProvider'
+import React, { useContext, useEffect, useMemo, useState } from 'react'
 
-const ANNOUNCEMENT_CONFIG = [
-    {
-        id: 'general-course',
-        category: '系統公告',
-        title: '115年全院通識課程\n學分認列開始申請',
-        description:
-            '即日起至 2026/06/30 止，請同仁至學習平台完成通識課程學分認列申請，逾期將不受理。',
-        image: `${process.env.BASE_PATH}/images/global/banner-01.png`,
-        link: 'http://10.2.10.236:8064/tzuchi/',
-        isLinkOut: true
-    },
-    {
-        id: 'learning-guide',
-        category: '學習服務',
-        title: '學習平台使用說明\n常見問題與操作指引',
-        description:
-            '登入、課程操作與學習紀錄相關問題，請參考學習平台常見問題。',
-        image: `${process.env.BASE_PATH}/images/global/banner-02.png`,
-        link: 'https://cms.tzuchi.com.tw/dl/2024/elearning_qa/index.html',
-        isLinkOut: true
-    }
-]
-
-const AnnouncementSection = ({
-    announcements = ANNOUNCEMENT_CONFIG,
+export const AnnouncementCarousel = ({
+    announcements,
     onSelect,
     loading = false,
-    statusContent = null,
-    className = ''
+    statusContent = null
 }) => {
     const translateText = useTranslate()
     const [activeIndex, setActiveIndex] = useState(0)
@@ -59,7 +40,7 @@ const AnnouncementSection = ({
 
     return (
         <div
-            className={`relative min-w-0 ${className}`}
+            className="relative min-w-0"
             role="region"
             aria-label={translateText("公告")}
             aria-busy={loading}
@@ -167,6 +148,37 @@ const AnnouncementSection = ({
             )}
         </div>
     )
+}
+
+const AnnouncementSection = () => {
+    const { isLogin } = useContext(LoginContext)
+    const { data, status, markRead } = useContext(DashboardContext)
+    const [selectedId, setSelectedId] = useState(null)
+    const announcements = useMemo(() => data.announcements.map(notice => ({
+        ...notice,
+        category: '系統公告',
+        description: notice.publishedAt
+    })), [data.announcements])
+    const selected = isLogin && status === 'success'
+        ? data.announcements.find(({ id }) => id === selectedId)
+        : undefined
+
+    useEffect(() => { setSelectedId(null) }, [isLogin, status])
+
+    const selectNotice = notice => {
+        setSelectedId(notice.id)
+        markRead(notice)
+    }
+
+    return <>
+        <AnnouncementCarousel
+            announcements={isLogin ? announcements : HOME_ANNOUNCEMENTS}
+            onSelect={isLogin ? selectNotice : undefined}
+            loading={isLogin && (status === 'loading' || status === 'idle')}
+            statusContent={isLogin && status === 'error' ? <DashboardStatus /> : null}
+        />
+        {selected && <NotificationDetailDialog notice={selected} onClose={() => setSelectedId(null)} />}
+    </>
 }
 
 export default React.memo(AnnouncementSection)

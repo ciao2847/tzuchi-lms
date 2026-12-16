@@ -3,7 +3,7 @@ import React, { useId } from 'react'
 import RoundedSearchField from 'components/RoundedSearchField'
 import Select from 'components/Select'
 import MoreOptionsSelector from 'components/MoreOptionsSelector'
-import Spinner from 'components/Spinner'
+import DashboardStatus from 'components/DashboardStatus'
 import KeywordSearchRow from 'components/KeywordSearchRow'
 import useMedia from 'hooks/useMedia'
 import useDashboardPreference from './useDashboardPreference'
@@ -17,7 +17,7 @@ const SearchableProgramSelector = ({ programs, selectedProgram, onChange, status
     const [submittedKeyword, setSubmittedKeyword] = useDashboardPreference(preferenceOwner, 'finished-query', '')
     const query = (searchWithButtons ? submittedKeyword : keyword).trim().toLocaleLowerCase()
     const matches = programs.filter(program => program.title.toLocaleLowerCase().includes(query))
-    if (status === 'loading') return <Spinner block />
+    if (status !== 'success') return <DashboardStatus />
     return <div className="space-y-3 py-3 md:px-1">
         {useMobileSearch ? <Select
             aria-label={translateText("選擇學程")}
@@ -27,8 +27,8 @@ const SearchableProgramSelector = ({ programs, selectedProgram, onChange, status
             onChange={event => onChange(event.target.value)}
         >
             <option value="">{translateText("請選擇學程")}</option>
-            {matches.map(program => <option key={program.id} value={program.id}>{program.title}</option>)}
-        </Select> : <MoreOptionsSelector options={matches.map(program => ({ value: program.id, label: program.title }))}
+            {matches.map(({ id, title }) => <option key={id} value={id}>{title}</option>)}
+        </Select> : <MoreOptionsSelector options={matches.map(({ id, title }) => ({ value: id, label: title }))}
             value={selectedProgram} onChange={onChange} ariaLabel="選擇學程" moreLabel="更多學程" emptyText={translateText("目前沒有更多學程")} />}
         {searchWithButtons ? <form role="search" aria-label={translateText("搜尋課程名稱")} onSubmit={event => { event.preventDefault(); setSubmittedKeyword(keyword) }}>
             <KeywordSearchRow id={searchId} rounded inline mobileIconActions label="課程名稱" placeholder={translateText("想找什麼課程呢？")}

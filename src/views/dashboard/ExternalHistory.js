@@ -16,7 +16,7 @@ const FeedbackDetails = ({ feedback, course, compact }) => <>
         <p className="mb-4 break-words">{course}</p>
         <table className="w-full border-collapse text-left text-[14px]">
             <thead><tr className="bg-slate-100"><th scope="col" className="border border-solid border-[#ccc] p-2"><I18N>題目</I18N></th><th scope="col" className="border border-solid border-[#ccc] p-2"><I18N>滿意度</I18N></th></tr></thead>
-            <tbody>{feedback.map((item, index) => <tr key={index}><th scope="row" className="break-words border border-solid border-[#ccc] p-2 font-normal">{index + 1}.{item.title || '—'}</th><td className="break-words border border-solid border-[#ccc] p-2">{item.feedbackText || '—'}</td></tr>)}</tbody>
+            <tbody>{feedback.map(({ title, feedbackText }, index) => <tr key={index}><th scope="row" className="break-words border border-solid border-[#ccc] p-2 font-normal">{index + 1}.{title || '—'}</th><td className="break-words border border-solid border-[#ccc] p-2">{feedbackText || '—'}</td></tr>)}</tbody>
         </table>
         <form method="dialog" className="mt-4 text-right"><button type="submit" className="rounded bg-secondary px-4 py-2 text-white"><I18N>關閉</I18N></button></form>
     </dialog>
@@ -26,7 +26,7 @@ const Progress = ({ value, title, course, compact }) => {
     const { status, time, artical, feedbackInfo, grade } = value || {}
     const article = typeof artical === 'string' ? artical : ''
     const feedback = Array.isArray(feedbackInfo) ? feedbackInfo.filter(item => item && typeof item === 'object') : []
-    const content = title === '滿意度' ? feedback.map(item => `${item.title || ''}：${item.feedbackText || '—'}`).join('\n') : article
+    const content = title === '滿意度' ? feedback.map(({ title, feedbackText }) => `${title || ''}：${feedbackText || '—'}`).join('\n') : article
     if (title === '滿意度' || title === '心得') {
         if (status !== '完成' || !content.trim()) return <span>{status || '—'}</span>
         return <div className={compact ? 'flex flex-wrap items-baseline gap-x-2' : undefined}>
