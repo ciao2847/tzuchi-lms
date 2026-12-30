@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict')
 const path = require('node:path')
 const Module = require('node:module')
+const { i18n } = require('./register-src.cjs')
 const babel = require('@babel/core')
 const React = require('react')
 const { renderToStaticMarkup } = require('react-dom/server')
@@ -29,8 +30,7 @@ assert.deepEqual(adapter.filterLearningHistory(courses, 2026).map(course => cour
 assert.deepEqual(courses.map(course => course.id), originalOrder)
 assert.equal(adapter.filterLearningHistory(courses, 2024).length, 0)
 
-const I18N = ({ children }) => children
-const Toggle = load('src/components/ViewModeToggle.js', { 'components/I18N': I18N }).default
+const Toggle = load('src/components/ViewModeToggle.js', { 'components/I18N': i18n }).default
 const PageList = ({ data, component: Component, componentProps }) => data.length
     ? React.createElement(Component, { data, ...componentProps }) : React.createElement('p', null, 'Empty')
 let desktop = true, slots = [], cursor = 0
@@ -43,12 +43,12 @@ const fakeReact = {
         return [slots[index], value => { slots[index] = value }]
     }
 }
-const MoreOptionsSelector = load('src/components/MoreOptionsSelector.js').default
+const MoreOptionsSelector = load('src/components/MoreOptionsSelector.js', { 'components/I18N': i18n }).default
 const { default: LearningHistory, LearningHistoryResults } = load('src/views/dashboard/LearningHistory.js', {
     react: fakeReact,
-    'components/I18N': I18N,
+    'components/I18N': i18n,
     'components/AutoSwitchLink': ({ href, children, ...props }) => React.createElement('a', { href, ...props }, children),
-    'react-router-dom': { useNavigate: () => () => {} },
+    'hooks/useLocale': { useLocalizedNavigate: () => () => {} },
     'components/PaginatedList': PageList,
     'components/ViewModeToggle': Toggle,
     'components/DashboardStatus': () => React.createElement('p', null, 'Loading'),

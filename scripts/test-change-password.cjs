@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict')
 const path = require('node:path')
 const Module = require('node:module')
+const { i18n } = require('./register-src.cjs')
 const React = require('react')
 const { renderToStaticMarkup } = require('react-dom/server')
 const file = path.resolve('src/views/change-password/index.js')
@@ -12,6 +13,7 @@ mod.require = id => ({
     react: { ...React, useContext: () => ({ user: { mail: 'user@example.com', id: 'user', account: 'login-account', userkey: 'session-key' } }), useId: () => 'change-test', useState: value => [value, () => {}] },
     'api/auth': { changePassword: async payload => { requests.push(payload) } },
     sweetalert: async options => { dialogs.push(options); return confirmed },
+    'components/I18N': i18n,
     'contexts/LoginProvider': { LoginContext: {} },
     'components/Link': ({ href, children, ...props }) => React.createElement('a', { href, ...props }, children)
 }[id] || original(id))

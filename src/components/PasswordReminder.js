@@ -75,7 +75,7 @@ const ReminderDialog = ({ user, markPasswordChanged, expireSession }) => {
 }
 
 const PasswordReminder = () => {
-    const { isLogin, user, retrySession, expireSession } = useContext(LoginContext)
+    const { isLogin, user, markPasswordChanged, expireSession } = useContext(LoginContext)
     const { pathname } = useLocation()
     if (!isLogin || !user.id || user.changepassword !== 'Y' || stripLocalePrefix(pathname) === '/change-password') return null
 

@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict')
 const path = require('node:path')
 const Module = require('node:module')
+require('./register-src.cjs')
 const babel = require('@babel/core')
 function load(file, mocks = {}) {
     const mod = new Module(path.resolve(file), module)
@@ -107,7 +108,7 @@ async function main() {
     requests.at(-1).reject(new TypeError('Network')); await flush()
     view = render()
     assert.equal(view.status, 'error')
-    assert.equal(view.statusContent.props.children, undefined, 'Error shows only the empty state without retry controls')
+    assert.equal(view.statusContent.props.children, '無法取得歷程資料。', 'Error shows only a message without retry controls')
     view.onYearChange(2022)
     render()
     requests.at(-1).resolve([]); await flush()

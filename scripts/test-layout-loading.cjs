@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict')
 const path = require('node:path')
 const Module = require('node:module')
+const { i18n } = require('./register-src.cjs')
 const babel = require('@babel/core')
 const React = require('react')
 const { renderToString } = require('react-dom/server')
@@ -8,7 +9,10 @@ const passThrough = ({ children }) => children
 const mocks = {
     'contexts/LoadingProvider': passThrough,
     'contexts/PhotoSwipeProvider': passThrough,
+    'components/I18N': i18n,
     'react-ga4': {},
+    'hooks/useLocale': Object.assign(() => 'zh-tw', { SUPPORTED_LOCALES: ['zh-tw', 'en'] }),
+    'components/AutoSwitchLink': ({ children }) => React.createElement('a', null, children),
     'react-router-dom': { useSearchParams: () => [new URLSearchParams()], useParams: () => ({}) },
     'components/Spinner': () => React.createElement('span', { role: 'status', 'aria-busy': true }),
     './Header': () => React.createElement('header', null, 'Header'),

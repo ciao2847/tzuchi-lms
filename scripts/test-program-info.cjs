@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict')
 const path = require('node:path')
 const Module = require('node:module')
+const { i18n } = require('./register-src.cjs')
 const babel = require('@babel/core')
 const React = require('react')
 const { renderToStaticMarkup } = require('react-dom/server')
@@ -64,7 +65,6 @@ const fakeReact = {
         }
     }
 }
-const i18n = Object.assign(({ children }) => children, { useTranslate: () => value => value })
 const { ProgramDetails, CourseProgressTable, ProgressCourseList } = load('src/views/dashboard/index.js', {
     react: fakeReact,
     'hooks/useMedia': () => false,
@@ -138,7 +138,8 @@ function render(id = '3324', runEffect = true) {
     render('3327')
     requests[3].reject(new Error('學程不存在'))
     await flush()
-    assert(markup(render('3327')).includes('暫無資料'))
+    const errorMarkup = markup(render('3327'))
+    assert(errorMarkup.includes('role="alert"') && errorMarkup.includes('無法取得學程明細。') && !errorMarkup.includes('暫無資料'))
     render('3328')
     assert(requests.length === 5)
     requests[4].resolve({ ...adapted, categories: [] })

@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict')
 const path = require('node:path')
 const Module = require('node:module')
+const { i18n } = require('./register-src.cjs')
 const babel = require('@babel/core')
 const React = require('react')
 const { renderToStaticMarkup } = require('react-dom/server')
@@ -50,6 +51,11 @@ const testReact = {
     }
 }
 const Routes = load('src/Routes.js', {
+    'components/Seo': () => null,
+    'views/menu-page': () => {
+        mountedPages.push('menu-page')
+        return React.createElement('div', { role: 'status', 'aria-busy': true }, 'Page: menu-page')
+    },
     'views/pick': () => {
         mountedPages.push('pick')
         return React.createElement('div', { role: 'status', 'aria-busy': true }, 'Quick course shell')
@@ -119,7 +125,7 @@ for (const [locale, relativeLocation, page] of ['zh-tw', 'en'].flatMap(locale =>
         assert(!result.html.includes(`Page: ${page}`))
     }
     const pending = render(location, checking)
-    assert.deepEqual(pending.pages, page === 'pick' ? ['pick'] : [], 'Only the public course shell may mount during session checking')
+    assert.deepEqual(pending.pages, ['pick', 'menu-page'].includes(page) ? [page] : [], 'Only the course and menu page shells may mount during session checking')
     assert.deepEqual(pending.redirects, [], 'Wait for verification rather than flashing the login page')
     assert(pending.html.includes('role="status"') && pending.html.includes('aria-busy="true"'))
     assert(!pending.html.includes('正在確認登入狀態'))
@@ -127,6 +133,18 @@ for (const [locale, relativeLocation, page] of ['zh-tw', 'en'].flatMap(locale =>
     assert.deepEqual(success.pages, [page])
     assert.deepEqual(success.redirects, [])
 }
+// The menu page shell mounts during checking, so it must hold back its own content.
+const MenuPage = load('src/views/menu-page/index.js', {
+    'contexts/LoginProvider': { LoginContext },
+    'components/Seo': () => null,
+    'components/TitleBlk': () => null
+}).default
+const renderMenuPage = login => renderToStaticMarkup(React.createElement(StaticRouter, { location: '/zh-tw/learning-service/external-training-data' },
+    React.createElement(LoginContext.Provider, { value: login }, React.createElement(router.Routes, null,
+        React.createElement(router.Route, { path: '/zh-tw/learning-service/:pageId', element: React.createElement(MenuPage) })))))
+const pendingMenuPage = renderMenuPage(checking)
+assert(pendingMenuPage.includes('role="status"') && !pendingMenuPage.includes('<iframe'), 'No legacy content before the session is verified')
+assert(renderMenuPage(verified).includes('<iframe'))
 for (const login of [guest, checking, unavailable, verified, expired]) {
     const home = render('/zh-tw/login', login)
     assert.deepEqual(home.pages, ['home'], 'The homepage and login must remain public')
@@ -157,7 +175,7 @@ const AutoSwitchLink = load('src/components/AutoSwitchLink.js', {
     'components/I18N': { translate: value => value }
 }).default
 const { ChangePasswordItem } = load('src/layout/MainNav.js', {
-    'components/I18N': ({ children }) => children,
+    'components/I18N': i18n,
     'components/AutoSwitchLink': AutoSwitchLink,
     'components/BtnMenu': () => null,
     'contexts/LoginProvider': { LoginContext },

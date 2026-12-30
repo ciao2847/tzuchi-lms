@@ -80,7 +80,7 @@ dist/        正式版建置結果
 node scripts/test-course-info.cjs
 ```
 
-目前 16 個腳本中有 11 個執行失敗，多數是找不到模組，尚待修正。
+各腳本透過 `scripts/register-src.cjs` 載入 `src/` 的模組。修改畫面或流程後，請一併更新對應的測試。
 
 ## 相關文件
 

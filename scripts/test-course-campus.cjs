@@ -1,6 +1,8 @@
 const assert = require('node:assert/strict')
 const path = require('node:path')
 const Module = require('node:module')
+const { i18n } = require('./register-src.cjs')
+const { applyQuickCourseRegistration } = require('../src/api/quickCourses.js')
 const babel = require('@babel/core')
 const React = require('react')
 const flush = () => new Promise(resolve => setImmediate(resolve))
@@ -8,9 +10,9 @@ function mount(initialContext = {}) {
     let slots = [], cursor = 0, effects = []
     const requests = []
     let categoryRequests = 0
-    const context = { isLogin: true, user: { id: 'user' }, sessionStatus: 'success', expireSession: () => {}, ...initialContext }
+    const context = { data: { coming: [], history: [] }, isLogin: true, user: { id: 'user' }, sessionStatus: 'success', expireSession: () => {}, ...initialContext }
     const fakeReact = {
-        ...React, memo: component => component, useContext: () => context,
+        ...React, memo: component => component, useMemo: fn => fn(), useContext: () => context,
         useState: initial => {
             const i = cursor++
             if (!(i in slots)) slots[i] = typeof initial === 'function' ? initial() : initial
@@ -25,19 +27,22 @@ function mount(initialContext = {}) {
             effects.push(() => { slots[i].cleanup = effect() })
         }
     }
-    const Select = () => null, KeywordSearchRow = () => null
+    const Select = () => null, KeywordSearchRow = () => null, Spinner = () => null
     const mocks = {
         react: fakeReact,
         'api/quickCourses': {
+            applyQuickCourseRegistration,
             getQuickCourses: (filters, signal) => new Promise(resolve => requests.push({ filters, signal, resolve })),
             getCourseCategories: async () => { categoryRequests++; return [] }
         },
         'contexts/LoginProvider': { LoginContext: {} },
+        'components/I18N': i18n,
         'hooks/useMedia': () => true,
         'components/Select': Select,
+        'components/Spinner': Spinner,
         'components/KeywordSearchRow': KeywordSearchRow
     }
-    for (const name of ['DashboardStatus', 'I18N', 'PaginatedList', 'Spinner', 'TitleBlk', 'ViewModeToggle', 'pick/FilterButtons', 'pick/Results']) mocks[`components/${name}`] = () => null
+    for (const name of ['DashboardStatus', 'PaginatedList', 'TitleBlk', 'ViewModeToggle', 'pick/FilterButtons', 'pick/Results']) mocks[`components/${name}`] = () => null
     const mod = new Module(path.resolve('src/views/pick/index.js'), module)
     mod.filename = path.resolve('src/views/pick/index.js'); mod.paths = module.paths
     const original = mod.require.bind(mod)
@@ -49,7 +54,7 @@ function mount(initialContext = {}) {
         const pending = effects; effects = []; pending.forEach(effect => effect())
         return tree
     }
-    return { render, requests, Select, KeywordSearchRow, context, get categoryRequests() { return categoryRequests } }
+    return { render, requests, Spinner, Select, KeywordSearchRow, context, get categoryRequests() { return categoryRequests } }
 }
 function find(node, predicate) {
     if (!React.isValidElement(node)) return null
@@ -67,17 +72,17 @@ async function main() {
     assert.equal(checkingApp.requests.length, 0)
     assert.equal(checkingApp.categoryRequests, 0)
     assert.equal(find(checkingTree, node => node.type === 'fieldset').props.disabled, true)
-    const waiting = find(checkingTree, node => node.props.role === 'status')
-    assert(waiting && waiting.props.className.includes('py-6'))
+    const isSpinner = node => node.type === checkingApp.Spinner
+    assert(find(checkingTree, isSpinner)?.props.block, 'The list shows a block spinner during session checking')
     Object.assign(checkingApp.context, { isLogin: true, sessionStatus: 'success', user: { id: 'verified', branch: 'dl' } })
     checkingTree = checkingApp.render()
     checkingTree = checkingApp.render()
     assert.equal(find(checkingTree, node => node.type === 'fieldset').props.disabled, false)
-    assert(find(checkingTree, node => node.props.role === 'status'), 'The list spinner must remain until course data arrives')
+    assert(find(checkingTree, isSpinner), 'The list spinner must remain until course data arrives')
     assert(checkingApp.requests.length > 0 && checkingApp.categoryRequests > 0)
     checkingApp.requests.at(-1).resolve({ branch: 'dl', total: 0, courses: [] }); await flush()
     checkingTree = checkingApp.render()
-    assert(!find(checkingTree, node => node.props.role === 'status'))
+    assert(!find(checkingTree, isSpinner))
     assert(find(checkingTree, node => Array.isArray(node.props.data)), 'Render the list after verification and course loading')
     for (const branch of ['all', 'dl', 'hl', 'xd', 'tc', 'n2', 'fd', 'mf', 'sy']) {
         const app = mount(); app.render(); app.render()
@@ -105,7 +110,7 @@ async function main() {
     const defaultSelect = find(defaultTree, node => node.props.id === 'campus-filter')
     assert.equal(defaultSelect.props.value, 'dl', 'Course API default must override the login campus')
     const selectedOption = React.Children.toArray(defaultSelect.props.children).find(option => option.props.value === defaultSelect.props.value)
-    assert.equal(selectedOption.props.children, '大林', 'The selected campus label must match the API default')
+    assert.equal(selectedOption.props.children.props.children, '大林', 'The selected campus label must match the API default')
     assert.equal(defaultApp.requests.at(-1).filters.branch, 'dl')
 
     const dalin = mount({ user: { id: 'dalin-user', branch: 'dl' } })

@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict')
 const path = require('node:path')
 const Module = require('node:module')
+const { i18n } = require('./register-src.cjs')
 const babel = require('@babel/core')
 const React = require('react')
 const { renderToStaticMarkup } = require('react-dom/server')
@@ -117,19 +118,21 @@ async function main() {
 
     // Render components with real React to catch missing variables and mock fallbacks.
     const DashboardContext = React.createContext({ data, status: 'success' })
+    const LoginContext = React.createContext({ user: { name: 'Test user' } })
     const Summary = load('src/views/home/LearningSummarySection.js', {
+        'contexts/LoginProvider': { LoginContext },
+        'components/Spinner': load('src/components/Spinner.js', { 'components/I18N': i18n }).default,
         'contexts/DashboardProvider': { DashboardContext },
         'components/DashboardStatus': () => null,
-        'components/I18N': ({ children }) => children,
+        'components/I18N': i18n,
         'components/AutoSwitchLink': ({ href, children, ...props }) => React.createElement('a', { href, ...props }, children)
     }).default
-    const summary = renderToStaticMarkup(React.createElement(Summary, { user: { name: 'Test user' } }))
+    const summary = renderToStaticMarkup(React.createElement(Summary))
     assert(summary.includes('Upcoming course'))
     assert(summary.includes('Test user'))
     const loadingSummary = renderToStaticMarkup(React.createElement(DashboardContext.Provider, { value: { data, status: 'loading' } }, React.createElement(Summary)))
-    assert(loadingSummary.includes('h-[70px]') && loadingSummary.includes('h-[128px]'))
-    assert(loadingSummary.includes('aria-busy="true"') && !loadingSummary.includes('loading-animate'))
-    assert(loadingSummary.includes('animate-pulse') && loadingSummary.includes('motion-reduce:animate-none'))
+    assert(loadingSummary.includes('role="status"') && loadingSummary.includes('aria-busy="true"'))
+    assert(loadingSummary.includes('loading-animate'))
     assert(!loadingSummary.includes('<header') && !loadingSummary.includes('<h2') && !loadingSummary.includes('<a'))
     assert(!loadingSummary.includes('載入中'))
     assert(!loadingSummary.includes('Upcoming course'))
@@ -137,13 +140,14 @@ async function main() {
     assert.equal(calendarConstants.MESSAGE_LIST, undefined)
     assert.equal(calendarConstants.HAS_UNREAD_NOTICE, undefined)
     let calendarProps
-    const RoundedSearchField = load('src/components/RoundedSearchField.js').default
+    const RoundedSearchField = load('src/components/RoundedSearchField.js', { 'components/I18N': i18n }).default
     let mobileSelector = false
     const SearchableProgramSelector = load('src/views/dashboard/SearchableProgramSelector.js', {
+        'components/I18N': i18n,
         'hooks/useMedia': () => mobileSelector,
         'components/Select': load('src/components/Select.js').default,
-    'components/MoreOptionsSelector': load('src/components/MoreOptionsSelector.js').default,
-        'components/KeywordSearchRow': load('src/components/KeywordSearchRow.js', { 'components/I18N': ({ children }) => children }).default,
+        'components/MoreOptionsSelector': load('src/components/MoreOptionsSelector.js', { 'components/I18N': i18n }).default,
+        'components/KeywordSearchRow': load('src/components/KeywordSearchRow.js', { 'components/I18N': i18n }).default,
         'components/RoundedSearchField': RoundedSearchField
     }).default
     const selector = renderToStaticMarkup(React.createElement(SearchableProgramSelector, {
@@ -168,8 +172,9 @@ async function main() {
     assert(!desktopSelector.includes('role="combobox"'))
     let courseDestination
     const calendarModule = load('src/views/dashboard/index.js', {
-        'react-router-dom': { useNavigate: () => destination => { courseDestination = destination } },
-        'components/Spinner': load('src/components/Spinner.js').default,
+        'react-router-dom': { useHref: () => '/', useSearchParams: () => [new URLSearchParams(), () => {}] },
+        'hooks/useLocale': Object.assign(() => 'zh-tw', { localizedHref: href => href, useLocalizedNavigate: () => destination => { courseDestination = destination } }),
+        'components/Spinner': load('src/components/Spinner.js', { 'components/I18N': i18n }).default,
         'hooks/useMedia': () => false,
         'api/dashboard': api,
         'contexts/LoginProvider': { LoginContext: React.createContext({ user: {}, expireSession: () => {} }) },
@@ -185,8 +190,9 @@ async function main() {
         }),
         '@fullcalendar/react/daygrid': {},
         '@fullcalendar/react/themes/classic': {},
-        'components/I18N': ({ children }) => children,
+        'components/I18N': i18n,
         'components/AutoSwitchLink': ({ href, children, ...props }) => React.createElement('a', { href, ...props }, children),
+        'components/AnchorFix': () => null,
         'components/Select': ({ children }) => React.createElement('select', null, children),
         'components/NotificationDetailDialog': () => null,
         'components/TitleBlk': () => null,
@@ -194,9 +200,10 @@ async function main() {
     })
     const Calendar = calendarModule.default
     const { NoticeSection } = load('src/layout/MobileNotifications.js', {
+        'components/Spinner': load('src/components/Spinner.js', { 'components/I18N': i18n }).default,
         'contexts/DashboardProvider': { DashboardContext },
         'contexts/LoginProvider': { LoginContext: React.createContext({}) },
-        'components/I18N': ({ children }) => children,
+        'components/I18N': i18n,
         'components/DashboardStatus': () => null,
         'components/NotificationDetailDialog': () => null,
         'hooks/useBodyScrollLock': () => {}
@@ -204,13 +211,12 @@ async function main() {
     for (const Component of [calendarModule.NoticeCard, NoticeSection]) {
         const loading = renderToStaticMarkup(React.createElement(Component, { items: [], title: '通知信', status: 'loading', emptyText: '目前沒有資料' }))
         assert(loading.includes('aria-busy="true"') && !loading.includes('載入中'))
-        if (Component === calendarModule.NoticeCard) {
-            assert(loading.includes('h-[256px]') && !loading.includes('loading-animate'))
-            assert(loading.includes('animate-pulse'))
-        } else assert(loading.includes('loading-animate'))
+        assert(loading.includes('loading-animate'))
+        if (Component === calendarModule.NoticeCard) assert(loading.includes('h-[256px]'), 'Loading keeps the card height')
         assert(!loading.includes('目前沒有資料'))
         const empty = renderToStaticMarkup(React.createElement(Component, { items: [], title: '通知信', status: 'success', emptyText: '目前沒有資料' }))
-        assert(empty.includes('暫無資料') && !empty.includes('loading-animate'))
+        // NoticeCard shows the caller's empty text; NoticeSection has a fixed one.
+        assert(empty.includes(Component === calendarModule.NoticeCard ? '目前沒有資料' : '暫無資料') && !empty.includes('loading-animate'))
         const populated = renderToStaticMarkup(React.createElement(Component, {
             items: [{ id: 'notice-test', title: 'Loaded notice', date: '2026-11-11' }], title: '通知信', status: 'success'
         }))

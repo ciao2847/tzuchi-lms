@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict')
 const path = require('node:path')
 const Module = require('node:module')
+const { i18n } = require('./register-src.cjs')
 const babel = require('@babel/core')
 const React = require('react')
 const { renderToStaticMarkup } = require('react-dom/server')
@@ -167,8 +168,9 @@ async function main() {
     assert(!app.browser.document.cookie.includes('tzuchi_lms_session='))
 
     app = mount(false); context = app.render()
-    assert.equal(app.checks.length, 0)
+    assert.equal(app.checks.length, 1, 'The server session is checked even without a local profile')
     await context.login({ user: { ...storedUser, ...sessionData } })
+    assert.equal(app.checks[0].signal.aborted, true)
     app.setLogoutResult(async () => { throw new TypeError('Network') })
     await assert.rejects(app.render().logout(), /Network/)
     assert.equal(app.render().isLogin, true)
@@ -203,7 +205,7 @@ async function main() {
     app.setLogoutResult(() => new Promise(resolve => { resolveLogout = resolve }))
     const pendingLogout = app.render().logout()
     const recheck = app.render().retrySession()
-    app.checks[0].resolve({ success: true, data: sessionData }); await recheck
+    app.checks[1].resolve({ success: true, data: sessionData }); await recheck
     resolveLogout({ success: true, data: {} }); await pendingLogout
     assert.equal(app.render().isLogin, false, 'A session recheck must not invalidate logout for the same login')
 
@@ -213,8 +215,8 @@ async function main() {
     const finalLogout = app.render().logout()
     const lateRecheck = app.render().retrySession()
     resolveLogout({ success: true, data: {} }); await finalLogout
-    assert.equal(app.checks[0].signal.aborted, true)
-    app.checks[0].resolve({ success: true, data: sessionData }); await lateRecheck
+    assert.equal(app.checks[1].signal.aborted, true)
+    app.checks[1].resolve({ success: true, data: sessionData }); await lateRecheck
     assert.equal(app.render().isLogin, false, 'A late session recheck cannot restore a successful logout')
     assert.equal(window.sessionStorage.getItem('tzuchi-lms-login'), null)
 
@@ -269,7 +271,7 @@ async function main() {
     assert(!app.browser.document.cookie.includes('tzuchi_lms_session='))
 
     // A full browser restart retains localStorage but starts without session
-    // Cookies, so profiles without opt-in must require explicit login.
+    // Cookies: drop profiles without opt-in and let the server session decide.
     for (const oldRememberValue of [false, undefined]) {
         const persistent = storage(), oldTab = storage()
         const oldProfile = JSON.stringify({ isLogin: true, user: storedUser, ...(oldRememberValue === undefined ? {} : { remember: oldRememberValue }) })
@@ -278,11 +280,38 @@ async function main() {
         app = mount(false, { localStorage: persistent, sessionStorage: oldTab })
         context = app.render()
         assert.equal(context.isLogin, false)
-        assert.equal(context.sessionStatus, 'idle')
-        assert.equal(app.checks.length, 0, 'A missing session marker must require explicit login')
+        assert.equal(context.sessionStatus, 'checking')
+        assert.equal(app.checks.length, 1)
         assert.equal(persistent.getItem('tzuchi-lms-login'), null)
         assert.equal(oldTab.getItem('tzuchi-lms-login'), null)
+        app.checks[0].reject(Object.assign(new Error('No session'), { status: 401 })); await flush()
+        context = app.render()
+        assert.equal(context.isLogin, false)
+        assert.equal(context.sessionStatus, 'idle')
+        assert.equal(context.sessionExpired, false, 'A visitor who was not logged in has no expired session')
         assert.equal(app.logoutCalls, 0)
+    }
+
+    // Without a local profile, a complete server session logs the visitor in.
+    app = mount(false); app.render()
+    app.checks[0].resolve({ success: true, data: { ...storedUser, ...sessionData, modurl: 'https://moodle.example/restore' } }); await flush()
+    context = app.render()
+    assert.equal(context.isLogin, true)
+    assert.equal(context.user.id, storedUser.id)
+    assert.equal(context.user.userkey, sessionData.userkey)
+    const restoredProfile = app.browser.localStorage.getItem('tzuchi-lms-login')
+    assert.equal(JSON.parse(restoredProfile).remember, false)
+    assert(!restoredProfile.includes(sessionData.userkey), 'The session key must not be stored')
+    assert.deepEqual(app.modurls, [])
+
+    // An incomplete session response must not create a login.
+    for (const data of [sessionData, { ...sessionData, id: 'original' }, { ...sessionData, id: '', name: 'Original user' }]) {
+        app = mount(false); app.render()
+        app.checks[0].resolve({ success: true, data }); await flush()
+        context = app.render()
+        assert.equal(context.isLogin, false)
+        assert.equal(context.sessionStatus, 'idle')
+        assert.equal(app.browser.localStorage.getItem('tzuchi-lms-login'), null)
     }
 
     app = mount(false, { protocol: 'http:' }); context = app.render()
@@ -313,8 +342,8 @@ async function main() {
     app = mount(false, { localStorage: rememberedStorage })
     context = app.render()
     assert.equal(context.isLogin, false)
-    assert.equal(context.sessionStatus, 'idle')
-    assert.equal(app.checks.length, 0)
+    assert.equal(context.sessionStatus, 'checking')
+    assert.equal(app.checks.length, 1)
     assert.equal(rememberedStorage.getItem('tzuchi-lms-login'), null)
 
     for (const failWithExpiry of [false, true]) {
@@ -483,15 +512,16 @@ async function main() {
         const reminderUser = { ...user }
         let pathname = '/'
         const Reminder = load('src/components/PasswordReminder.js', {
+            'components/I18N': i18n,
+            'components/Link': ({ href, children }) => React.createElement('a', { href }, children),
             'contexts/LoginProvider': { LoginContext },
             'api/auth': {},
             'react-router-dom': {
-                Link: ({ to, children }) => React.createElement('a', { href: to }, children),
                 useLocation: () => ({ pathname })
             }
         }).default
         const renderReminder = (isLogin = true) => renderToStaticMarkup(React.createElement(
-            LoginContext.Provider, { value: { isLogin, user: reminderUser } }, React.createElement(Reminder)
+            LoginContext.Provider, { value: { isLogin, user: reminderUser, markPasswordChanged: () => {} } }, React.createElement(Reminder)
         ))
         assert(renderReminder().includes('使用舊密碼'))
         assert(renderReminder().includes('href="/change-password"'))
@@ -502,13 +532,16 @@ async function main() {
         reminderUser.changepassword = 'N'
         assert.equal(renderReminder(), '')
 
-        let requests = 0, refreshes = 0, resolveRequest
+        let requests = 0, resolveRequest
+        const changed = []
         const reminderState = {
             isLogin: true,
             user: { ...storedUser, account: 'login-account', userkey: 'session-key', changepassword: 'Y' },
-            retrySession: async () => { refreshes++; reminderState.user.changepassword = 'N' }
+            markPasswordChanged: id => { changed.push(id); reminderState.user.changepassword = 'N' }
         }
         const InteractiveReminder = load('src/components/PasswordReminder.js', {
+            'components/I18N': i18n,
+            'components/Link': 'a',
             react: {
                 ...React, useContext: () => reminderState, useEffect: () => {},
                 useRef: value => ({ current: value }), useId: () => 'reminder', useState: initial => [initial, () => {}]
@@ -522,7 +555,7 @@ async function main() {
                 }
             },
             'contexts/LoginProvider': { LoginContext },
-            'react-router-dom': { Link: 'a', useLocation: () => ({ pathname: '/' }) }
+            'react-router-dom': { useLocation: () => ({ pathname: '/' }) }
         }).default
         const reminder = InteractiveReminder()
         const dialog = reminder.type(reminder.props)
@@ -531,24 +564,28 @@ async function main() {
         const pending = keep()
         await keep()
         assert.equal(requests, 1)
-        assert.equal(refreshes, 0)
+        assert.deepEqual(changed, [])
         resolveRequest({ success: true })
         await pending
-        assert.equal(refreshes, 1)
+        assert.deepEqual(changed, [storedUser.id])
         assert.equal(InteractiveReminder(), null)
     }
     const LoginSection = load('src/views/home/LoginSection.js', {
+        'components/I18N': i18n,
         'contexts/LoginProvider': { LoginContext },
         'adapters/authAdapter': load('src/adapters/authAdapter.js'),
+        'components/AutoSwitchLink': ({ href, children }) => React.createElement('a', { href }, children),
+        'components/Spinner': load('src/components/Spinner.js', { 'components/I18N': i18n }).default,
+        'react-router-dom': { useLocation: () => ({ pathname: '/zh-tw/login' }) },
         'api/auth': { login: async () => ({ success: true }) }
     }).default
     let html = renderToStaticMarkup(React.createElement(LoginContext.Provider,
         { value: { sessionStatus: 'checking' } }, React.createElement(LoginSection)))
-    assert(html.includes('正在確認登入狀態…') && html.includes('role="status"') && !html.includes('loading-animate'))
+    assert(html.includes('aria-label="確認登入狀態"') && html.includes('loading-animate'))
     assert(html.includes('aria-busy="true"') && html.includes('type="submit" disabled=""'))
     const rememberInput = html.match(/<input\b[^>]*\bname="remember"[^>]*>/)?.[0]
     assert(rememberInput && html.includes('保持登入'))
-    assert(/\bchecked(?:=|\s|>)/.test(rememberInput), 'Keep login must be checked by default to survive browser restart')
+    assert(!/\bchecked(?:=|\s|>)/.test(rememberInput), 'Keep login is opt-in')
     html = renderToStaticMarkup(React.createElement(LoginContext.Provider,
         { value: { sessionStatus: 'error', sessionError: 'Network error', retrySession: () => {} } }, React.createElement(LoginSection)))
     assert(html.includes('Network error') && html.includes('重新確認登入狀態') && html.includes('role="alert"'))
@@ -572,18 +609,20 @@ async function main() {
         for (const remember of [false, true]) {
             let submitted, loginArguments
             const Form = load('src/views/home/LoginSection.js', {
+                'components/I18N': i18n,
                 react: {
-                    ...React, useId: () => 'login-test', useContext: () => ({ sessionStatus: 'idle' }), useEffect: () => {},
+                    ...React, useId: () => 'login-test', useContext: () => ({ sessionStatus: 'idle', login: async options => { loginArguments = options } }), useEffect: () => {},
                     useState: initial => [initial, () => {}]
                 },
                 'contexts/LoginProvider': { LoginContext },
+                'react-router-dom': { useLocation: () => ({ pathname: '/zh-tw/login' }) },
                 'adapters/authAdapter': load('src/adapters/authAdapter.js'),
                 'api/auth': { login: async payload => {
                     submitted = payload
                     return { success: true, data: { id: 'user-id', name: 'User name' } }
                 } }
             }).default
-            const form = findForm(Form.type({ onLogin: async options => { loginArguments = options } }))
+            const form = findForm(Form.type({}))
             const pairs = [['account', ' account '], ['password', ' password ']]
             if (remember) pairs.push(['remember', '1'])
             await form.props.onSubmit({ preventDefault: () => {}, currentTarget: { pairs } })

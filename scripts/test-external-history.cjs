@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict')
 const path = require('node:path')
 const Module = require('node:module')
+const { i18n } = require('./register-src.cjs')
 const babel = require('@babel/core')
 const React = require('react')
 const { renderToStaticMarkup } = require('react-dom/server')
@@ -49,6 +50,7 @@ async function main() {
     const view = load('src/views/dashboard/ExternalHistory.js', {
         'api/externalHistory': api,
         './AnnualLearningHistory': () => null,
+        'components/I18N': i18n,
         'components/AutoSwitchLink': ({ children }) => children
     })
     assert.equal(view.displayDate('1970年01月01日'), '—')

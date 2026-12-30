@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict')
 const path = require('node:path')
 const Module = require('node:module')
+require('./register-src.cjs')
 const babel = require('@babel/core')
 function load(file, mocks = {}) {
     const mod = new Module(path.resolve(file), module)
