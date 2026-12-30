@@ -1,93 +1,94 @@
-# tzuchi-lms
+# 慈濟醫療志業學習網（前端）
 
+慈濟醫療志業學習網的 React 前端，提供首頁、快速選課、課程與學程資訊、個人學習行事曆、外訓資料等功能，並以嵌入方式整合既有 LMS 的管理頁面。介面支援繁體中文與英文。
 
+## 技術
 
-## Getting started
+React 18、React Router 6、Redux Toolkit、Tailwind CSS 3、SCSS、FullCalendar、Webpack 5
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+## 開始開發
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+需要 Node.js 22.11 以上（`sass-loader` 的版本要求），並能連線到院內 LMS 主機。
 
-## Add your files
-
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
-
-```
-cd existing_repo
-git remote add origin http://10.2.10.59:8929/a11883582847/tzuchi-lms.git
-git branch -M main
-git push -uf origin main
+```bash
+npm ci
+npm run dev
 ```
 
-## Integrate with your tools
+開發伺服器會開啟 <http://localhost:3000/tzuchi/elearning/>，並把 API 與舊版 LMS 頁面的請求轉送到院內主機。
 
-* [Set up project integrations](http://10.2.10.59:8929/a11883582847/tzuchi-lms/-/settings/integrations)
+## 設定
 
-## Collaborate with your team
+| 要修改的內容 | 位置 |
+| --- | --- |
+| LMS 主機、Port、API 路徑 | `config/lms-host.cjs` |
+| 網站子目錄（`BASE_PATH`）、網站標題、GA 代碼 | `.env.development`、`.env.staging`、`.env.production` |
 
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+更換網站子目錄時，也要同步修改 `public/.htaccess` 的 `RewriteBase` 和 Apache 設定。設定修改後需重新建置。
 
-## Test and Deploy
+## 建置
 
-Use the built-in continuous integration in GitLab.
+macOS、Linux 或 Git Bash：
 
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
+```bash
+NODE_ENV=production node node_modules/webpack/bin/webpack.js --config config/webpack.prod.babel.js
+```
 
-***
+Windows PowerShell：
 
-# Editing this README
+```powershell
+$env:NODE_ENV = 'production'
+node .\node_modules\webpack\bin\webpack.js --config config/webpack.prod.babel.js
+```
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+正式版輸出到 `dist/`。測試站改用 `NODE_ENV=staging` 與 `config/webpack.stag.babel.js`，輸出到 `staging/`。
 
-## Suggestions for a good README
+## 部署
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+1. 將 `dist/` 的全部內容上傳到網站的前端目錄，包含隱藏檔 `.htaccess`。
+2. Apache 需啟用 `mod_rewrite`，並允許該目錄使用 `.htaccess`。
+3. 確認網站同來源的 `/tzuchi/api`、`/speech/sp.json`、`/tzuchi/sdm.json` 可正常回應。
+4. 直接開啟並重新整理 `/tzuchi/elearning/dashboard`，確認沒有出現 404。
 
-## Name
-Choose a self-explaining name for your project.
+完整步驟請見 [Apache 部署說明](docs/apache-deployment.md)。
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+## 目錄結構
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+```text
+config/      Webpack 與 LMS 主機設定
+public/      HTML 範本、圖片、字型等靜態檔案
+src/
+  adapters/    將 API 回應轉換成畫面使用的格式
+  api/         API 請求與資料 hooks
+  components/  共用元件
+  contexts/    登入、學習資料等共用狀態
+  layout/      頁首、頁尾與版面
+  locales/     翻譯文字
+  views/       各頁面
+  Routes.js    路由設定
+styles/      全站樣式與 Tailwind
+scripts/     測試腳本
+docs/        部署與 API 文件
+dist/        正式版建置結果
+```
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+## 測試
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+測試是獨立的 Node 腳本，可逐一執行，例如：
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+```bash
+node scripts/test-course-info.cjs
+```
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+目前 16 個腳本中有 11 個執行失敗，多數是找不到模組，尚待修正。
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+## 相關文件
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+- [Apache 部署](docs/apache-deployment.md)
+- [學術演講資料來源](docs/speech-proxy.md)
+- [個人學習歷程與課程 API](docs/dashboard-api.md)
+- [API 串接檢查](docs/api-integration-audit.md)
+- [Moodle 登入／登出待確認事項](docs/moodle-backend-questions.md)
+- [API 與欄位需求](API_REQUIREMENTS.txt)
+- [前端架構規範](ARCHITECTURE_RULES.md)
+- [正式上版與首頁區塊交接（Word）](docs/LMS正式上版與首頁區塊交接.docx)
