@@ -1,11 +1,12 @@
-import React from 'react'
 import AutoSwitchLink from 'components/AutoSwitchLink'
 import I18N from 'components/I18N'
+import React from 'react'
+
 
 const SiteLogo = ({ onClick }) => (
     <AutoSwitchLink
         href="/"
-        className="main-logo block h-12 w-[176px] shrink-0 bg-contain bg-center bg-no-repeat md:h-16 md:w-[235px]"
+        className="main-logo block h-12 w-[176px] shrink-0 bg-contain bg-center bg-no-repeat md:h-[64px] xl:h-[88px] xl:w-[323.34px]"
         style={{
             backgroundImage: `url('${process.env.BASE_PATH}/images/global/main-logo.png')`
         }}
@@ -17,4 +18,4 @@ const SiteLogo = ({ onClick }) => (
     </AutoSwitchLink>
 )
 
-export default SiteLogo
+export default React.memo(SiteLogo)

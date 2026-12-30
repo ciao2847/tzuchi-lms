@@ -4,15 +4,19 @@
 @tailwind utilities;
 
 .page-content-width {
-    @apply mx-auto w-full px-4 md:px-6 xl:max-w-[1280px] xl:px-10 2xl:max-w-[1480px];
+    @apply mx-auto w-full px-4 md:px-6 xl:px-10 2xl:max-w-[1560px] 2xl:px-20 xxl:max-w-[1400px] xxl:px-0;
 }
 
 .legacy-page-card:not(:has(> [data-legacy-content] > [data-legacy-access-error])) {
     @apply overflow-hidden rounded-[8px] border border-solid border-[#dce5f0] bg-white p-3 md:p-6 xl:rounded-[12px];
 }
 
-.page-content-width-inset {
-    @apply mx-auto w-full px-4 md:px-6 xl:max-w-[1200px] xl:px-8 2xl:max-w-[1400px] 2xl:px-0;
+html:has([data-legacy-content]) {
+    scrollbar-gutter: stable;
+}
+
+html:has(iframe[data-modal-overlay]) {
+    overflow-anchor: none;
 }
 
 .attendance-content-width {

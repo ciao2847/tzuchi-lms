@@ -6,7 +6,7 @@ import React from 'react'
 const NotFound = () => {
     const lang = useLocale()
     return (
-        <div className="mx-auto mt-6 flex min-h-[calc(100dvh-48px)] w-full items-center justify-center px-4 pt-[var(--header-height)] xl:max-w-[1200px] 2xl:max-w-[1400px]">
+        <div className="page-content-width mt-6 flex min-h-[calc(100dvh-48px)] items-center justify-center pt-[var(--header-height)]">
             <div className="mx-auto flex flex-col items-center justify-center">
                 <img
                     src={`${process.env.BASE_PATH}/images/index/404.png`}

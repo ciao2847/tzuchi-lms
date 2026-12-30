@@ -18,7 +18,7 @@ Apache 2.4 需啟用 `mod_rewrite`，並允許這個實體目錄使用 rewrite �
 
 - 直接開啟並重新整理 `/tzuchi/elearning/calendar`，應回傳 HTTP 200 並顯示行事曆。
 - `/tzuchi/elearning/course/123` 應能進入 React 路由。
-- 實際 JS、CSS 與 `/tzuchi/elearning/api/academic-videos.php` 應正常回應。
+- 實際 JS、CSS 與同來源的 `/speech/sp.json` 應正常回應。 [學術演講部署](speech-proxy.md)
 - 不存在的 `/tzuchi/elearning/js/missing.js` 應保持 404，不能回傳 HTML。
 
 若上傳後出現 500，請檢查 Apache error log，確認模組及 AllowOverride 權限。

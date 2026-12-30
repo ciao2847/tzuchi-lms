@@ -1,48 +1,29 @@
 import { useEffect, useState } from 'react'
 import { adaptAcademicVideos } from 'adapters/speechAdapter'
-import { SPEECH_REQUEST_URL } from 'constants'
 import { apiClient } from 'lib/apiClient'
 
-const useAcademicVideos = ({ enabled = true } = {}) => {
-    const [videos, setVideos] = useState([])
-    const [status, setStatus] = useState(enabled ? 'loading' : 'idle')
+const useAcademicVideos = () => {
+    const [result, setResult] = useState({ videos: [], status: 'loading' })
 
     useEffect(() => {
-        if (!enabled) {
-            setStatus('idle')
-            return undefined
-        }
-
         const controller = new AbortController()
-
-        const fetchVideos = async () => {
-            setStatus('loading')
-
+        const loadVideos = async () => {
             try {
-                const result = await apiClient(SPEECH_REQUEST_URL, {
-                    signal: controller.signal
-                })
-
-                if (!Array.isArray(result)) {
-                    throw new Error('Invalid academic video data')
+                const entries = await apiClient('/speech/sp.json', { signal: controller.signal })
+                if (!Array.isArray(entries)) throw new Error('Invalid academic video data')
+                if (!controller.signal.aborted) {
+                    setResult({ videos: adaptAcademicVideos(entries), status: 'success' })
                 }
-
-                setVideos(adaptAcademicVideos(result))
-                setStatus('success')
-            } catch (error) {
-                if (error.name !== 'AbortError') {
-                    setVideos([])
-                    setStatus('error')
-                }
+            } catch {
+                if (!controller.signal.aborted) setResult({ videos: [], status: 'error' })
             }
         }
 
-        fetchVideos()
-
+        loadVideos()
         return () => controller.abort()
-    }, [enabled])
+    }, [])
 
-    return { videos, status }
+    return result
 }
 
 export default useAcademicVideos

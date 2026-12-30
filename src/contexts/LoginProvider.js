@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { logout as requestLogout, requestModLogin, checkSession } from 'api/auth'
 import { requireUserKey } from 'lib/apiClient'
+import { adaptLoginUser } from 'adapters/authAdapter'
 
 const LOGIN_STORAGE_KEY = 'tzuchi-lms-login'
 const BROWSER_SESSION_COOKIE = 'tzuchi_lms_session'
@@ -79,7 +80,7 @@ export const LoginContext = React.createContext({
 const LoginProvider = ({ children }) => {
     const [loginState, setLoginState] = useState(getInitialLoginState)
     const [sessionExpired, setSessionExpired] = useState(false)
-    const [sessionStatus, setSessionStatus] = useState(loginState.isLogin ? 'checking' : 'idle')
+    const [sessionStatus, setSessionStatus] = useState(typeof window === 'undefined' ? 'idle' : 'checking')
     const [sessionError, setSessionError] = useState('')
     const sessionRequest = useRef(null)
     const sessionVersion = useRef(0)
@@ -105,12 +106,9 @@ const LoginProvider = ({ children }) => {
         cancelSessionCheck()
         const cachedLogin = getInitialLoginState()
         const storedLogin = cachedLogin.isLogin ? cachedLogin : fallbackLogin || LOGGED_OUT_STATE
-        if (!storedLogin.isLogin) {
-            setLoginState(LOGGED_OUT_STATE)
-            setSessionStatus('idle')
-            setSessionError('')
-            return
-        }
+        // Always ask the server, even with no local profile: the server session
+        // decides whether the visitor is logged in.
+        const hasStoredLogin = storedLogin.isLogin === true
         const controller = new AbortController()
         const version = sessionVersion.current
         sessionRequest.current = controller
@@ -119,6 +117,24 @@ const LoginProvider = ({ children }) => {
         try {
             const { data } = await checkSession(controller.signal)
             if (controller.signal.aborted || version !== sessionVersion.current) return
+            if (!hasStoredLogin) {
+                if (typeof data.id !== 'string' || !data.id ||
+                    typeof data.name !== 'string' || !data.name) {
+                    setLoginState(LOGGED_OUT_STATE)
+                    setSessionStatus('idle')
+                    return
+                }
+                const nextState = {
+                    isLogin: true,
+                    user: { ...adaptLoginUser(data, ''), userkey: requireUserKey(data.userkey) },
+                    remember: false
+                }
+                saveLoginState(nextState)
+                setLoginState(nextState)
+                setSessionExpired(false)
+                setSessionStatus('success')
+                return
+            }
             if (data?.id && data.id !== storedLogin.user.id) {
                 expireSession()
                 return
@@ -139,7 +155,14 @@ const LoginProvider = ({ children }) => {
             setSessionStatus('success')
         } catch (error) {
             if (controller.signal.aborted || version !== sessionVersion.current) return
-            if (error.status === 401) { expireSession(); return }
+            if (error.status === 401) {
+                if (hasStoredLogin) { expireSession(); return }
+                // No local login: a missing server session is not an expiry.
+                clearLoginState()
+                setLoginState(LOGGED_OUT_STATE)
+                setSessionStatus('idle')
+                return
+            }
             setSessionStatus('error')
             setSessionError(error instanceof TypeError
                 ? '無法連線至登入狀態服務，請確認網路後重試。'

@@ -1,4 +1,13 @@
-# 學術演講 Proxy 部署
+# 學術演講資料部署
+
+學術演講由 `useAcademicVideos` 請求同來源的 `/speech/sp.json`。
+精選影片由 `useSdmVideos` 請求 `/tzuchi/sdm.json`，兩個 hook 各自管理載入狀態。
+開發時由 webpack dev server 把兩條路徑轉送到 `LMS_ORIGIN`。
+正式環境需讓網站主機的 `/speech/sp.json` 回傳 HTTP 200 與 JSON 陣列。
+
+## 舊 PHP 代理
+
+以下保留舊站代理設定供維護。新版首頁已直接請求同來源的 `/speech/sp.json`。
 
 網頁只請求同來源的 `/tzuchi/elearning/api/academic-videos.php`。PHP 在伺服器端
 讀取 `https://nlms.tzuchi.com.tw/speech/sp.json`，驗證回應為 JSON 陣列後回傳。

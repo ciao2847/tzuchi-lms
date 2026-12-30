@@ -12,6 +12,7 @@ import DashboardStatus from 'components/DashboardStatus'
 import CourseHtml, { hasCourseHtmlText, resolveCourseAsset } from 'components/CourseHtml'
 import { CourseRegistrationDialog } from 'views/course-registration'
 import { getRegistrationDeadline } from 'lib/courseRegistration'
+import { LMS_ORIGIN } from '../../../config/lms-host.cjs'
 
 const DetailBlock = ({ title, children, className = '' }) => (
     <section
@@ -163,7 +164,7 @@ export const RegistrationDetail = ({ course, userkey, confirmedRegistration, onR
     const moodleUrl = typeof check.typeMes?.moodleUrl === 'string' ? check.typeMes.moodleUrl.trim() : ''
     const courseId = String(moodleCourseId ?? '').trim()
     const registerUrl = check.enterCourse === true
-        ? (/^[1-9][0-9]*$/.test(courseId) ? `http://10.2.10.236:8064/tzuchi/lms2/course/view.php?id=${courseId}` : null)
+        ? (/^[1-9][0-9]*$/.test(courseId) ? `${LMS_ORIGIN}/tzuchi/lms2/course/view.php?id=${courseId}` : null)
         : check.canRegister === true && /^https?:\/\//i.test(moodleUrl) ? moodleUrl : null
     const registrationMessage = courseInfoValue(check.message?.regmessage) || courseInfoValue(check.message?.register)
     const registrationKind = !showRegistered && check.enterCourse !== true && check.canRegister === true
@@ -258,10 +259,9 @@ export const RegistrationDetail = ({ course, userkey, confirmedRegistration, onR
             <TitleBlk
                 title={title}
                 icon="doc"
-                contentWidthClassName="page-content-width-inset"
                 breadcrumbs={[{ title: '快速選課', url: '/course' }]}
             />
-            <section className="page-content-width-inset py-4 md:py-5 xl:py-10">
+            <section className="page-content-width py-4 md:py-5 xl:py-10">
                 <div className="xl:grid xl:grid-cols-[minmax(0,2fr)_360px] xl:items-start xl:gap-8">
                     <div className="min-w-0">
                         <div>

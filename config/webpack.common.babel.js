@@ -1,6 +1,7 @@
 import autoprefixer from 'autoprefixer'
 import CopyWebpackPlugin from 'copy-webpack-plugin'
 import HtmlWebpackPlugin from 'html-webpack-plugin'
+import { LMS_ORIGIN } from './lms-host.cjs'
 import MiniCssExtractPlugin from 'mini-css-extract-plugin'
 import tailwindcss from 'tailwindcss'
 import IconfontPlugin from './iconfont-plugin.cjs'
@@ -11,6 +12,7 @@ const isDev = process.env.NODE_ENV === 'development'
 require('dotenv').config({
     path: `./.env.${process.env.NODE_ENV}`
 })
+const webUrl = new URL(`${process.env.BASE_PATH}/`, LMS_ORIGIN)
 export default {
     resolve: {
         modules: [paths.src, 'node_modules'],
@@ -73,7 +75,8 @@ export default {
             title: process.env.WEB_TITLE,
             description: process.env.WEB_DESCRIPTION,
             site_name: process.env.OG_SITE_NAME,
-            og_url: process.env.WEB_URL,
+            og_url: webUrl.href,
+            og_image: new URL('images/global/social-share.jpg', webUrl).href,
             template: paths.public + '/index.html',
             filename: 'index.html'
         }),

@@ -8,12 +8,16 @@ import useLocale, { localizedHref, stripLocalePrefix } from 'hooks/useLocale'
 import React, { useCallback, useContext, useId, useLayoutEffect, useRef, useState } from 'react'
 import { Navigate, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import iconFontUrl from '../../../styles/fonts/iconfont.woff2'
+import { LMS_ORIGIN } from '../../../config/lms-host.cjs'
 
-const LEGACY_ORIGIN = process.env.NODE_ENV === 'development' ? '' : 'http://10.2.10.236:8064'
+const LEGACY_ORIGIN = process.env.NODE_ENV === 'development' ? '' : LMS_ORIGIN
 const TRAINING_LIST_ROUTE = '/learning-service/external-training-data'
 const TRAINING_FORM_PATH = 'training/#addOuter'
 const APPLICATION_PATH = 'extjs/app/ui/usr/'
 const PERMISSIONS_PATH = 'management/authsetting.php'
+const MANAGEMENT_REPORTS_PATH = 'reports/'
+const LEGACY_MODAL_SELECTOR = '.modal:has(.modal-content)'
+const PROGRAM_PLANNING_PATH = 'program_manage/'
 const TEACHING_HISTORY_PATH = 'teach_history/'
 const MATERIAL_LIBRARY_BASE_PATH = '/tzuchi/lmsresource/'
 
@@ -28,68 +32,135 @@ const LegacyPage = ({ children }) => (
 const LegacyContent = ({ path, title, onClose, basePath = '/tzuchi/edurd/', backgroundClass = 'bg-white' }) => {
     const translateText = useTranslate()
     const [legacyDocument, setLegacyDocument] = useState(undefined)
-    const [permissionsOverlay, setPermissionsOverlay] = useState(null)
+    const [modalOverlay, setModalOverlay] = useState(null)
     const frameRef = useRef(null)
-    const frameId = useId()
     const url = `${LEGACY_ORIGIN}${basePath}${path}`
     const inlineTrainingForm = path === TRAINING_FORM_PATH
     const inlineApplication = path === APPLICATION_PATH
-    const isMaterialLibrary = basePath === MATERIAL_LIBRARY_BASE_PATH
-    useBodyScrollLock(permissionsOverlay !== null, frameId)
+    const closeLabel = translateText('關閉')
 
     useLayoutEffect(() => {
-        if (!legacyDocument || path !== PERMISSIONS_PATH) return undefined
+        if (!legacyDocument || inlineTrainingForm) return undefined
 
         const frame = frameRef.current
+        let activeModal
+        let promotedModal
+        const restoreModal = () => {
+            if (promotedModal?.matches(':popover-open')) promotedModal.hidePopover()
+            promotedModal?.removeAttribute('popover')
+            promotedModal = undefined
+            activeModal?.removeAttribute('data-lms-modal-open')
+        }
         const syncModal = () => {
-            const modal = legacyDocument.querySelector('.modal:has(input[name="role[]"])')
-            const isOpen = Boolean(modal?.getClientRects().length)
-            modal?.toggleAttribute('data-lms-permissions-open', isOpen)
-            const close = modal?.querySelector('.modal-header .modalClose')
-            if (close) close.setAttribute('aria-label', translateText('關閉'))
-            setPermissionsOverlay(previous => isOpen ? previous ?? frame.offsetHeight : null)
+            const modal = [...legacyDocument.querySelectorAll(LEGACY_MODAL_SELECTOR)]
+                .filter(candidate => candidate.getAttribute('aria-hidden') !== 'true' && candidate.getClientRects().length &&
+                    legacyDocument.defaultView.getComputedStyle(candidate).visibility === 'visible')
+                .at(-1)
+            if (modal === activeModal) return
+            const bounds = modal ? frame.getBoundingClientRect() : null
+            restoreModal()
+            activeModal = modal
+            activeModal?.setAttribute('data-lms-modal-open', '')
+            if (modal && typeof modal.showPopover === 'function' && !modal.hasAttribute('popover') && !modal.matches(':modal')) {
+                // The old page can wrap the modal in an element that offsets fixed descendants.
+                modal.setAttribute('popover', 'manual')
+                try {
+                    modal.showPopover()
+                    promotedModal = modal
+                } catch {
+                    modal.removeAttribute('popover')
+                }
+            }
+            const close = activeModal?.querySelector('.modal-header .modalClose')
+            if (close) close.setAttribute('aria-label', closeLabel)
+            const modalBody = activeModal?.querySelector('.modal-body')
+            if (modalBody) modalBody.scrollTop = 0
+            setModalOverlay(previous => bounds ? previous ?? bounds : null)
         }
         const observer = new MutationObserver(syncModal)
         observer.observe(legacyDocument.body, {
             childList: true,
             subtree: true,
             attributes: true,
-            attributeFilter: ['class', 'style', 'hidden']
+            attributeFilter: ['class', 'style', 'hidden', 'aria-hidden']
         })
         syncModal()
-        return () => observer.disconnect()
-    }, [legacyDocument, path, translateText])
+        return () => {
+            observer.disconnect()
+            restoreModal()
+        }
+    }, [legacyDocument, inlineTrainingForm, closeLabel])
 
     useLayoutEffect(() => {
-        if (!legacyDocument || permissionsOverlay === null) return undefined
+        if (!legacyDocument || modalOverlay === null) return undefined
 
         const { style } = legacyDocument.documentElement
-        const content = frameRef.current.parentElement
-        const positionList = () => {
-            const { top, left, width } = content.getBoundingClientRect()
-            style.setProperty('--lms-permissions-list-top', `${top}px`)
-            style.setProperty('--lms-permissions-list-left', `${left}px`)
-            style.setProperty('--lms-permissions-list-width', `${width}px`)
+        const frame = frameRef.current
+        const content = frame.parentElement
+        const positionList = ({ top, left, width }) => {
+            const frameBounds = frame.getBoundingClientRect()
+            style.setProperty('--lms-modal-page-top', `${top - frameBounds.top}px`)
+            style.setProperty('--lms-modal-page-left', `${left - frameBounds.left}px`)
+            style.setProperty('--lms-modal-page-width', `${width}px`)
+            style.setProperty('--lms-modal-frame-height', `${frame.clientHeight}px`)
         }
-        positionList()
-        window.addEventListener('resize', positionList)
-        window.addEventListener('scroll', positionList, { passive: true })
+        const updatePosition = () => positionList(content.getBoundingClientRect())
+        const isOutsideDialog = target => !target.closest?.('[data-lms-modal-open] .modal-content')
+        const scrollPage = offset => window.scrollBy({ top: offset, behavior: 'instant' })
+        const scrollBackgroundWithWheel = event => {
+            if (event.ctrlKey || !event.deltaY || !isOutsideDialog(event.target)) return
+            const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1
+            event.preventDefault()
+            scrollPage(event.deltaY * unit)
+        }
+        let previousTouchY
+        const startBackgroundSwipe = event => {
+            previousTouchY = event.touches.length === 1 && isOutsideDialog(event.target)
+                ? event.touches[0].clientY
+                : undefined
+        }
+        const scrollBackgroundWithTouch = event => {
+            if (previousTouchY === undefined || event.touches.length !== 1) return
+            const { clientY } = event.touches[0]
+            event.preventDefault()
+            scrollPage(previousTouchY - clientY)
+            previousTouchY = clientY
+        }
+        positionList(modalOverlay)
+        window.addEventListener('resize', updatePosition)
+        window.addEventListener('scroll', updatePosition, { passive: true })
+        legacyDocument.addEventListener('wheel', scrollBackgroundWithWheel, { passive: false })
+        legacyDocument.addEventListener('touchstart', startBackgroundSwipe, { passive: true })
+        legacyDocument.addEventListener('touchmove', scrollBackgroundWithTouch, { passive: false })
+        const observer = new MutationObserver(() => {
+            if (legacyDocument.querySelector('[data-lms-modal-open]')) updatePosition()
+        })
+        observer.observe(legacyDocument.body, {
+            subtree: true, attributes: true, attributeFilter: ['data-lms-modal-open']
+        })
         return () => {
-            window.removeEventListener('resize', positionList)
-            window.removeEventListener('scroll', positionList)
-            style.removeProperty('--lms-permissions-list-top')
-            style.removeProperty('--lms-permissions-list-left')
-            style.removeProperty('--lms-permissions-list-width')
+            window.removeEventListener('resize', updatePosition)
+            window.removeEventListener('scroll', updatePosition)
+            legacyDocument.removeEventListener('wheel', scrollBackgroundWithWheel)
+            legacyDocument.removeEventListener('touchstart', startBackgroundSwipe)
+            legacyDocument.removeEventListener('touchmove', scrollBackgroundWithTouch)
+            observer.disconnect()
+            style.removeProperty('--lms-modal-page-top')
+            style.removeProperty('--lms-modal-page-left')
+            style.removeProperty('--lms-modal-page-width')
+            style.removeProperty('--lms-modal-frame-height')
         }
-    }, [legacyDocument, permissionsOverlay])
+    }, [legacyDocument, modalOverlay])
 
     useLayoutEffect(() => {
-        if (!legacyDocument || !isMaterialLibrary) return undefined
+        if (!legacyDocument) return undefined
 
         const frame = frameRef.current
         const { defaultView } = legacyDocument
         const hideFrame = () => { frame.style.visibility = 'hidden' }
-        const showFrame = () => { frame.style.removeProperty('visibility') }
+        const showFrame = ({ persisted }) => {
+            if (persisted) frame.style.removeProperty('visibility')
+        }
         defaultView.addEventListener('pagehide', hideFrame)
         defaultView.addEventListener('pageshow', showFrame)
 
@@ -97,7 +168,7 @@ const LegacyContent = ({ path, title, onClose, basePath = '/tzuchi/edurd/', back
             defaultView.removeEventListener('pagehide', hideFrame)
             defaultView.removeEventListener('pageshow', showFrame)
         }
-    }, [legacyDocument, isMaterialLibrary])
+    }, [legacyDocument])
 
     useLayoutEffect(() => {
         if (!legacyDocument) return undefined
@@ -107,7 +178,7 @@ const LegacyContent = ({ path, title, onClose, basePath = '/tzuchi/edurd/', back
         let animationFrameId = null
         const resizeFrame = () => {
             animationFrameId = null
-            if (frame.hasAttribute('data-permissions-overlay')) return
+            if (frame.hasAttribute('data-modal-overlay')) return
             const height = Math.ceil(Math.max(
                 320,
                 body.getBoundingClientRect().bottom + (defaultView?.scrollY || 0),
@@ -201,7 +272,7 @@ const LegacyContent = ({ path, title, onClose, basePath = '/tzuchi/edurd/', back
     }, [legacyDocument, inlineApplication, onClose])
 
     const handleLoad = ({ currentTarget }) => {
-        if (path === PERMISSIONS_PATH) setPermissionsOverlay(null)
+        if (!inlineTrainingForm) setModalOverlay(null)
         const document = currentTarget.contentDocument
         if (!document?.body || !document.location?.pathname.startsWith(basePath)) {
             setLegacyDocument(null)
@@ -225,7 +296,7 @@ const LegacyContent = ({ path, title, onClose, basePath = '/tzuchi/edurd/', back
         const background = frameStyle.backgroundColor
         const styles = document.createElement('style')
         styles.textContent = `
-            .top-navbar, .footer-tzu, #back-top, .back-top,
+            .top-navbar, .contentHeader, .footer-tzu, #back-top, .back-top,
             a:has(img[src*="/button-top-back.png"]), img[src*="/button-top-back.png"] {
                 display: none !important;
             }
@@ -253,9 +324,6 @@ const LegacyContent = ({ path, title, onClose, basePath = '/tzuchi/edurd/', back
                 border-radius: 0 !important;
             }
             ${path === TEACHING_HISTORY_PATH ? `
-                .contentHeader {
-                    display: none !important;
-                }
                 img:has(+ #downloadCourse) {
                     display: none !important;
                 }
@@ -277,51 +345,114 @@ const LegacyContent = ({ path, title, onClose, basePath = '/tzuchi/edurd/', back
                     outline-offset: -4px;
                 }
             ` : ''}
-            ${path === PERMISSIONS_PATH ? `
+            ${!inlineTrainingForm ? `
                 @font-face {
                     font-family: lms-close-icon;
                     src: url("${new URL(iconFontUrl, window.location.href).href}") format("woff2");
                 }
-                html:has([data-lms-permissions-open]),
-                body:has([data-lms-permissions-open]) {
+                html:has([data-lms-modal-open]),
+                body:has([data-lms-modal-open]) {
                     background: transparent !important;
                 }
-                body:has([data-lms-permissions-open]) {
+                body:has([data-lms-modal-open]) {
                     position: absolute !important;
-                    top: var(--lms-permissions-list-top, 0px);
-                    left: var(--lms-permissions-list-left, 0px);
-                    width: var(--lms-permissions-list-width, 100%) !important;
+                    top: var(--lms-modal-page-top, 0px);
+                    left: var(--lms-modal-page-left, 0px);
+                    width: var(--lms-modal-page-width, 100%) !important;
                 }
-                .modal[data-lms-permissions-open] {
+                .modal[data-lms-modal-open] {
+                    --lms-modal-height: calc(var(--lms-modal-frame-height, 100dvh) - 2rem);
                     position: fixed !important;
                     inset: 0 !important;
-                    overflow-y: auto !important;
-                    visibility: visible;
-                }
-                .modal:has(input[name="role[]"]) {
+                    box-sizing: border-box !important;
+                    width: 100% !important;
+                    height: 100% !important;
+                    max-width: none !important;
+                    max-height: none !important;
+                    margin: 0 !important;
+                    padding: 1rem !important;
+                    border: 0 !important;
+                    transform: none !important;
                     background: rgb(6 31 66 / 65%) !important;
                 }
-                .modal:has(input[name="role[]"]) .modal-dialog {
-                    width: calc(100% - 2rem) !important;
+                .modal[data-lms-modal-open]::backdrop {
+                    background: transparent;
+                    pointer-events: none;
+                }
+                .modal[data-lms-modal-open] .modal-dialog {
+                    position: static !important;
+                    transform: none !important;
+                    width: 100% !important;
                     max-width: 980px !important;
-                    min-height: calc(100dvh - 2rem);
+                    height: var(--lms-modal-height) !important;
+                    max-height: var(--lms-modal-height) !important;
+                    min-height: 0 !important;
+                    padding: 0 !important;
+                    box-sizing: border-box;
                     display: flex;
                     align-items: center;
-                    margin: 1rem auto !important;
+                    margin: 0 auto !important;
                 }
-                .modal-content:has(input[name="role[]"]) {
+                .modal[data-lms-modal-open] .modal-content {
                     width: 100%;
+                    display: flex;
+                    flex-direction: column;
+                    box-sizing: border-box;
+                    min-height: 0 !important;
+                    max-height: var(--lms-modal-height) !important;
+                    margin: 0 !important;
+                    overflow: hidden !important;
                     background: #fff !important;
                     border: 1px solid #dce5f0 !important;
                     border-radius: 0 !important;
                     padding: 0 !important;
                     box-shadow: 0 20px 25px -5px rgb(0 0 0 / 10%), 0 8px 10px -6px rgb(0 0 0 / 10%);
                 }
-                .modal-content:has(input[name="role[]"]) > form {
+                .modal[data-lms-modal-open] .modal-content > form {
                     margin: 0 !important;
                     padding: 0 !important;
+                    display: flex !important;
+                    flex-direction: column;
+                    flex: 1 1 auto;
+                    min-height: 0 !important;
+                    max-height: calc(var(--lms-modal-height) - 2px) !important;
+                    overflow: hidden !important;
                 }
-                .modal-content:has(input[name="role[]"]) .modal-header {
+                html:has([data-lms-modal-open]),
+                body:has([data-lms-modal-open]),
+                .modal[data-lms-modal-open] {
+                    overflow: hidden !important;
+                    overscroll-behavior: none;
+                }
+                .modal[data-lms-modal-open] :is(.modal-header, .modal-footer) {
+                    position: static !important;
+                    flex: 0 0 auto !important;
+                }
+                .modal[data-lms-modal-open] .modal-body {
+                    flex: 1 1 auto !important;
+                    min-height: 0 !important;
+                    max-height: none !important;
+                    overflow: auto !important;
+                    overflow-y: scroll !important;
+                    overscroll-behavior: contain;
+                    scrollbar-gutter: stable;
+                }
+                .modal[data-lms-modal-open] .modal-body::-webkit-scrollbar {
+                    width: 12px;
+                }
+                .modal[data-lms-modal-open] .modal-body::-webkit-scrollbar-track {
+                    background: #edf2f7;
+                }
+                .modal[data-lms-modal-open] .modal-body::-webkit-scrollbar-thumb {
+                    background: #8292a7;
+                    border: 2px solid #edf2f7;
+                    border-radius: 8px;
+                }
+                .modal[data-lms-modal-open] #course_list {
+                    max-height: none !important;
+                    overflow: visible !important;
+                }
+                .modal[data-lms-modal-open] .modal-content .modal-header {
                     display: flex;
                     align-items: center;
                     justify-content: space-between;
@@ -332,14 +463,14 @@ const LegacyContent = ({ path, title, onClose, basePath = '/tzuchi/edurd/', back
                     border-radius: 0 !important;
                     border-bottom: 1px solid #dce5f0 !important;
                 }
-                .modal-content:has(input[name="role[]"]) .modal-title {
+                .modal[data-lms-modal-open] .modal-content .modal-title {
                     margin: 0;
                     color: #093a7b;
                     font-size: 18px;
                     font-weight: 700;
                     line-height: 1.5;
                 }
-                .modal-content:has(input[name="role[]"]) .modalClose {
+                .modal[data-lms-modal-open] .modal-content .modalClose {
                     position: relative !important;
                     inset: auto !important;
                     display: grid;
@@ -356,7 +487,7 @@ const LegacyContent = ({ path, title, onClose, basePath = '/tzuchi/edurd/', back
                     font-size: 0 !important;
                     text-decoration: none;
                 }
-                .modal-content:has(input[name="role[]"]) .modalClose::before {
+                .modal[data-lms-modal-open] .modal-content .modalClose::before {
                     content: '\\556c';
                     position: absolute;
                     inset: 0;
@@ -364,15 +495,15 @@ const LegacyContent = ({ path, title, onClose, basePath = '/tzuchi/edurd/', back
                     place-items: center;
                     font: 16px / 1 lms-close-icon;
                 }
-                .modal-content:has(input[name="role[]"]) .modalClose:hover {
+                .modal[data-lms-modal-open] .modal-content .modalClose:hover {
                     background: #e5edf8;
                 }
-                .modal-content:has(input[name="role[]"]) .modalClose:focus-visible {
+                .modal[data-lms-modal-open] .modal-content .modalClose:focus-visible {
                     outline: 2px solid #093a7b;
                     outline-offset: -2px;
                 }
                 @media (min-width: 768px) {
-                    .modal-content:has(input[name="role[]"]) .modal-header {
+                    .modal[data-lms-modal-open] .modal-content .modal-header {
                         padding-inline: 1.5rem !important;
                     }
                 }
@@ -424,23 +555,26 @@ const LegacyContent = ({ path, title, onClose, basePath = '/tzuchi/edurd/', back
             }
         `
         document.head.append(styles)
-        if (isMaterialLibrary) currentTarget.style.removeProperty('visibility')
+        currentTarget.style.removeProperty('visibility')
         setLegacyDocument(document)
     }
 
     return (
-        <div className="min-w-0" data-legacy-content style={permissionsOverlay === null ? undefined : { minHeight: permissionsOverlay }}>
+        <div className="min-w-0" data-legacy-content style={modalOverlay === null ? undefined : { minHeight: modalOverlay.height }}>
             {legacyDocument === undefined && <Spinner block className="min-h-[320px]" />}
+            {modalOverlay !== null && (
+                <div aria-hidden="true" className="fixed inset-x-0 top-0 z-[100000] h-[var(--header-height)] bg-[#061f42]/65" />
+            )}
             <iframe
                 ref={frameRef}
                 src={url}
                 title={translateText(title)}
                 onLoad={handleLoad}
                 hidden={!legacyDocument}
-                data-permissions-overlay={permissionsOverlay === null ? undefined : ''}
-                className={permissionsOverlay === null
+                data-modal-overlay={modalOverlay === null ? undefined : ''}
+                className={modalOverlay === null
                     ? `min-h-[320px] w-full border-0 ${backgroundClass}`
-                    : 'fixed inset-0 z-[100000] !h-[100dvh] w-full border-0 bg-transparent'}
+                    : 'fixed inset-x-0 top-[var(--header-height)] z-[100000] !h-[calc(100dvh-var(--header-height))] w-full border-0 bg-transparent'}
             />
             {legacyDocument === null && (
                 <div role="status" data-legacy-access-error className="my-4 rounded-[8px] border border-solid border-[#ffdfe4] bg-[#fff2f4] px-4 py-8 text-center text-danger">
@@ -586,7 +720,7 @@ const MENU_PAGES = {
             group: '課程管理',
             title: '學程規劃',
             icon: 'pencil',
-            legacyPath: 'program_manage/'
+            legacyPath: PROGRAM_PLANNING_PATH
         }),
         'course-opening': createPage({
             section: '教學服務',
@@ -661,7 +795,7 @@ const MENU_PAGES = {
             group: '主管報表',
             title: '新總管理報表',
             icon: 'category',
-            legacyPath: 'reports/'
+            legacyPath: MANAGEMENT_REPORTS_PATH
         }),
         'attendance-inquiry': createPage({
             section: '管理服務',

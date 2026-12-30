@@ -1,5 +1,6 @@
 import AutoSwitchLink from 'components/AutoSwitchLink'
 import I18N from 'components/I18N'
+import { KM_URL } from 'constants'
 import useLocale from 'hooks/useLocale'
 import React from 'react'
 
@@ -22,7 +23,7 @@ const CONFIG = [
         size: 'w-[40px] md:w-[56px]',
         title: 'ＫＭ知識管理平台',
         largeTitle: ['KM知識', '學習平台'],
-        link: 'http://10.2.10.236:8064/tzuchi/index/km.php'
+        link: KM_URL
     },
     {
         icon: '/images/index/entrance-04.png',
@@ -49,11 +50,11 @@ const CONFIG = [
 const EntranceSection = () => {
     const isChinese = useLocale() === 'zh-tw'
     return (
-        <section className="bg-primary-light py-10 md:py-20 xl:py-32 px-4 md:px-6 xl:px-10">
+        <section className="bg-primary-light py-10 md:py-20 xl:py-32">
             <h2 className="mb-6 xl:mb-8 text-primary text-center text-[24px] md:text-[28px] xl:text-[36px] font-bold">
                 <I18N>學習服務入口</I18N>
             </h2>
-            <ul className="mx-auto grid w-full grid-cols-3 gap-2 md:gap-4 xl:max-w-[1200px] xl:grid-cols-6 2xl:max-w-[1400px]">
+            <ul className="page-content-width grid grid-cols-3 gap-2 md:gap-4 xl:grid-cols-6">
                 {CONFIG.map(({ icon, title, largeTitle, size, link, isLinkOut }) => (
                     <li
                         key={title}

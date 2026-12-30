@@ -15,10 +15,10 @@ const Page = () => {
     const translateText = useTranslate()
     const [activeTab, setActiveTab] = useState('personal')
     return <div className="min-h-[calc(100dvh-48px)] pt-[var(--header-height)] text-primary">
-        <TitleBlk title={translateText("外訓資料")} icon="adv" contentWidthClassName="page-content-width-inset" breadcrumbs={[
+        <TitleBlk title={translateText("外訓資料")} icon="adv" breadcrumbs={[
             { title: '學習服務' }, { title: '外訓計畫' }, { title: '外訓資料' }
         ]} />
-        <section className="page-content-width-inset py-5 md:py-7 xl:py-9">
+        <section className="page-content-width py-5 md:py-7 xl:py-9">
             <Tabs options={TRAINING_TABS} activeId={activeTab} onChange={setActiveTab} />
             <div id="external-training-panel" role="tabpanel" aria-labelledby={`external-training-tab-${activeTab}`} tabIndex={0}
                 className="mt-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary">

@@ -14,7 +14,7 @@ const ProgramInfo = () => {
         ? [...inProgress, ...past].find(program => program.id === id)
         : undefined
     return (
-        <div className="mx-auto w-full max-w-[1200px] px-4 pb-8 pt-[calc(var(--header-height)+1rem)]">
+        <div className="page-content-width pb-8 pt-[calc(var(--header-height)+1rem)]">
             <AutoSwitchLink href="/dashboard" className="mb-4 inline-block text-secondary underline"><I18N>我的學習行事曆</I18N></AutoSwitchLink>
             <ProgramDetails key={id} programId={id} renderSummary={summary => <ProgramSummary summary={summary} listed={listed} heading="h1" />} />
         </div>

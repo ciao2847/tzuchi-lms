@@ -41,10 +41,10 @@ const CategoryVideoSection = () => {
 
     return (
         <section
-            className="bg-[#e4f1f3] px-4 py-10 md:px-6 md:py-20 xl:px-10 xl:py-28"
+            className="bg-[#e4f1f3] py-10 md:py-20 xl:py-28"
             aria-label={translateText("類別影片")}
         >
-            <div className="mx-auto w-full xl:max-w-[1200px] 2xl:max-w-[1400px]">
+            <div className="page-content-width">
                 <ul
                     role="tablist"
                     aria-label={translateText("影片類別")}

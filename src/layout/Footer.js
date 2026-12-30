@@ -15,7 +15,7 @@ const Footer = () => {
     return (
         <footer className="relative z-[1] bg-white w-full">
             {isHomePage && (
-                <div className="mx-auto flex w-full flex-col items-center justify-center gap-12 px-4 py-4 text-center md:px-6 xl:max-w-[1200px] xl:px-0 2xl:max-w-[1400px]">
+                <div className="page-content-width flex flex-col items-center justify-center gap-12 py-4 text-center">
                     <div className="flex flex-col items-center gap-4 w-full">
                         <h2 className="flex w-full items-center gap-4 text-primary text-[20px] md:text-[24px] font-bold">
                             <span

@@ -15,7 +15,6 @@ export const TitleIcon = ({ icon }) => (
 const TitleBlk = ({
     breadcrumbs = [],
     className = '',
-    contentWidthClassName = 'page-content-width',
     icon,
     rightContent,
     title
@@ -34,7 +33,7 @@ const TitleBlk = ({
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 -z-[1] bg-gradient-to-r from-[#e8f2ff] via-[#eff6ff] to-[#f8fbff] opacity-80"
             />
-            <div className={`${contentWidthClassName} py-3 md:py-4`}>
+            <div className="page-content-width py-3 md:py-4">
                 <Breadcrumbs
                     data={breadcrumbItems}
                     contained={false}

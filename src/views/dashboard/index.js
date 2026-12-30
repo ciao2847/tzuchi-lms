@@ -1,28 +1,28 @@
-import React, { useContext, useEffect, useMemo, useRef, useState } from 'react'
-import useLocale, { localizedHref, useLocalizedNavigate } from 'hooks/useLocale'
-import { useHref, useSearchParams } from 'react-router-dom'
-import { DashboardContext } from 'contexts/DashboardProvider'
-import DashboardStatus from 'components/DashboardStatus'
-import AnchorFix from 'components/AnchorFix'
-import { ANNUAL_COURSE_STATUSES, getTaipeiYear } from 'adapters/learningHistoryAdapter'
+import FullCalendar from '@fullcalendar/react'
+import dayGridPlugin from '@fullcalendar/react/daygrid'
+import classicThemePlugin from '@fullcalendar/react/themes/classic'
 import { getCalendarEvents } from 'adapters/dashboardAdapter'
+import { ANNUAL_COURSE_STATUSES, getTaipeiYear } from 'adapters/learningHistoryAdapter'
+import { getProgramInfo } from 'api/dashboard'
+import AnchorFix from 'components/AnchorFix'
+import AutoSwitchLink, { textLinkClassName } from 'components/AutoSwitchLink'
+import DashboardStatus from 'components/DashboardStatus'
+import I18N, { useTranslate } from 'components/I18N'
+import NotificationDetailDialog from 'components/NotificationDetailDialog'
+import Select from 'components/Select'
+import Spinner from 'components/Spinner'
+import TitleBlk from 'components/TitleBlk'
+import { DashboardContext } from 'contexts/DashboardProvider'
+import { LoginContext } from 'contexts/LoginProvider'
+import useLocale, { localizedHref, useLocalizedNavigate } from 'hooks/useLocale'
+import useMedia from 'hooks/useMedia'
+import React, { useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { useHref, useSearchParams } from 'react-router-dom'
 import LearningHistory from './AnnualLearningHistory'
 import ExternalHistory from './ExternalHistory'
 import ProgramSummary from './ProgramSummary'
 import SearchableProgramSelector from './SearchableProgramSelector'
 import useDashboardPreference from './useDashboardPreference'
-import FullCalendar from '@fullcalendar/react'
-import dayGridPlugin from '@fullcalendar/react/daygrid'
-import classicThemePlugin from '@fullcalendar/react/themes/classic'
-import I18N, { useTranslate } from 'components/I18N'
-import AutoSwitchLink, { textLinkClassName } from 'components/AutoSwitchLink'
-import NotificationDetailDialog from 'components/NotificationDetailDialog'
-import Select from 'components/Select'
-import TitleBlk from 'components/TitleBlk'
-import Spinner from 'components/Spinner'
-import useMedia from 'hooks/useMedia'
-import { getProgramInfo } from 'api/dashboard'
-import { LoginContext } from 'contexts/LoginProvider'
 
 const WEEKDAY_LABELS = ['日', '一', '二', '三', '四', '五', '六']
 
@@ -107,7 +107,7 @@ const CalendarStatusFilters = ({ selected, onToggle }) => {
                 const pressed = selected.includes(id)
                 return (
                     <button key={id} type="button" data-single-line aria-pressed={pressed} onClick={() => onToggle(id)}
-                        className={`inline-flex min-h-8 items-center justify-center whitespace-nowrap rounded-full border border-solid px-2.5 py-1 text-[12px] font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary md:min-h-9 md:px-3 xl:text-[14px] ${pressed ? 'border-[#68747c] bg-[#68747c] text-white hover:border-[#55616a] hover:bg-[#55616a]' : color}`}>
+                        className={`inline-flex min-h-8 items-center justify-center whitespace-nowrap rounded-full border border-solid px-2.5 py-1 text-[12px] font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary md:min-h-9 md:px-3 xl:text-[14px] ${pressed ? color : 'border-[#68747c] bg-[#68747c] text-white hover:border-[#55616a] hover:bg-[#55616a]'}`}>
                         <I18N>{title}</I18N>
                     </button>
                 )
@@ -587,14 +587,14 @@ const Page = () => {
     const preferenceOwner = isLogin ? user.id : null
     const locale = useLocale()
     const courseBasePath = useHref(localizedHref('/course', locale))
-    const [calendarStatuses, setCalendarStatuses] = useState([])
+    const [calendarStatuses, setCalendarStatuses] = useState(() => CALENDAR_STATUSES.map(({ id }) => id))
     const toggleCalendarStatus = id => setCalendarStatuses(current =>
         current.includes(id) ? current.filter(status => status !== id) : [...current, id])
-    const calendarEvents = useMemo(() => {
-        const events = getCalendarEvents(data, courseBasePath)
-        return calendarStatuses.length
-            ? events.filter(event => calendarStatuses.includes(event.extendedProps.tone)) : events
-    }, [data, courseBasePath, calendarStatuses])
+    const calendarEvents = useMemo(() =>
+        getCalendarEvents(data, courseBasePath)
+            .filter(({ extendedProps: { tone } }) => calendarStatuses.includes(tone)),
+        [data, courseBasePath, calendarStatuses]
+    )
     const calendarRef = useRef(null)
     const [calendarMonthTime, setCalendarMonthTime] = useState(Date.now)
     const calendarMonth = new Date(calendarMonthTime)

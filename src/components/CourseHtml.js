@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react'
 import { parseDocument } from 'htmlparser2'
 import AutoSwitchLink, { textLinkClassName } from 'components/AutoSwitchLink'
+import { LMS_ORIGIN } from '../../config/lms-host.cjs'
 
 const CONTENT_TAGS = new Set(['p', 'div', 'span', 'br', 'ul', 'ol', 'li', 'strong', 'b', 'em', 'i', 'u', 's', 'blockquote', 'h2', 'h3', 'h4', 'table', 'thead', 'tbody', 'tr', 'th', 'td'])
 const OMIT_TAGS = new Set(['script', 'style', 'iframe', 'object', 'embed', 'svg', 'math', 'template', 'form', 'input', 'button', 'textarea', 'select'])
@@ -8,10 +9,11 @@ const OMIT_TAGS = new Set(['script', 'style', 'iframe', 'object', 'embed', 'svg'
 export const resolveCourseAsset = value => {
     if (typeof value !== 'string' || !value.trim()) return undefined
     try {
-        const base = new URL('/tzuchi/edurd/program_manage/', window.location.origin)
+        const development = process.env.NODE_ENV === 'development'
+        const base = new URL('/tzuchi/edurd/program_manage/', development ? window.location.origin : LMS_ORIGIN)
         const url = new URL(value.trim(), base)
         if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) return undefined
-        if (process.env.NODE_ENV === 'development' && url.origin === 'http://10.2.10.236:8064' &&
+        if (development && url.origin === LMS_ORIGIN &&
             url.pathname.startsWith('/tzuchi/edurd/program_manage/fileuploads/image/')) {
             return `${url.pathname}${url.search}${url.hash}`
         }

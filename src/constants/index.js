@@ -1,3 +1,7 @@
+import { LMS_API_PATH, LMS_DEFAULT_PORT_ORIGIN, LMS_DEV_API_PATH, LMS_ORIGIN } from '../../config/lms-host.cjs'
+
+export const KM_URL = `${LMS_ORIGIN}/tzuchi/index/km.php`
+
 export const MENU_CONFIG = [
     {
         id: 'learning-history',
@@ -105,7 +109,7 @@ export const MENU_CONFIG = [
             {
                 id: 'course-opening',
                 title: '開課',
-                url: 'http://10.2.10.236:8064/tzuchi/edurd/course/',
+                url: `${LMS_ORIGIN}/tzuchi/edurd/course/`,
                 isLinkOut: true
             },
             {
@@ -136,13 +140,13 @@ export const MENU_CONFIG = [
             {
                 id: 'equipment-reservation',
                 title: '設備預借 - 大林',
-                url: 'http://10.2.10.236/device/autologin.php?sid=76af0cf00d96a2b60b2c9af288128739',
+                url: `${LMS_DEFAULT_PORT_ORIGIN}/device/autologin.php?sid=76af0cf00d96a2b60b2c9af288128739`,
                 isLinkOut: true
             },
             {
                 id: 'teaching-resource-application',
                 title: '教學資源申請 - 大林',
-                url: 'http://10.2.10.236/afms/',
+                url: `${LMS_DEFAULT_PORT_ORIGIN}/afms/`,
                 isLinkOut: true
             },
             {
@@ -213,7 +217,7 @@ export const MENU_CONFIG = [
     {
         id: 'knowledge-management',
         title: '知識管理',
-        url: 'http://10.2.10.236:8064/tzuchi/index/km.php',
+        url: KM_URL,
         mobileIcon: 'bulb',
         indicator: 'right'
     },
@@ -431,19 +435,12 @@ export const FORM_COLUMN_TYPE_MAP = {
 
 // Keep session requests on the application's origin.
 export const AUTH_API_BASE = process.env.NODE_ENV === 'development'
-    ? '/tzuchi-api'
-    : '/tzuchi/api'
+    ? LMS_DEV_API_PATH
+    : LMS_API_PATH
 
 export const AUTH_API_KEY = 'a6114b73dc937fb0d86fb7ec6d9ba5b69b807533b16413b6bd676b8d2daa6263'
 
 export const SPEECH_PORTAL_URL = 'https://nlms.tzuchi.com.tw/speech/'
-export const SPEECH_DATA_URL = `${SPEECH_PORTAL_URL}sp.json`
-
-// Keep JSON requests on the page's origin. Production uses the bundled PHP
-// endpoint; webpack proxies the same path during development.
-const basePath = new URL(process.env.BASE_PATH, 'http://localhost')
-    .pathname.replace(/\/$/, '')
-export const SPEECH_REQUEST_URL = `${basePath}/api/academic-videos.php`
 
 export const HOME_ANNOUNCEMENTS = [
     {

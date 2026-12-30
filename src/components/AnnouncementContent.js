@@ -1,6 +1,7 @@
 import React from 'react'
 import CourseHtml from 'components/CourseHtml'
 import { useTranslate } from 'components/I18N'
+import { LMS_ORIGIN } from '../../config/lms-host.cjs'
 
 const DEVELOPMENT = process.env.NODE_ENV === 'development'
 const ANNOUNCEMENT_PATH = '/tzuchi/edurd/announcement/'
@@ -10,12 +11,11 @@ export const resolveNoticeAsset = (value) => {
     if (typeof value !== 'string' || !value.trim()) return null
 
     try {
-        const lmsOrigin = DEVELOPMENT ? 'http://10.2.10.236:8064' : window.location.origin
-        const url = new URL(value, lmsOrigin + ANNOUNCEMENT_PATH)
+        const url = new URL(value, LMS_ORIGIN + ANNOUNCEMENT_PATH)
         if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) return null
 
         const { pathname, search, hash } = url
-        const useProxy = DEVELOPMENT && url.origin === lmsOrigin &&
+        const useProxy = DEVELOPMENT && url.origin === LMS_ORIGIN &&
             (pathname.startsWith(ANNOUNCEMENT_PATH + 'files/') || pathname.startsWith(IMAGE_UPLOAD_PATH))
         return { href: useProxy ? pathname + search + hash : url.href, pathname }
     } catch {

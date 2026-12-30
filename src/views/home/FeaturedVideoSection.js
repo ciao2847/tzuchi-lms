@@ -38,10 +38,10 @@ const FeaturedVideoSection = () => {
 
     return (
         <section
-            className="bg-light px-4 py-10 md:px-6 md:py-20 xl:px-10 xl:py-32"
+            className="bg-light py-10 md:py-20 xl:py-32"
             aria-labelledby={`${sectionId}-title`}
         >
-            <div className="mx-auto w-full xl:max-w-[1200px] 2xl:max-w-[1400px]">
+            <div className="page-content-width">
                 <h2
                     id={`${sectionId}-title`}
                     className="mb-6 text-center text-[24px] font-bold text-primary md:mb-8 md:text-[28px] xl:text-[36px]"

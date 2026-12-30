@@ -22,14 +22,14 @@ const Page = () => {
 
     return (
         <div className="bg-light pt-[var(--header-height)]">
-            <section id="login" className="relative isolate flex min-h-[calc(100dvh-var(--header-height))] scroll-mt-[var(--header-height)] items-center justify-center bg-light px-4 py-10 md:px-6 xl:px-10">
+            <section id="login" className="relative isolate flex min-h-[calc(100dvh-var(--header-height))] scroll-mt-[var(--header-height)] items-center justify-center bg-light py-10">
                 <img
                     src={`${process.env.BASE_PATH}/images/index/login-bg-deco.png`}
                     className="pointer-events-none absolute inset-x-0 bottom-0 h-auto w-full object-cover object-bottom md:h-auto"
                     alt=""
                     aria-hidden="true"
                 />
-                <div className="relative z-[1] mx-auto grid w-full gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,3fr)] lg:[&>*:first-child]:order-2 xl:max-w-[1200px] xl:gap-8 2xl:max-w-[1400px]">
+                <div className="relative z-[1] page-content-width grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,3fr)] lg:[&>*:first-child]:order-2 xl:gap-8">
                     {isLogin ? <LearningSummarySection /> : <LoginSection />}
                     <AnnouncementSection />
                 </div>

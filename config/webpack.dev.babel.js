@@ -1,14 +1,13 @@
-import webpack from 'webpack'
-import { merge } from 'webpack-merge'
-import common from './webpack.common.babel.js'
-import MiniCssExtractPlugin from 'mini-css-extract-plugin'
 import ReactRefreshWebpackPlugin from '@pmmmwh/react-refresh-webpack-plugin'
 import DotEnv from 'dotenv-webpack'
+import MiniCssExtractPlugin from 'mini-css-extract-plugin'
+import webpack from 'webpack'
+import { merge } from 'webpack-merge'
+import { LMS_API_PATH, LMS_DEV_API_PATH, LMS_ORIGIN } from './lms-host.cjs'
+import common from './webpack.common.babel.js'
 require('dotenv').config({
     path: `./.env.${process.env.NODE_ENV}`
 })
-const DOMAIN = 'https://ezgo.ardswc.gov.tw/'
-const SPEECH_DOMAIN = 'https://nlms.tzuchi.com.tw/'
 const basePath = new URL(process.env.BASE_PATH, 'http://localhost:3000')
     .pathname.replace(/\/$/, '')
 
@@ -85,79 +84,22 @@ export default merge(common, {
                     '/tzuchi/index/login.php',
                     '/tzuchi/index/login_check.php'
                 ],
-                target: 'http://10.2.10.236:8064',
+                target: LMS_ORIGIN,
                 changeOrigin: true,
                 autoRewrite: true
             },
             {
-                context: [
-                    '/tzuchi/sdm.json'
-                ],
-                target: 'http://10.2.10.236:8064',
+                context: ['/tzuchi/sdm.json', '/speech/sp.json'],
+                target: LMS_ORIGIN,
                 changeOrigin: true
             },
             {
-                context: ['/tzuchi-api'],
-                target: 'http://10.2.10.236:8064',
-                pathRewrite: { '^/tzuchi-api': '/tzuchi/api' },
+                context: [LMS_DEV_API_PATH],
+                target: LMS_ORIGIN,
+                pathRewrite: { [`^${LMS_DEV_API_PATH}`]: LMS_API_PATH },
                 cookieDomainRewrite: '',
                 cookiePathRewrite: '/',
                 changeOrigin: true
-            },
-            {
-                context: [`${basePath}/api/academic-videos.php`],
-                target: SPEECH_DOMAIN,
-                pathRewrite: () => '/speech/sp.json',
-                secure: true,
-                changeOrigin: true
-            },
-            {
-                context: ['/speech'],
-                target: SPEECH_DOMAIN,
-                secure: true,
-                changeOrigin: true
-            },
-            {
-                context: ['/_api'],
-                target: DOMAIN,
-                secure: false,
-                headers: {
-                    Connection: 'keep-alive'
-                },
-                changeOrigin: true,
-                bypass: (req, res) => {
-                    if (req.headers && req.headers.referer) {
-                        let url = new URL(req.headers.referer)
-                        url.host = new URL(DOMAIN).host
-                        url.port = ''
-                        req.headers.referer = url.href
-                    }
-                    if (req.method === 'OPTIONS') {
-                        res.statusCode = 200
-                        return 'ok'
-                    }
-                }
-            },
-            {
-                context: ['/image/'],
-                target: 'https://ezgo2024.demo.csii.com.tw/mgmt/',
-                secure: false,
-                headers: {
-                    Connection: 'keep-alive'
-                },
-                changeOrigin: true,
-                bypass: (req, res) => {
-                    if (req.headers && req.headers.referer) {
-                        let url = new URL(req.headers.referer)
-                        url.host = new URL(DOMAIN).host
-                        url.port = ''
-                        req.headers.referer = url.href
-                    }
-                    if (req.method === 'OPTIONS') {
-                        res.statusCode = 200
-                        return 'ok'
-                    }
-                }
             }
         ]
     }

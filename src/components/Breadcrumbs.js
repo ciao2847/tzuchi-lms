@@ -16,9 +16,7 @@ const Breadcrumbs = ({ data, className, contained = true }) => {
         >
             <div
                 className={`flex min-h-8 w-full scroll-px-1 items-center overflow-x-auto py-1 text-[12px] md:text-[13px] xl:text-[14px] ${
-                    contained
-                        ? 'mx-auto px-4 md:px-6 xl:max-w-[1200px] xl:px-1 2xl:max-w-[1400px]'
-                        : 'px-1'
+                    contained ? 'page-content-width' : ''
                 }`}
             >
                 <AutoSwitchLink
