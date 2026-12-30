@@ -1,0 +1,331 @@
+// FullCalendar renders overflow lists through a portal outside the calendar.
+html:has(.learning-calendar-popover) {
+    overflow: hidden;
+
+    body::after {
+        position: fixed;
+        z-index: 2999;
+        inset: 0;
+        background: rgba(6, 31, 66, 0.6);
+        content: '';
+    }
+}
+
+.learning-calendar-popover {
+    position: fixed !important;
+    z-index: 3000 !important;
+    top: 50% !important;
+    left: 50% !important;
+    width: min(360px, calc(100vw - 24px));
+    max-width: calc(100vw - 24px);
+    max-height: min(520px, calc(100dvh - 24px));
+    transform: translate(-50%, -50%);
+    overflow: hidden;
+    border: 1px solid #dfe7f1;
+    border-radius: 8px;
+    background: #fff;
+    color: #093a7b;
+    box-shadow: 0 8px 24px rgba(9, 58, 123, 0.18);
+
+    > .learning-fc-header-cell {
+        position: relative;
+        display: flex;
+        flex: 0 0 auto;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 44px;
+        padding: 0 52px 0 12px;
+        background: #f3f7fd;
+    }
+
+    .learning-calendar-popover__close {
+        position: absolute;
+        top: 0;
+        right: 0;
+        display: flex;
+        width: 44px;
+        height: 44px;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        font-size: 26px;
+        line-height: 1;
+
+        > span {
+            display: block;
+            line-height: 1;
+        }
+    }
+
+    > .learning-fc-cell {
+        min-height: 0;
+        overflow-x: hidden;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+
+    .learning-fc-cell-inner {
+        min-width: 0;
+        padding: 8px;
+    }
+
+    .learning-fc-event {
+        display: block;
+        min-width: 0;
+        max-width: 100%;
+        height: auto;
+        margin: 0 0 6px;
+        padding: 6px 8px;
+        border-radius: 4px;
+        background: #1769d2;
+        color: #fff;
+        font-size: 13px;
+        line-height: 1.5;
+
+        &.is-pending { background: #f59a35; color: #093a7b; }
+        &.is-complete { background: #04863f; }
+
+        > div { min-width: 0; }
+
+        span {
+            display: block;
+            min-width: 0;
+            max-width: 100%;
+            overflow: visible;
+            white-space: normal;
+            overflow-wrap: anywhere;
+            text-overflow: clip;
+        }
+    }
+}
+
+.learning-calendar__fullcalendar {
+    --fc-classic-border: #dfe7f1;
+    --fc-classic-background: #fff;
+    --fc-classic-foreground: #093a7b;
+    --fc-classic-today: #ffedd7;
+    color: #093a7b;
+    font-family: inherit;
+
+    .learning-fc-view {
+        overflow: hidden;
+        border: 1px solid #dfe7f1;
+        border-radius: 6px;
+        background: #fff;
+    }
+
+    .learning-fc-header-cell {
+        border-color: #dfe7f1;
+        background: #fbfcff;
+        color: #1769d2;
+    }
+
+    .learning-fc-header-inner {
+        display: flex;
+        height: 27px;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        font-weight: 700;
+        line-height: 1;
+    }
+
+    .learning-fc-cell {
+        position: relative;
+        border-color: #dfe7f1;
+        background: #fff;
+    }
+
+    .learning-fc-cell.is-sunday {
+        background: #fffafa;
+    }
+
+    .learning-fc-cell-inner {
+        // Cancel FullCalendar's inline min-height; use padding for event space.
+        min-height: unset !important;
+        padding: 3px 0 20px;
+    }
+
+    // Keep the course and overflow count in separate rows with a real gap.
+    .learning-fc-cell > div:has(> .learning-fc-cell-inner) {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        row-gap: 4px;
+    }
+
+    .learning-fc-cell-top {
+        display: flex;
+        justify-content: center;
+    }
+
+    .learning-fc-cell-top-inner {
+        display: flex;
+        min-height: 17px;
+        align-items: center;
+        justify-content: center;
+        color: #263e5f;
+        font-size: 11px;
+        font-weight: 700;
+        line-height: 1;
+    }
+
+    .learning-fc-cell.is-other-month {
+        background: #fafbfc;
+
+        .learning-fc-cell-top-inner {
+            color: #abb6c5;
+        }
+    }
+
+    .learning-fc-cell.is-selected-day {
+        background: #fff5df;
+    }
+
+    .learning-fc-event {
+        margin: 0 !important;
+        min-height: 20px !important;
+        border: 0 !important;
+        padding: 2px 4px !important;
+        border-radius: 3px;
+        overflow: hidden;
+        background: #1769d2 !important;
+        box-shadow: none !important;
+        color: #fff;
+        font-size: 10px;
+        font-weight: 700;
+        line-height: 16px;
+        text-align: left;
+
+        > div {
+            min-width: 0;
+            min-height: 16px !important;
+            justify-content: flex-start;
+            padding: 0 !important;
+            color: inherit !important;
+        }
+    }
+
+    .learning-fc-event.is-pending {
+        background: #f59a35 !important;
+        color: #093a7b;
+    }
+
+    .learning-fc-event.is-registered {
+        background: #1769d2 !important;
+        color: #fff;
+    }
+
+    .learning-fc-event.is-complete {
+        background: #04863f !important;
+        color: #fff;
+    }
+
+    .learning-fc-more {
+        position: relative !important;
+        align-self: flex-end;
+        z-index: 2;
+        display: block;
+        width: max-content;
+        margin: 0 0 0 auto;
+        padding: 0 4px 3px;
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 18px;
+        white-space: nowrap;
+    }
+
+    @media (max-width: 767px) {
+        .learning-fc-cell > div {
+            position: static !important;
+        }
+
+        .learning-fc-cell-inner {
+            padding: 3px 0 0;
+        }
+
+        .learning-fc-more {
+            position: absolute !important;
+            top: calc(50% + 7px) !important;
+            left: 50% !important;
+            right: auto !important;
+            bottom: auto !important;
+            transform: translate(-50%, -50%);
+            align-self: center;
+            width: max-content;
+            max-width: 100%;
+            margin: 0 !important;
+            padding: 1px 5px;
+            border-radius: 5px;
+            background: #eaf3ff;
+            line-height: 22px;
+            text-align: center;
+        }
+    }
+
+    @media (min-width: 768px) {
+        .learning-fc-header-inner {
+            height: 38px;
+            font-size: 12px;
+        }
+
+        .learning-fc-cell-inner {
+            padding-top: 5px;
+        }
+
+        .learning-fc-cell-top-inner {
+            min-height: 25px;
+            font-size: 13px;
+        }
+
+        .learning-fc-cell.is-selected-day {
+            position: relative;
+            background: #fff;
+
+            &::before {
+                position: absolute;
+                z-index: 0;
+                inset: 5px;
+                border-radius: 5px;
+                background: #093a7b;
+                content: '';
+            }
+
+            > * {
+                position: relative;
+                z-index: 1;
+            }
+
+            .learning-fc-cell-top-inner {
+                color: #fff;
+            }
+        }
+
+        .learning-fc-event {
+            font-size: 10px;
+            line-height: 13px;
+        }
+    }
+
+    @media (min-width: 1200px) {
+        .learning-fc-header-inner {
+            height: 42px;
+            font-size: 14px;
+        }
+
+        .learning-fc-cell-top-inner {
+            min-height: 28px;
+            font-size: 15px;
+        }
+
+        .learning-fc-event {
+            font-size: 12px;
+            line-height: 15px;
+        }
+    }
+}

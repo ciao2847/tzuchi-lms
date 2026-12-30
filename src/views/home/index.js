@@ -1,0 +1,44 @@
+import React, { useContext } from 'react'
+import { Navigate, useLocation } from 'react-router-dom'
+import useLocale, { localizedHref, stripLocalePrefix } from 'hooks/useLocale'
+import { LoginContext } from 'contexts/LoginProvider'
+import EntranceSection from './EntranceSection'
+import LoginSection from './LoginSection'
+import LearningSummarySection from './LearningSummarySection'
+import AnnouncementSection from './AnnouncementSection'
+import FeaturedVideoSection from './FeaturedVideoSection'
+import CategoryVideoSection from './CategoryVideoSection'
+
+const Page = () => {
+    const locale = useLocale()
+    const { pathname, search, state } = useLocation()
+    const isLoginPage = stripLocalePrefix(pathname).replace(/\/$/, '') === '/login'
+    const { isLogin } = useContext(LoginContext)
+
+    const returnTo = state?.returnTo
+    const destination = typeof returnTo === 'string' && /^\/(?![\\/])/.test(returnTo)
+        ? returnTo : localizedHref(`/${search}`, locale)
+    if (isLoginPage && isLogin) return <Navigate replace to={destination} />
+
+    return (
+        <div className="bg-light pt-[var(--header-height)]">
+            <section id="login" className="relative isolate flex min-h-[calc(100dvh-var(--header-height))] scroll-mt-[var(--header-height)] items-center justify-center bg-light py-10">
+                <img
+                    src={`${process.env.BASE_PATH}/images/index/login-bg-deco.png`}
+                    className="pointer-events-none absolute inset-x-0 bottom-0 h-auto w-full object-cover object-bottom md:h-auto"
+                    alt=""
+                    aria-hidden="true"
+                />
+                <div className="relative z-[1] page-content-width grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,3fr)] lg:[&>*:first-child]:order-2 xl:gap-8">
+                    {isLogin ? <LearningSummarySection /> : <LoginSection />}
+                    <AnnouncementSection />
+                </div>
+            </section>
+            <EntranceSection />
+            <FeaturedVideoSection />
+            <CategoryVideoSection />
+        </div>
+    )
+}
+
+export default React.memo(Page)
